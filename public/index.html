@@ -3656,6 +3656,13 @@
 .wr-mark{width:6px;height:6px;border-radius:50%;background:var(--wn-newtag,#b46a40);flex:none}
 .wr-sticker>.wr-mark{position:absolute;right:-4px;top:0}.wr-firsts{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin:16px 0}
 .wr-mix,.wr-empty{padding:9px 0;font-size:14px}
+.wr-list-day{scroll-margin-top:72px}
+.wr-reader .wr-list-head{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:14px 1px 8px;text-align:left}
+.wr-list-head b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.wr-list-head small{font-size:12.5px;color:var(--reader-accent)}
+.wr-list-head span{margin-left:auto;color:var(--muted);font-size:18px}
+.wr-list-head.today b{color:var(--reader-accent)}
+.wr-list-head.today b::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--reader-accent);margin:0 0 3px 6px;vertical-align:middle}
 .wr-title{margin:14px 0 13px;font-size:16px}
 .wr-cal-head{text-align:center;padding-bottom:9px}
 .wr-cal-row{border-top:1px solid var(--reader-line)}
@@ -13068,7 +13075,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261129d';
+var BUILD = '20261129e';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17279,7 +17286,8 @@ function weanReaderNav(step, label, glyph) {
 }
 
 function weanReaderMeal(meal, day, firsts) {
-  var base = meal.base || [], tops = meal.tops || [];
+  /* 토핑은 새 재료부터 — 표에서 하던 차례 그대로("새 재료가 항상 먼저 나오도록", 2026-11-08) */
+  var base = meal.base || [], tops = weanNewestFirst(meal.tops || []);
   var total = base.concat(tops).reduce(function(sum, x) { return sum + (Number(x.g) || 0); }, 0);
   var edit = isMasterUser() ? '<button class="wr-edit" type="button" data-wn-day="' + esc(day) +
     '" data-wn-daymeal="' + esc(meal.name || '') + '" aria-label="' + esc(weanMealName(meal.name) + ' · ' + t('wrEdit')) +
@@ -17340,6 +17348,43 @@ function weanReaderCalendar(month, selected, firsts) {
     esc(t('wrFullTable')) + '<span aria-hidden="true">›</span></button>';
 }
 
+/* 전체 식단표 — 한 달을 날짜별로 내려 쓰고, 끼니는 '하루' 보기와 같은 가로 카드로 그린다.
+   아침·점심을 두 열로 나란히 놓던 표는 한 칸이 화면 반쪽이라 '토마토양파소고기오트밀죽'
+   같은 이름이 칸을 넘었다("그냥 날짜 클릭했을 때처럼 가로로 길게 펼친 카드로 통일하는건
+   어때", 2026-11-29). 날짜 머리를 누르면 그날 '하루' 보기로 간다. */
+function weanReaderList(month, firsts) {
+  var days = weanMonthDays(month), today = toDateValue();
+  if (!days.length) return '<p class="wr-empty">' + esc(t('wnTableEmpty')) + '</p>';
+  return '<div class="wr-list">' + days.map(function(day) {
+    var meals = ((weanDay(day) || {}).meals || []).slice().sort(function(a, b) {
+      return weanMealRank(a.name) - weanMealRank(b.name);
+    });
+    if (!meals.length) return '';
+    var n = weanDayNo(day), items = firsts.get(day) || [];
+    return '<div class="wr-list-day" data-wr-lday="' + esc(day) + '">' +
+      '<button type="button" class="wr-list-head' + (day === today ? ' today' : '') + '" data-wr-day="' + esc(day) +
+      '"' + (day === today ? ' aria-current="date"' : '') + '><b>' +
+      esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'short'})) + '</b>' +
+      (n > 0 ? '<small>' + esc(t('wrDayCount').replace('{n}', n)) + '</small>' : '') +
+      '<span aria-hidden="true">›</span></button>' +
+      meals.map(function(m) { return weanReaderMeal(m, day, items); }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+
+/* 식단표를 열면 고른 날(없으면 오늘)로 데려다 준다 — 한 달을 통째로 그리므로 1일부터
+   보이면 매번 오늘까지 내려와야 한다(2026-11-13 표에서 정한 것 그대로). */
+function weanReaderListScroll() {
+  requestAnimationFrame(function() {
+    var want = state.weanPick || toDateValue();
+    var el = document.querySelector('#wn-body .wr-list-day[data-wr-lday="' + want + '"]') ||
+      document.querySelector('#wn-body .wr-list-day[data-wr-lday="' + toDateValue() + '"]');
+    if (!el) { window.scrollTo(0, 0); return; }
+    var head = document.querySelector('#fp-wean .fp-head');
+    var pad = (head ? head.getBoundingClientRect().height : 0) + 8;
+    window.scrollTo(0, Math.max(0, (window.scrollY || 0) + el.getBoundingClientRect().top - pad));
+  });
+}
+
 function weanPlanHtml() {
   var day = state.weanPick || toDateValue(), month = state.weanMonth || weanMonthOf(day);
   var mode = state.weanPlanMode || 'day', daily = mode === 'day', firsts = weanFirstTastes();
@@ -17352,7 +17397,7 @@ function weanPlanHtml() {
     esc(t('wrMonth')) + '</button></div></div>';
   var body = daily ? weanReaderDay(day, firsts) : mode === 'month' ? weanReaderCalendar(month, day, firsts) :
     '<button type="button" data-wr-mode="month" class="wr-link">‹ ' + esc(t('wrCalendar')) +
-    '</button>' + weanTableHtml(month);
+    '</button>' + weanReaderList(month, firsts);
   return '<div class="wr-reader">' + title + body + '</div>';
 }
 
@@ -17379,7 +17424,8 @@ function weanReaderClick(button) {
     weanReaderSetMonth(weanMonthAdd(state.weanMonth, Number(button.dataset.wrStep)));
   }
   renderWean();
-  if (previousMode !== state.weanPlanMode) window.scrollTo(0, 0);
+  if (state.weanPlanMode === 'table' && (previousMode !== 'table' || button.hasAttribute('data-wr-step'))) weanReaderListScroll();
+  else if (previousMode !== state.weanPlanMode) window.scrollTo(0, 0);
 }
 
 /* ── 식단 표 ────────────────────────────────────────────────────
