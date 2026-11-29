@@ -1253,7 +1253,8 @@
   .photo-track.sliding{ transition:transform .26s cubic-bezier(.32,.72,0,1); }
   .photo-slide{ flex:0 0 100%; width:100%; height:100%;
     display:flex; align-items:center; justify-content:center; }
-  .photo-slide img{ max-width:100%; max-height:100%; object-fit:contain; display:block;
+  .photo-slide img.zoom-anim{ transition:transform .22s cubic-bezier(.32,.72,0,1); }
+  .photo-slide img{ transform-origin:center center; max-width:100%; max-height:100%; object-fit:contain; display:block;
     -webkit-user-select:none; user-select:none; -webkit-user-drag:none; }
   /* 아래로 끌어 내려 닫기 — 사진이 손가락을 따라 내려가고 화면이 옅어진다 */
   .photo-stage.sliding{ transition:transform .2s ease-out; }
@@ -3612,7 +3613,55 @@
   .gate-err{ font-size:var(--fs-caption); color:var(--wn-bad-fg); margin-top:9px; }
   .gate-err[hidden]{ display:none; }
   #gate-go{ width:100%; margin-top:14px; }
-  .gate-foot{ font-size:var(--fs-micro); color:var(--muted-2); margin-top:14px; }</style>
+  .gate-foot{ font-size:var(--fs-micro); color:var(--muted-2); margin-top:14px; }.wr-reader{--reader-accent:var(--wn-fg,#355f46);--reader-line:var(--border,#dce4d9);color:var(--fg,#202a25);padding-bottom:84px}
+:where(.wr-reader) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wr-reader button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:-2px}
+.wr-tools,.wr-month,.wr-toggle,.wr-meal header,.wr-base,.wr-firsts{display:flex;align-items:center}
+.wr-tools{justify-content:space-between;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.wr-month{gap:0;min-width:0}
+.wr-reader .wr-nav{width:32px;min-height:44px;padding:0;font-size:22px;color:var(--muted)}
+.wr-reader .wr-month-name{font-weight:700;font-size:clamp(16px,4.5vw,22px);min-height:44px;padding:0 2px}
+.wr-toggle{background:var(--surface-2);border-radius:12px;padding:3px}
+.wr-toggle button{border-radius:9px;min-height:36px;padding:0 12px;color:var(--muted);font-size:14px}
+.wr-toggle [aria-pressed=true]{background:var(--surface);color:var(--reader-accent);font-weight:700}
+.wr-week,.wr-cal-row,.wr-cal-head{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wr-reader-date{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0}
+.wr-week{border-bottom:1px solid var(--reader-line);padding:0 0 12px}
+.wr-week .wr-reader-date{justify-content:center;padding:6px 0;margin:0 1px;min-height:54px;border-radius:13px}
+.wr-reader-date small,.wr-cal-head small{font-size:12px;color:var(--muted)}
+.wr-reader-date b{font-weight:600;font-size:16px}
+.wr-week .selected,.wr-cal-row .selected>b{background:var(--reader-accent);color:var(--surface)}
+.wr-week .selected small{color:inherit}
+.wr-reader-date[aria-current=date]:not(.selected)>b{text-decoration:underline;text-underline-offset:3px}
+.wr-day-head{padding:17px 1px 13px}
+.wr-day-head small,.wr-title{color:var(--reader-accent)}
+.wr-day-head h2{font-size:clamp(23px,6vw,29px);line-height:1.25;letter-spacing:-.04em;margin:6px 0 0}
+.wr-meal{background:var(--wt-am-bg);border:1px solid color-mix(in srgb,var(--wt-am-fg) 18%,transparent);padding:13px 15px 14px;border-radius:17px;margin:0 0 12px}
+.wr-meal.pm{background:var(--wt-pm-bg)}.wr-meal.dn{background:var(--wt-dn-bg)}.wr-meal.sn{background:var(--wt-sn-bg)}
+.wr-meal header{gap:7px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);padding-bottom:9px}
+.wr-meal header svg{width:16px;height:16px}.wr-meal h3{font-size:18px;line-height:1.3;margin:0}
+.wr-total{margin-left:auto;font-size:15px;white-space:nowrap}
+.wr-reader .wr-edit{font-size:12px;padding:5px;color:var(--muted)}
+.wr-base{gap:9px;font-size:14px;margin:11px 0 1px;overflow-wrap:anywhere}
+.wr-base small,.wr-topping small{font-size:12.5px;color:var(--muted)}
+.wr-base>span{margin-left:auto;white-space:nowrap}.wr-base .wr-mark{display:inline-block;margin:0 4px 4px}
+.wr-toppings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;margin-top:12px}
+.wr-topping,.wr-test{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.wr-sticker{position:relative;height:30px;display:block}.wr-sticker img{width:30px;height:30px;object-fit:contain}
+.wr-topping b{font-size:14px;line-height:1.35;overflow-wrap:anywhere;margin:3px 0 1px}
+.wr-mark{width:6px;height:6px;border-radius:50%;background:var(--wn-newtag,#b46a40);flex:none}
+.wr-sticker>.wr-mark{position:absolute;right:-4px;top:0}.wr-firsts{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin:16px 0}
+.wr-mix,.wr-empty{padding:9px 0;font-size:14px}
+.wr-title{margin:14px 0 13px;font-size:16px}
+.wr-cal-head{text-align:center;padding-bottom:9px}
+.wr-cal-row{border-top:1px solid var(--reader-line)}
+.wr-cal-row .wr-reader-date{padding:6px 1px 8px;min-height:76px}
+.wr-cal-row .wr-reader-date>b{font-size:14px;line-height:25px;min-width:26px;border-radius:9px}
+.wr-cal-row .outside{opacity:.52}.wr-test{font-size:11.5px;line-height:1.25;overflow-wrap:anywhere;color:var(--muted)}
+.wr-test .wi{width:23px;height:23px;object-fit:contain}
+.wr-reader .wr-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin:14px 0 10px;border-radius:13px;padding:13px;background:var(--wn-band-bg);color:var(--reader-accent);font-size:14px;font-weight:600}
+
+</style>
 </head>
 <body class="booting">
 
@@ -4988,6 +5037,7 @@ ko: {
   t_tummy:"터미타임", t_nose:"콧물제거", t_nails:"손톱정리", t_temp:"체온", t_massage:"마사지", t_outing:"외출", t_custom:"기타",
   /* ---- 이유식 ---- */
   t_wean:"이유식",
+  wrDay:"하루",wrMonth:"한 달",wrEdit:"수정",wrBase:"베이스",wrEmpty:"이날은 등록한 식단이 없어요.",wrDayCount:"이유식 {n}일차",wrFirst:"첫 재료",wrCalendar:"첫 재료 달력",wrFullTable:"전체 식단표 보기",wrPrevWeek:"지난 주",wrNextWeek:"다음 주",wrPrevMonth:"지난 달",wrNextMonth:"다음 달",
   wnTitle:"이유식", wnPlan:"식단표", wnShop:"장보기", wnCubes:"재고", wnIngs:"재료",
   wnDayNoTpl:"{n}일차",
   wnFirstDayTpl:"{n} 첫날", wnMeal:"끼니", wnMealMorning:"아침", wnMealLunch:"점심", wnMealDinner:"저녁", wnMealSnack:"간식",
@@ -5311,6 +5361,7 @@ vi: {
   t_tummy:"Nằm sấp", t_nose:"Vệ sinh mũi", t_nails:"Cắt móng", t_temp:"Thân nhiệt", t_massage:"Mát-xa", t_outing:"Ra ngoài", t_custom:"Khác",
   /* ---- Ăn dặm ---- */
   t_wean:"Ăn dặm",
+  wrDay:"Ngày",wrMonth:"Tháng",wrEdit:"Sửa",wrBase:"Nền",wrEmpty:"Chưa có thực đơn cho ngày này.",wrDayCount:"Ăn dặm ngày {n}",wrFirst:"Nguyên liệu mới",wrCalendar:"Lịch nguyên liệu mới",wrFullTable:"Xem bảng thực đơn cả tháng",wrPrevWeek:"Tuần trước",wrNextWeek:"Tuần sau",wrPrevMonth:"Tháng trước",wrNextMonth:"Tháng sau",
   wnTitle:"Ăn dặm", wnPlan:"Thực đơn", wnShop:"Đi chợ", wnCubes:"Kho đông", wnIngs:"Nguyên liệu",
   wnDayNoTpl:"ngày {n}",
   wnFirstDayTpl:"{n}: ngày đầu", wnMeal:"Bữa", wnMealMorning:"Sáng", wnMealLunch:"Trưa", wnMealDinner:"Tối", wnMealSnack:"Bữa phụ",
@@ -8010,21 +8061,30 @@ function renderWeanBand(){
   var many = day.meals.length > 1;
   var firstMeal = day.meals[0];
   var mixedForms = day.meals.some(function(m){ return weanMealForm(m) !== weanMealForm(firstMeal); });
-  document.getElementById('wn-form-tag').textContent = mixedForms ? '' : weanFormLabel(firstMeal);
+  /* 죽/토핑 표기는 뺀다(2026-11-29) — 죽에 야채 큐브를 반찬처럼 곁들이는
+     하이브리드라 어느 한쪽이라고 적을 이유가 없어졌다("앱에도 표기 안 해도 될 듯"). */
+  document.getElementById('wn-form-tag').textContent = '';
 
   meals.innerHTML = day.meals.map(function(m){
-    var featured = [], familiar = [];
+    var featured = [], familiar = [], seenNew = {};
+    function feature(id){
+      if (seenNew[id]) return; seenNew[id] = 1;
+      featured.push('<span class="wn-first">' + weanIngIcon(id) + '<span>' + esc(weanIngName(id)) + '</span>' +
+        '<span class="wn-new">' + esc(t('wnNewTag')) + '</span></span>');
+    }
+    /* 죽은 이름 그대로(브로콜리감자닭고기오트밀죽) 적어서 든 재료가 다 보이게
+       하고, 그 안에 처음인 재료가 있으면 위 줄에 '첫 재료'로 따로 꺼낸다. */
     weanDayIngs({ meals:[m] }).forEach(function(x){
-      var name = esc(weanIngName(x.ing));
-      if (firstToday.has(x.ing)){
-        featured.push('<span class="wn-first">' + weanIngIcon(x.ing) + '<span>' + name + '</span>' +
-          '<span class="wn-new">' + esc(t('wnNewTag')) + '</span></span>');
-      } else {
-        familiar.push(name);
-      }
+      var keys = weanFirstKeys(x.ing);
+      var news = keys.filter(function(k){ return firstToday.has(k); });
+      /* 죽 속 재료가 **전부** 처음이면(식단 첫날, 쌀죽 같은 한 가지 죽) 죽
+         자체를 첫 재료로 — 쌀·오트밀을 낱알 그림으로 쪼개 보일 이유가 없다. */
+      if (news.length && news.length === keys.length){ feature(x.ing); return; }
+      news.forEach(feature);
+      familiar.push(esc(weanIngName(x.ing)));
     });
     var label = many ? '<span class="wn-meal">' + esc(weanMealName(m.name)) +
-      (mixedForms ? '<span class="wn-meal-form">' + esc(weanFormLabel(m)) + '</span>' : '') + '</span>' : '';
+      '</span>' : '';
     var list = familiar.map(function(name, i){
       var separator = i < familiar.length - 1 ? '<span class="wn-sep">·</span>' : '';
       return '<span class="wn-ingredient">' + name + separator + '</span>';
@@ -13004,7 +13064,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261127c';
+var BUILD = '20261129c';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15382,6 +15442,7 @@ function openPhotoViewer(ids, start){
 }
 /* 아래로 끌다 만 자국을 지운다 — 다음에 열 때 비뚤게 서 있으면 안 된다 */
 function resetPhotoDrag(){
+  resetPhotoZoom();
   var stage = document.getElementById('fp-photo-stage');
   var page = document.getElementById('fp-photo');
   if (stage){ stage.classList.remove('sliding'); stage.style.transform = ''; }
@@ -15406,6 +15467,7 @@ function setPhotoTrack(dx, animate){
 function renderPhotoViewer(animate){
   var count = document.getElementById('fp-photo-count');
   if (!document.getElementById('fp-photo-track')) return;
+  resetPhotoZoom();
   fillPhotoTrack();
   setPhotoTrack(0, !!animate);
   if (count){
@@ -15429,31 +15491,107 @@ function stepPhotoViewer(d){
      갈아 끼운다 — 열 장을 거꾸로 훑고 지나가는 꼴이 되면 안 된다. */
   renderPhotoViewer(Math.abs(viewerIndex - was) === 1);
 }
-/* 손가락: 좌우로 쓸면 넘기고, 아래로 끌어 내리면 닫는다.
-   위로 끄는 것은 아무 일도 아니다. */
+/* 손가락: 좌우로 쓸면 넘기고, 아래로 끌어 내리면 닫는다. 위로 끄는 것은
+   아무 일도 아니다. 두 손가락으로 벌리면 확대하고(2026-11-29 "사진 뷰어에서
+   핀치줌"), 확대한 동안에는 한 손가락이 넘기기·닫기가 아니라 사진을 옮긴다.
+   두 번 톡 치면 2.5배 ↔ 원래 크기. 다른 장으로 넘어가거나 닫으면 원래 크기. */
+var photoZoom = { s:1, x:0, y:0 };
+function photoZoomImg(){
+  var imgs = document.querySelectorAll('#fp-photo-track img');
+  return imgs[viewerIndex] || null;
+}
+function applyPhotoZoom(animate){
+  var img = photoZoomImg();
+  if (!img) return;
+  img.classList.toggle('zoom-anim', !!animate);
+  img.style.transform = photoZoom.s === 1 && !photoZoom.x && !photoZoom.y ? '' :
+    'translate(' + photoZoom.x + 'px,' + photoZoom.y + 'px) scale(' + photoZoom.s + ')';
+}
+/* 사진 가장자리가 화면 안쪽으로 들어오지 않게 — 확대한 만큼만 움직인다 */
+function clampPhotoZoom(){
+  var img = photoZoomImg(), stage = document.getElementById('fp-photo-stage');
+  if (!img || !stage) return;
+  var mx = Math.max(0, (img.offsetWidth * photoZoom.s - stage.clientWidth) / 2);
+  var my = Math.max(0, (img.offsetHeight * photoZoom.s - stage.clientHeight) / 2);
+  photoZoom.x = Math.max(-mx, Math.min(mx, photoZoom.x));
+  photoZoom.y = Math.max(-my, Math.min(my, photoZoom.y));
+}
+function resetPhotoZoom(){
+  var imgs = document.querySelectorAll('#fp-photo-track img');
+  for (var i = 0; i < imgs.length; i++){ imgs[i].style.transform = ''; imgs[i].classList.remove('zoom-anim'); }
+  photoZoom = { s:1, x:0, y:0 };
+}
 function wirePhotoSwipe(){
   var stage = document.getElementById('fp-photo-stage');
   var page = document.getElementById('fp-photo');
   if (!stage || !page) return;
   var SWIPE = 56;                 /* 옆으로 이만큼 끌면 '넘긴다' */
   var DISMISS = 110;              /* 아래로 이만큼 끌면 '닫는다' */
+  var MAX_ZOOM = 4, TAP_ZOOM = 2.5;
   var down = false, x0 = 0, y0 = 0, dx = 0, dy = 0, axis = null;
+  var pts = {}, nPts = 0, pinch = null, pan = null, lastTap = null, moved = false;
+  function center(){
+    var r = stage.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function two(){
+    var a = [], k; for (k in pts) a.push(pts[k]);
+    return a.length >= 2 ? a.slice(0, 2) : null;
+  }
+  function startPinch(){
+    var p = two(); if (!p) return;
+    var c = center();
+    var mid = { x:(p[0].x + p[1].x) / 2, y:(p[0].y + p[1].y) / 2 };
+    pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, s: photoZoom.s,
+              px: (mid.x - c.x - photoZoom.x) / photoZoom.s, py: (mid.y - c.y - photoZoom.y) / photoZoom.s };
+    /* 넘기다 만 것·내리다 만 것은 제자리로 */
+    if (axis === 'x') setPhotoTrack(0, true);
+    if (axis === 'y'){ stage.style.transform = ''; page.style.opacity = ''; }
+    axis = 'pinch';
+  }
+  function startPan(ev){
+    pan = { x0: ev.clientX, y0: ev.clientY, sx: photoZoom.x, sy: photoZoom.y };
+    axis = 'pan';
+  }
   stage.addEventListener('pointerdown', function(ev){
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    down = true; axis = null; dx = 0; dy = 0; x0 = ev.clientX; y0 = ev.clientY;
+    pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; nPts++;
+    if (stage.setPointerCapture){ try { stage.setPointerCapture(ev.pointerId); } catch(e){} }
+    if (nPts >= 2){ startPinch(); return; }
+    down = true; axis = null; dx = 0; dy = 0; x0 = ev.clientX; y0 = ev.clientY; moved = false;
     var track = document.getElementById('fp-photo-track');
     if (track) track.classList.remove('sliding');
     stage.classList.remove('sliding');
     page.classList.remove('fading');
+    if (photoZoom.s > 1) startPan(ev);
   });
   stage.addEventListener('pointermove', function(ev){
+    if (!pts[ev.pointerId]) return;
+    pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    if (Math.abs(ev.clientX - x0) > 8 || Math.abs(ev.clientY - y0) > 8) moved = true;
+    if (axis === 'pinch'){
+      var p = two(); if (!p || !pinch) return;
+      var c = center();
+      var mid = { x:(p[0].x + p[1].x) / 2, y:(p[0].y + p[1].y) / 2 };
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      photoZoom.s = Math.max(1, Math.min(MAX_ZOOM, pinch.s * d / pinch.d));
+      photoZoom.x = mid.x - c.x - pinch.px * photoZoom.s;
+      photoZoom.y = mid.y - c.y - pinch.py * photoZoom.s;
+      clampPhotoZoom(); applyPhotoZoom(false);
+      return;
+    }
+    if (axis === 'pan'){
+      photoZoom.x = pan.sx + (ev.clientX - pan.x0);
+      photoZoom.y = pan.sy + (ev.clientY - pan.y0);
+      clampPhotoZoom(); applyPhotoZoom(false);
+      return;
+    }
     if (!down) return;
     var mx = ev.clientX - x0, my = ev.clientY - y0;
     if (axis === null){
       if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
       axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
       if (axis === 'x' && viewerPhotos.length < 2){ axis = 'none'; return; }
-      if (stage.setPointerCapture){ try { stage.setPointerCapture(ev.pointerId); } catch(e){} }
     }
     if (axis === 'x'){
       dx = mx;
@@ -15467,10 +15605,41 @@ function wirePhotoSwipe(){
       page.style.opacity = String(Math.max(0.25, 1 - dy / 420));
     }
   });
-  function release(){
-    if (!down) return;
+  function release(ev){
+    if (!pts[ev.pointerId]) return;
+    delete pts[ev.pointerId]; nPts = Math.max(0, nPts - 1);
+    if (axis === 'pinch'){
+      if (nPts >= 2){ startPinch(); return; }
+      pinch = null;
+      if (photoZoom.s < 1.05){ photoZoom = { s:1, x:0, y:0 }; applyPhotoZoom(true); }
+      if (nPts === 1){
+        /* 남은 손가락으로 이어서 옮긴다 */
+        var k; for (k in pts){ startPan({ clientX: pts[k].x, clientY: pts[k].y }); x0 = pts[k].x; y0 = pts[k].y; }
+        down = true; moved = true;
+      } else { axis = null; down = false; }
+      return;
+    }
+    if (nPts > 0) return;
+    var wasDown = down;
     down = false;
     var a = axis; axis = null;
+    /* 두 번 톡 — 확대/원래대로 */
+    if (!moved && wasDown){
+      var now = Date.now();
+      if (lastTap && now - lastTap.t < 320 && Math.abs(ev.clientX - lastTap.x) < 30 && Math.abs(ev.clientY - lastTap.y) < 30){
+        lastTap = null;
+        if (photoZoom.s > 1){ photoZoom = { s:1, x:0, y:0 }; }
+        else {
+          var c = center();
+          photoZoom = { s: TAP_ZOOM, x: -(ev.clientX - c.x) * (TAP_ZOOM - 1), y: -(ev.clientY - c.y) * (TAP_ZOOM - 1) };
+          clampPhotoZoom();
+        }
+        applyPhotoZoom(true);
+        return;
+      }
+      lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+    }
+    if (a === 'pan') return;
     if (a === 'y'){
       if (dy >= DISMISS){ closeFullpage('fp-photo'); resetPhotoDrag(); return; }
       stage.classList.add('sliding'); page.classList.add('fading');
@@ -15964,7 +16133,8 @@ function weanCubeAllergen(cubeId){
 }
 function weanRawName(id){
   var g = weanRaw(id);
-  if (!g) return id;
+  /* 원재료 목록에 따로 없는 것(가지·파프리카·배…)은 큐브 이름으로 */
+  if (!g) return weanIng(id) ? weanIngName(id) : id;
   return state.lang === 'vi' ? (g.vi || g.ko) : g.ko;
 }
 /* 큐브 하나가 무엇으로 만들어지는지. 가르기 전이면 제 이름 하나. */
@@ -16040,7 +16210,10 @@ var WEAN_ICON_BY_NAME = {
   '샐러리':'celery', '생선':'cod', '셀러리':'celery', '소고기':'beef', '소금':'salt', '수박':'watermelon',
   '수수':'sorghum', '시금치':'spinach', '쌀':'rice', '쌀가루':'rice-flour',
   '쌀죽':'rice-porridge', '흰죽':'rice-porridge', '아기치즈':'cheese',
-  '소고기 베이스죽':'beef-porridge', '소고기죽':'beef-porridge',
+  '소고기베이스죽':'beef-porridge', '소고기죽':'beef-porridge',
+  '닭고기죽':'chicken-porridge', '닭죽':'chicken-porridge', '두부죽':'tofu-porridge', '계란죽':'egg-porridge',
+  '달걀죽':'egg-porridge', '가자미죽':'flounder-porridge', '흰살생선죽':'flounder-porridge', '연어죽':'salmon-porridge',
+  '돼지고기죽':'pork-porridge',
   '아보카도':'avocado', '아스파라거스':'asparagus', '아욱':'mallow', '애호박':'zucchini', '양배추':'cabbage',
   '양상추':'lettuce', '양송이버섯':'button-mushroom', '양파':'onion', '연근':'lotus-root', '연어':'salmon',
   '오이':'cucumber', '오트밀':'oatmeal', '옥수수':'corn', '완두콩':'peas', '요거트':'yogurt', '우엉':'burdock',
@@ -16055,15 +16228,36 @@ var WEAN_ICON_BY_NAME = {
   '건포도':'raisin', '검은콩':'black-soybean', '경수채':'mizuna', '구기자':'goji-berry', '근대':'chard',
   '들깨':'perilla-seed', '미역':'wakame', '숙주':'mung-bean-sprouts', '숙주나물':'mung-bean-sprouts',
   '쑥갓':'crown-daisy', '오징어':'squid', '차조':'millet', '콜라비':'kohlrabi', '콩나물':'soybean-sprouts',
-  '황태':'dried-pollock', '밤새우':'shrimp'
+  '황태':'dried-pollock', '밤새우':'shrimp',
+  /* 스푼타임 110 포스터에서 그림이 없던 것들 — 그녀가 그려 옴(2026-11-29).
+     대두·잔멸치·감은 있던 그림을 같이 쓴다. 이름 키는 weanIconKey 처럼 공백 없이. */
+  '대두':'soybean', '잔멸치':'anchovy', '감':'persimmon', '계란':'egg',
+  '찹쌀':'glutinous-rice', '빵':'bread', '파스타':'pasta', '오리고기':'duck', '양고기':'lamb',
+  '등푸른생선':'mackerel', '고등어':'mackerel', '전복':'abalone', '잣':'pine-nut', '아몬드':'almond',
+  '고사리':'bracken', '마늘':'garlic', '새싹채소':'sprouts', '새싹':'sprouts', '대추':'jujube',
+  '레몬':'lemon', '무화과':'fig', '살구':'apricot', '오렌지':'orange', '멜론':'melon-musk',
+  '버터':'butter', '올리브유':'olive-oil', '현미유':'rice-bran-oil', '참기름':'sesame-oil', '들기름':'perilla-oil'
 };
+/* 단백질 베이스죽 그릇 — 그녀가 따로 그려 온 죽 일곱 장(2026-11-29).
+   죽에 든 재료(raw) 중 앞에 나오는 단백질로 고른다. 두부달걀죽은 두부. */
+var WEAN_PORRIDGE_ICON = {
+  'beef':'beef-porridge', 'chicken':'chicken-porridge', 'tofu':'tofu-porridge', 'egg':'egg-porridge',
+  'flounder':'flounder-porridge', 'fish':'flounder-porridge', 'salmon':'salmon-porridge', 'pork':'pork-porridge'
+};
+function weanPorridgeIcon(g){
+  if (!g || !g.isBase || !Array.isArray(g.raw)) return '';
+  for (var i = 0; i < g.raw.length; i++) if (WEAN_PORRIDGE_ICON[g.raw[i]]) return WEAN_PORRIDGE_ICON[g.raw[i]];
+  return '';
+}
 function weanIconKey(s){
   return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').trim();
 }
 
 /* 재료 하나 = 스티커 한 장. cls로 크기만 바꾼다(.wi-sm). */
 function weanIngIcon(id, cls){
-  var f = WEAN_ICON_FILE[id];
+  /* 단백질이 든 베이스죽은 **죽 그림이 먼저**다 — 이름이 '…소고기현미죽'처럼
+     끝없이 늘어나니 이름 표로는 못 맞추고, 든 단백질로 그릇을 고른다. */
+  var f = weanPorridgeIcon(weanIng(id)) || WEAN_ICON_FILE[id];
   if (!f){
     var g = weanRaw(id) || weanIng(id);
     if (g) f = WEAN_ICON_BY_NAME[weanIconKey(g.ko)];
@@ -16088,7 +16282,9 @@ function weanIng(id){
    내니 폰에서 빈칸이 뜨는 것보다는 한국어가 낫다. */
 function weanIngName(id){
   var g = weanIng(id);
-  if (!g) return id;
+  /* 베이스죽 속 재료(닭고기·현미…)는 weanIngs 가 아니라 weanRaw 에만 있다.
+     첫 재료 표시가 죽 속까지 들여다보게 되면서(2026-11-29) 이름도 거기서 찾는다. */
+  if (!g) return weanRaw(id) ? weanRawName(id) : id;
   return (state.lang === 'vi' && g.vi) ? g.vi : (g.ko || id);
 }
 function weanUnitLabel(u){ return t('wnUnit_' + (WEAN_UNITS.indexOf(u) >= 0 ? u : 'g')); }
@@ -16197,10 +16393,12 @@ function weanDayIngs(day){
    저장은 **죽일 때만** `form:'mix'` 를 적는다. 없으면 토핑이다 — 쌓인 90일치를
    건드리지 않고도 옛 식단이 전부 제 뜻으로 읽힌다. */
 function weanMealForm(m){ return (m && m.form === 'mix') ? 'mix' : 'top'; }
+var WEAN_SHOW_FORM = false;   /* 죽/토핑 알약 — 2026-11-29 숨김 */
 function weanFormLabel(m){ return t(weanIsMix(m) ? 'wnFormMix' : 'wnFormTop'); }
 /* 알약은 한 곳에서 찍는다 — 네 화면에 같은 모양으로 선다. kind 를 주면 그
    끼니색을 입는다(식단표 칸 안에서는 칸이 이미 그 색을 쥐고 있다). */
 function weanFormPillHtml(m, kind){
+  if (!WEAN_SHOW_FORM) return '';
   var mix = weanIsMix(m);
   return '<span class="wn-form' + (kind ? ' ' + kind : '') + (mix ? ' is-mix' : '') + '">' +
     esc(weanFormLabel(m)) + '</span>';
@@ -16250,6 +16448,15 @@ function weanDayMixMeals(day){
 /* ---- 새 재료 ----
    식단표에서 그 재료가 처음 나오는 날이 첫날이다. 식단을 고치면 따라 움직인다. */
 var _weanFirstCache = null, _weanFirstKey = '';
+/* 첫 재료는 **죽 속까지** 센다(2026-11-29). 베이스죽이 단백질 죽
+   (무애호박닭고기오트밀죽 …)으로 바뀌면서 새 단백질·잡곡이 죽 안에 들어간다.
+   죽 이름 하나를 '첫 재료'로 세면 새 죽마다 첫 재료가 뜨고, 정작 처음인
+   닭고기·현미는 안 뜬다. 그래서 베이스죽은 그 재료(raw)로 풀어서 센다. */
+function weanFirstKeys(id){
+  var g = weanIng(id);
+  if (g && g.isBase && Array.isArray(g.raw) && g.raw.length) return g.raw;
+  return [id];
+}
 function weanIngFirsts(){
   var plan = weanPlan();
   /* 캐시 열쇠에 **서버 판 번호**가 들어가야 한다. 예전 열쇠는 '식단 날 수 :
@@ -16262,10 +16469,24 @@ function weanIngFirsts(){
   var key = appVersion + ':' + Object.keys(plan).length + ':' + weanIngs().length +
     ':' + (appState.__weanStamp || 0);
   if (_weanFirstCache && _weanFirstKey === key) return _weanFirstCache;
-  var first = {};
+  var first = {}, rawSeen = {};
   Object.keys(plan).sort().forEach(function(ds){
-    weanDayIngs(plan[ds]).forEach(function(x){
-      if (first[x.ing] === undefined) first[x.ing] = ds;
+    var items = weanDayIngs(plan[ds]);
+    /* 토핑이 무엇으로 만든 건지도 기억한다 — 노른자·흰자·전란(raw=달걀)을
+       먹인 뒤에 두부달걀죽이 나오면 '달걀'은 처음이 아니다. 토핑 자신의 첫날은
+       제 id 로만 센다(노른자·흰자·전란이 각각 첫 재료로 서야 한다). */
+    items.forEach(function(x){
+      var g = weanIng(x.ing);
+      if (g && !g.isBase && Array.isArray(g.raw)) g.raw.forEach(function(r){
+        if (rawSeen[r] === undefined) rawSeen[r] = ds;
+      });
+    });
+    items.forEach(function(x){
+      weanFirstKeys(x.ing).forEach(function(k){
+        if (first[k] !== undefined) return;
+        if (k !== x.ing && rawSeen[k] !== undefined && rawSeen[k] < ds) return;
+        first[k] = ds;
+      });
     });
   });
   _weanFirstCache = first; _weanFirstKey = key;
@@ -16543,12 +16764,12 @@ function weanQuickToast(nowIso){
    전체 화면
    ================================================================ */
 function openWean(view){
-  if (view) state.weanView = view;
-  /* '오늘' 탭은 없앴다 — 식단표에서 날짜를 고르면 그날의 식단·먹은 양·
-     지켜보는 중이 한자리에 펴진다. 다만 열자마자 오늘을 펼쳐 두지는 않는다:
-     달력이 접힌 채로 열리면 이 달이 어떻게 생겼는지를 먼저 볼 수가 없다. */
-  if (!state.weanView || state.weanView === 'today') state.weanView = 'plan';
-  if (!state.weanMonth) state.weanMonth = weanMonthOf(weanFirstDay() || toDateValue());
+  state.weanView = (!view || view === 'today') ? 'plan' : view;
+  if (state.weanView === 'plan') {
+    state.weanPick = toDateValue();
+    state.weanMonth = weanMonthOf(state.weanPick);
+    state.weanPlanMode = 'day';
+  }
   if (!state.weanWeek) state.weanWeek = weanWeekOf(toDateValue());
   syncWeanTabs();
   renderWean();
@@ -16584,10 +16805,11 @@ function renderWean(){
     });
     return;
   }
-  box.__wnHtml = null;
-  box.innerHTML = weanPlanHtml();
-  wireWeanCalDrag(box);
-  sizeWeanTable();
+  var planHtml = weanPlanHtml();
+  if (box.__wnHtml === planHtml && box.firstElementChild) return;
+  box.__wnHtml = planHtml;
+  box.innerHTML = planHtml;
+  if (state.weanPlanMode === 'table') sizeWeanTable();
 }
 
 /* ---- 오늘 ---- */
@@ -16978,6 +17200,7 @@ function weanMonthOptions(){
   var keys = Object.keys(weanPlan()).sort();
   var set = {}, cur = weanMonthOf();
   set[cur] = 1;
+  weanFirstTastes().forEach(function(_, ds){ set[weanMonthOf(ds)] = 1; });
   if (keys.length){
     var a = weanMonthOf(keys[0]), b = weanMonthOf(keys[keys.length - 1]);
     for (var m = a; m <= b; m = weanMonthAdd(m, 1)) set[m] = 1;
@@ -16997,116 +17220,164 @@ function openWeanMonthPick(){
   }).join('');
   openSheet('wn-month-sheet');
 }
-function weanPlanHtml(){
-  var today = toDateValue();
-  if (!state.weanMonth) state.weanMonth = weanMonthOf(weanFirstDay() || today);
-  var ym = state.weanMonth;
-  var first = weanFirstDay();
-
-  /* 년월은 왼쪽, 오른쪽에 며칠차 배지 — 목업 그대로. 달은 제목을 눌러 고른다. */
-  var head = '<div class="wc-top"><button type="button" class="wc-mo" data-wn-mopick>' +
-    esc(weanMonthLabel(ym)) +
-    '<svg class="wc-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>' +
-    weanBadgeHtml() + '</div>';
-
-  /* 한 칸의 실제 너비. 달력은 #wn-body 폭에서 .wcal 좌우 8px을 뺀 자리를
-     일곱으로 나눠 쓰고, 칸 사이는 2px이다. 그려 넣기 전이라 DOM에서 못 재므로
-     담길 상자에서 계산한다 — 못 재면 390px 폰 기준으로 둔다. */
-  var box = document.getElementById('wn-body');
-  var innerW = (box && box.clientWidth) || 358;
-  var cellW = (innerW - 16 - 12) / 7;
-
-  var weeks = weanMonthWeeks(ym);
-  /* 고른 날이 이 달 안에 있으면 달력을 접는다 — 그 날이 든 한 주만 그린다.
-     '펴기'와 '날짜 고르기 해제'는 다른 일이다. 예전엔 손잡이가 weanPick 을
-     비워서 펴는 바람에, 달력을 펴면 보고 있던 날이 같이 사라지고 다시 접을
-     길도 없었다. 접힘 여부는 weanCalOpen 이 따로 쥔다. */
-  var pick = (state.weanPick && state.weanPick.slice(0, 7) === ym) ? state.weanPick : null;
-  var mini = !!pick && !state.weanCalOpen;
-  var anyInMonth = weeks.some(function(row){
-    return row.some(function(c){ return !c.out && weanDay(c.ds); });
-  });
-  if (!anyInMonth){
-    /* 식단이 하나도 없는 달 — 달력과 안내 한 장뿐이다. 먹은 양은 기록
-       화면에서 적는 것이라(2026-11-16) 여기 붙일 것이 없다. */
-    return '<div class="wcal">' + head + '</div><div class="card wn-empty"><div class="wn-empty-t">' +
-      esc(t('wnWeekEmpty')) + '</div>' +
-      '<div class="t-caption">' + esc(t('wnWeekEmptySub')) + '</div>' +
-      (isMasterUser()
-        ? '<button type="button" class="btn primary" style="margin-top:16px" data-wn-newday="' +
-          esc(ym + '-01') + '">' + esc(t('wnPickDate')) + '</button>'
-        : '') + '</div>';
-  }
-
-  if (mini){
-    var only = weeks.filter(function(row){
-      return row.some(function(c){ return c.ds === pick; });
+/* The plan shows intended meals. First tastes come from dated feeding records. */
+function weanFirstTastes() {
+  var first = new Map();
+  (appState.entries || []).forEach(function(entry) {
+    if (entry.type !== 'wean' || entry.ate === 'refused' || !entry.start ||
+        !Array.isArray(entry.ings) || !Number.isFinite(Date.parse(entry.start))) return;
+    var date = toDateValue(entry.start);
+    Object.keys(weanEntryRaws(entry)).forEach(function(id) {
+      if (!first.has(id) || date < first.get(id)) first.set(id, date);
     });
-    if (only.length) weeks = only;
-  }
-  var wdNames = t('weekday_short');
-  var html = '<div class="wcal">' + head + '<div class="wc-head">' +
-    wdNames.map(function(w, i){
-      return '<div class="wc-wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + esc(w) + '</div>';
-    }).join('') + '</div>';
-
-  weeks.forEach(function(row){
-    html += '<div class="wc-wk"><div class="wc-nums">' + row.map(function(c){
-      return '<button type="button" class="wc-dn' + (c.out ? ' out' : '') +
-        (c.wd === 0 ? ' sun' : c.wd === 6 ? ' sat' : '') +
-        (c.ds === today ? ' today' : '') + '" data-wn-pick="' + esc(c.ds) + '">' +
-        (c.ds === state.weanPick ? '<span class="wc-ring"></span>' : '') + c.n + '</button>';
-    }).join('') + '</div>';
-    /* 끼니 칸마다 한 줄. 같은 메뉴가 이어지면 그만큼 가로지른다. */
-    var maxK = 0;
-    row.forEach(function(c){
-      var d = c.out ? null : weanDay(c.ds);
-      if (d && d.meals && d.meals.length > maxK) maxK = d.meals.length;
-    });
-    /* 식단이 한 끼뿐인 주도 세 끼짜리 주와 같은 높이를 쓴다. 안 그러면
-       달을 넘길 때마다 줄 높이가 들쭉날쭉해서 달력이 출렁인다. */
-    html += '<div class="wc-slots">';
-    for (var k = 0; k < maxK; k++){
-      var cells = '', i = 0;
-      while (i < 7){
-        var c = row[i];
-        var sig = c.out ? null : weanMealSig(c.ds, k);
-        if (sig === null){ cells += '<div class="wc-gap"></div>'; i++; continue; }
-        var j = i + 1;
-        while (j < 7 && !row[j].out && weanMealSig(row[j].ds, k) === sig) j++;
-        cells += weanPillHtml(c.ds, k, j - i, cellW);
-        i = j;
-      }
-      html += '<div class="wc-bars">' + cells + '</div>';
-    }
-    html += '</div></div>';
   });
-  html += '</div>';
-  /* 고른 날이 이 달 안에 있으면 달력을 접고 아래에 그날 끼니를 펼친다.
-     다시 펴는 길은 접힌 달력 아래의 손잡이를 끌어내리는 것이다 — 날짜를
-     한 번 더 누르게 하면 '이 날을 보고 싶다'와 '달력을 펴고 싶다'가 같은
-     동작이 되어, 다른 날을 보려다 매번 달력이 접혔다 펴진다. */
-  if (pick){
-    /* 손잡이는 접혀 있을 때나 펴져 있을 때나 늘 있다 — 한 방향으로만 가는
-       손잡이는 손잡이가 아니다. 접혔으면 끌어내려 펴고, 펴졌으면 끌어올려 접는다. */
-    if (mini) html = html.replace('<div class="wcal">', '<div class="wcal is-mini">');
-    html += '<button type="button" class="wc-grab' + (mini ? '' : ' is-open') + '" data-wn-grab' +
-      ' aria-label="' + esc(t(mini ? 'wnCalOpen' : 'wnCalClose')) + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>';
-  }
-  /* 달력과 표는 **한 화면**이다(2026-11-16 "하나로 합치자"). 날짜를 고르기
-     전에는 달력뿐이고, 고르면 달력이 그 주로 접히면서 아래에 그 달 표가
-     선다. 표는 달을 통째로 그리고 고른 날로 스크롤만 해 준다 — 앞 날짜를
-     자르면 "위로 올리면 지난 날짜"가 깨진다.
-
-     지켜보는 새 재료는 표 위 한 줄이다. 날짜마다 다른 것이 아니라 지금의
-     상태라, 줄마다 적을 일이 아니다. */
-  if (pick){
-    html += weanWatchHtml(pick);
-    html += weanTableHtml(ym);
-  }
-  return html;
+  /* 2026-11-29: 지난 날은 먹인 기록 기준 그대로. 아직 기록이 없는 오늘·앞날은
+     식단표에 잡힌 재료로 '첫 재료'를 미리 보여 준다 — 다음 주에 뭘 처음
+     먹이는지가 이 화면에서 제일 많이 찾는 것이다. */
+  var today = toDateValue(), recorded = {};
+  (appState.entries || []).forEach(function(e) {
+    if (e.type === 'wean' && e.start && Number.isFinite(Date.parse(e.start))) recorded[toDateValue(e.start)] = 1;
+  });
+  var plan = weanPlan();
+  Object.keys(plan).sort().forEach(function(ds) {
+    if (ds < today || recorded[ds]) return;
+    weanDayIngs(plan[ds]).forEach(function(x) {
+      weanRawsOf(x.ing).forEach(function(id) {
+        if (!first.has(id)) first.set(id, ds);
+      });
+    });
+  });
+  var byDate = new Map();
+  first.forEach(function(date, id) {
+    if (!byDate.has(date)) byDate.set(date, []);
+    byDate.get(date).push(id);
+  });
+  byDate.forEach(function(ids) {
+    ids.sort(function(a, b) { return weanRawName(a).localeCompare(weanRawName(b), locale()); });
+  });
+  return byDate;
 }
+
+function weanReaderDate(date, settings) {
+  return new Intl.DateTimeFormat(locale(), settings).format(new Date(date + 'T12:00:00'));
+}
+
+function weanReaderDayButton(date, content, selected, outside, label) {
+  return '<button type="button" class="wr-reader-date' + (outside ? ' outside' : '') +
+    (date === selected ? ' selected' : '') + '" data-wr-day="' + esc(date) +
+    '" aria-label="' + esc(label) + '"' +
+    (date === toDateValue() ? ' aria-current="date"' : '') + '>' + content + '</button>';
+}
+
+function weanReaderNav(step, label, glyph) {
+  return '<button type="button" class="wr-nav" data-wr-step="' + step +
+    '" aria-label="' + esc(label) + '">' + glyph + '</button>';
+}
+
+function weanReaderMeal(meal, day, firsts) {
+  var base = meal.base || [], tops = meal.tops || [];
+  var total = base.concat(tops).reduce(function(sum, x) { return sum + (Number(x.g) || 0); }, 0);
+  var edit = isMasterUser() ? '<button class="wr-edit" type="button" data-wn-day="' + esc(day) +
+    '" data-wn-daymeal="' + esc(meal.name || '') + '" aria-label="' + esc(weanMealName(meal.name) + ' · ' + t('wrEdit')) +
+    '">' + esc(t('wrEdit')) + '</button>' : '';
+  function mark(id) {
+    return weanRawsOf(id).some(function(raw) { return firsts.indexOf(raw) !== -1; })
+      ? '<i class="wr-mark" aria-label="' + esc(t('wrFirst')) + '"></i>' : '';
+  }
+  return '<section class="wr-meal ' + weanKindOf(meal.name) + '"><header>' + weanKindIcon(meal.name) +
+    '<h3>' + esc(weanMealName(meal.name) || t('wnMeal')) + '</h3><b class="wr-total">' +
+    esc(total + ' g') + '</b>' + edit + '</header>' +
+    (weanIsMix(meal) ? '<div class="wr-mix">' + esc(weanMixLabel(meal)) + '</div>' : '') +
+    base.map(function(x) {
+      return '<div class="wr-base"><small>' + esc(t('wrBase')) + '</small><b>' + esc(weanIngName(x.ing)) +
+        mark(x.ing) + '</b><span>' + esc((Number(x.g) || 0) + ' g') + '</span></div>';
+    }).join('') +
+    (tops.length ? '<div class="wr-toppings">' + tops.map(function(x) {
+      return '<div class="wr-topping"><span class="wr-sticker">' + weanIngIcon(x.ing) + mark(x.ing) +
+        '</span><b>' + esc(weanIngName(x.ing)) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
+    }).join('') + '</div>' : '') + '</section>';
+}
+
+function weanReaderDay(day, firsts) {
+  var weekday = new Date(day + 'T12:00:00').getDay(), names = t('weekday_short');
+  var week = names.map(function(name, i) {
+    var date = weanDateAdd(day, i - weekday);
+    return weanReaderDayButton(date, '<small>' + esc(name) + '</small><b>' + Number(date.slice(8)) + '</b>',
+      day, false, weanReaderDate(date, {dateStyle:'full'}));
+  }).join('');
+  var meals = ((weanDay(day) || {}).meals || []).slice().sort(function(a, b) {
+    return weanMealRank(a.name) - weanMealRank(b.name);
+  });
+  var n = weanDayNo(day), items = firsts.get(day) || [];
+  return '<div class="wr-week">' + week + '</div><div class="wr-day-head">' +
+    (n > 0 ? '<small>' + esc(t('wrDayCount').replace('{n}', n)) + '</small>' : '') +
+    '<h2>' + esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'long'})) + '</h2></div>' +
+    (meals.length ? meals.map(function(m) { return weanReaderMeal(m, day, items); }).join('')
+      : '<p class="wr-empty">' + esc(t('wrEmpty')) + '</p>') +
+    (items.length ? '<div class="wr-firsts"><i class="wr-mark"></i><span>' + esc(t('wrFirst')) +
+      '</span><strong>' + esc(items.map(weanRawName).join(' · ')) + '</strong></div>' : '');
+}
+
+function weanReaderCalendar(month, selected, firsts) {
+  var labels = t('weekday_short').map(function(n) { return '<small>' + esc(n) + '</small>'; }).join('');
+  var weeks = weanMonthWeeks(month).map(function(week) {
+    return '<div class="wr-cal-row">' + week.map(function(cell) {
+      var ids = cell.out ? [] : (firsts.get(cell.ds) || []);
+      var label = [weanReaderDate(cell.ds, {dateStyle:'full'})].concat(ids.map(weanRawName)).join(', ');
+      var stickers = ids.slice(0,2).map(function(id) {
+        return '<span class="wr-test">' + weanIngIcon(id) + '<span>' + esc(weanRawName(id)) + '</span></span>';
+      }).join('');
+      var more = ids.length > 2 ? '<small>+' + (ids.length - 2) + '</small>' : '';
+      return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + stickers + more, selected, cell.out, label);
+    }).join('') + '</div>';
+  }).join('');
+  return '<h3 class="wr-title">' + esc(t('wrFirst')) + '</h3><div class="wr-cal-head">' + labels +
+    '</div>' + weeks + '<button type="button" data-wr-mode="table" class="wr-link">' +
+    esc(t('wrFullTable')) + '<span aria-hidden="true">›</span></button>';
+}
+
+function weanPlanHtml() {
+  var day = state.weanPick || toDateValue(), month = state.weanMonth || weanMonthOf(day);
+  var mode = state.weanPlanMode || 'day', daily = mode === 'day', firsts = weanFirstTastes();
+  var title = '<div class="wr-tools"><div class="wr-month">' +
+    weanReaderNav(-1, t(daily ? 'wrPrevWeek' : 'wrPrevMonth'), '‹') +
+    '<button class="wr-month-name" type="button" data-wn-mopick>' + esc(weanMonthLabel(month)) + '</button>' +
+    weanReaderNav(1, t(daily ? 'wrNextWeek' : 'wrNextMonth'), '›') + '</div>' +
+    '<div class="wr-toggle"><button type="button" data-wr-mode="day" aria-pressed="' + daily + '">' +
+    esc(t('wrDay')) + '</button><button type="button" data-wr-mode="month" aria-pressed="' + !daily + '">' +
+    esc(t('wrMonth')) + '</button></div></div>';
+  var body = daily ? weanReaderDay(day, firsts) : mode === 'month' ? weanReaderCalendar(month, day, firsts) :
+    '<button type="button" data-wr-mode="month" class="wr-link">‹ ' + esc(t('wrCalendar')) +
+    '</button>' + weanTableHtml(month);
+  return '<div class="wr-reader">' + title + body + '</div>';
+}
+
+/* Preserve the selected day-of-month when browsing between different length months. */
+function weanReaderSetMonth(month) {
+  var end = Number(weanDateAdd(weanMonthAdd(month, 1) + '-01', -1).slice(8));
+  var day = Math.min(Number((state.weanPick || toDateValue()).slice(8)), end);
+  state.weanPick = month + '-' + String(day).padStart(2,'0');
+  state.weanMonth = month;
+}
+
+function weanReaderClick(button) {
+  var previousMode = state.weanPlanMode || 'day';
+  if (button.hasAttribute('data-wr-day')) {
+    state.weanPick = button.dataset.wrDay;
+    state.weanMonth = weanMonthOf(state.weanPick);
+    state.weanPlanMode = 'day';
+  } else if (button.hasAttribute('data-wr-mode')) {
+    state.weanPlanMode = button.dataset.wrMode;
+  } else if (state.weanPlanMode === 'day' || !state.weanPlanMode) {
+    state.weanPick = weanDateAdd(state.weanPick || toDateValue(), Number(button.dataset.wrStep) * 7);
+    state.weanMonth = weanMonthOf(state.weanPick);
+  } else {
+    weanReaderSetMonth(weanMonthAdd(state.weanMonth, Number(button.dataset.wrStep)));
+  }
+  renderWean();
+  if (previousMode !== state.weanPlanMode) window.scrollTo(0, 0);
+}
+
 /* ── 식단 표 ────────────────────────────────────────────────────
    달력이 "이 달이 어떻게 생겼나"에 답한다면, 표는 "뭐가 언제부터
    언제까지"에 답한다. 열이 끼니, 행이 날짜이고, 같은 식단이 이어지면
@@ -17141,6 +17412,7 @@ function weanMonthDays(ym){
 function weanTableHtml(ym){
   var today = toDateValue();
   var days = weanMonthDays(ym);
+  var readerTastes = weanFirstTastes();
   if (!days.length) return '<div class="wt-empty">' + esc(t('wnTableEmpty')) + '</div>';
   var names = [];
   days.forEach(function(d){
@@ -17163,14 +17435,14 @@ function weanTableHtml(ym){
       var m = weanMealOn(d, nm);
       if (!m){ cur = null; return; }
       var prev = i > 0 ? days[i - 1] : null;
-      var cont = cur && prev === cur.last && weanSameMeal(m, cur.meal);
+      var cont = cur && prev === cur.last && weanDateAdd(prev, 1) === d && weanSameMeal(m, cur.meal);
       if (cont){ cur.n++; cur.last = d; }
       else { cur = { meal: m, n: 1, from: d, last: d }; span[nm][d] = cur; }
       if (hasSnack(d)) cur = null;
     });
   });
   var ingHtml = function(x, ds, news){
-    return '<span class="wt-ing' + (news[x.ing] ? ' new' : '') + '">' +
+    return '<span class="wt-ing' + (weanRawsOf(x.ing).some(function(raw){return news[raw];}) ? ' new' : '') + '">' +
       weanIngIcon(x.ing, 'wt-ic') + '<b>' + esc(weanIngName(x.ing)) + '</b></span>';
   };
   /* 격자 줄 번호를 먼저 정한다. 1줄은 머리글, 그 다음부터 하루에 한 줄이고
@@ -17185,18 +17457,27 @@ function weanTableHtml(ym){
   var cellHtml = function(nm, d, ci){
     var sp = span[nm][d];
     if (!sp) return '';
-    var news = {}; weanNewOn(sp.from).forEach(function(id){ news[id] = 1; });
-    var last = days[days.indexOf(d) + sp.n - 1];
+    var news = {}; (readerTastes.get(sp.from) || []).forEach(function(id){ news[id] = 1; });
+    var i0 = days.indexOf(d), last = days[i0 + sp.n - 1];
     var items = weanMealItems(sp.meal);
-    return '<button type="button" class="wt-card ' + weanKindOf(nm) + '" data-wn-cell="' + esc(sp.from) +
+    /* 그 기간에 다른 끼니가 하나도 없으면 가로를 다 쓴다 — 11월처럼 30일
+       중 하루만 두 끼인 달에도 나머지 날이 반쪽 칸으로 서 있었다
+       ("하루 한끼만 있을 땐 그냥 좌우 꽉 채워도 되잖아", 2026-11-27). */
+    var alone = cols > 1 && names.every(function(o){
+      if (o === nm) return true;
+      for (var k = 0; k < sp.n; k++) if (weanMealOn(days[i0 + k], o)) return false;
+      return true;
+    });
+    return '<button type="button" class="wt-card ' + weanKindOf(nm) + (alone ? ' wide' : '') +
+        '" data-wn-cell="' + esc(sp.from) +
         '" data-wn-cellmeal="' + esc(nm) + '" data-wn-span="' + sp.n +
         '" data-wn-row="' + rowOf[d] + '" style="grid-column:' +
-        (ci + 2) + ';grid-row:' + rowOf[d] + '/' + (rowOf[last] + 1) + '">' +
+        (alone ? '2/-1' : (ci + 2)) + ';grid-row:' + rowOf[d] + '/' + (rowOf[last] + 1) + '">' +
       '<span class="wt-in">' +
       '<span class="wt-top"><span>' + esc(weanShortDate(sp.from) + (sp.n > 1 ? '–' + Number(last.slice(8)) : '')) + '</span>' +
       weanFormPillHtml(sp.meal) + '<span class="wt-sp"></span>' +
       (sp.n > 1 ? '<span>' + esc(t('wnSpanDaysTpl').replace('{n}', sp.n)) + '</span>' : '') + '</span>' +
-      '<span class="wt-grid' + (cols === 1 ? ' c3' : cols >= 3 ? ' c1' : '') + '">' +
+      '<span class="wt-grid' + ((cols === 1 || alone) ? ' c3' : cols >= 3 ? ' c1' : '') + '">' +
         items.map(function(x){ return ingHtml(x, d, news); }).join('') + '</span>' +
       /* 사흘 이상이면 칸이 내용보다 길어진다 — 그 빈자리에만 받쳐 쓴다.
          이틀짜리는 위의 날짜 범위가 이미 같은 말을 하고 있다. */
@@ -17207,13 +17488,16 @@ function weanTableHtml(ym){
   var rows = '';
   days.forEach(function(d){
     var wd = new Date(d + 'T00:00:00').getDay();
+    /* 간식이 있는 날은 날짜 칸이 간식 줄까지 내려간다 — 날짜 밑줄이 간식
+       위에 그어지면 간식이 다음 날 것처럼 읽혔다(2026-11-27). */
     rows += '<button type="button" class="wt-date' + (d === today ? ' wt-today' : '') +
-      '" data-wn-trow="' + esc(d) + '" style="grid-row:' + rowOf[d] + '">' +
+      '" data-wn-trow="' + esc(d) + '" style="grid-row:' + rowOf[d] +
+      (hasSnack(d) ? '/span 2' : '') + '">' +
       '<b>' + Number(d.slice(8)) + '</b><small>' + esc(t('weekday_short')[wd]) + '</small></button>' +
       names.map(function(nm, ci){ return cellHtml(nm, d, ci); }).join('');
     var sn = (weanDay(d).meals || []).filter(function(m){ return weanIsSnack(m.name); })[0];
     if (sn){
-      var news = {}; weanNewOn(d).forEach(function(id){ news[id] = 1; });
+      var news = {}; (readerTastes.get(d) || []).forEach(function(id){ news[id] = 1; });
       rows += '<button type="button" class="wt-snack" data-wn-cell="' + esc(d) +
           '" data-wn-cellmeal="' + esc(sn.name || '') + '" style="grid-column:2/-1;grid-row:' +
           (rowOf[d] + 1) + '">' +
@@ -18625,6 +18909,9 @@ function wireWean(){
   var body = document.getElementById('wn-body');
   if (body) body.addEventListener('click', function(ev){
     var el;
+    if ((el = ev.target.closest('[data-wr-day],[data-wr-mode],[data-wr-step]'))){
+      weanReaderClick(el); return;
+    }
     if ((el = ev.target.closest('[data-wn-cv]'))){
       state.weanCubeView = el.dataset.wnCv;
       renderWean(); return;
@@ -18646,7 +18933,11 @@ function wireWean(){
       var cFrom = el.dataset.wnCell, cN = Number(el.dataset.wnSpan) || 1;
       var cPick = state.weanPick;
       var cDs = (cPick && cPick >= cFrom && weanDaysBetween(cFrom, cPick) <= cN) ? cPick : cFrom;
-      openWeanDay(cDs, el.dataset.wnCellmeal || '');
+      if (isMasterUser()) openWeanDay(cDs, el.dataset.wnCellmeal || '');
+      else {
+        state.weanPick = cDs; state.weanMonth = weanMonthOf(cDs); state.weanPlanMode = 'day';
+        renderWean(); window.scrollTo(0, 0);
+      }
       return;
     }
     /* 표의 날짜 — 그 날을 고른다. 접힌 달력이 그 주로 옮겨가고 + 로 새
@@ -18655,9 +18946,8 @@ function wireWean(){
     if ((el = ev.target.closest('[data-wn-trow]'))){
       state.weanPick = el.dataset.wnTrow;
       state.weanMonth = weanMonthOf(state.weanPick);
-      state.weanCalOpen = false;
-      renderWean();
-      scrollWeanRowIntoView(state.weanPick);
+      state.weanPlanMode = 'day';
+      renderWean(); window.scrollTo(0, 0);
       return;
     }
     /* 날짜를 누르면 그날을 펼치고 달력은 그 주만 남긴다. 여닫는 일은 아래
@@ -18869,9 +19159,8 @@ function wireWean(){
   if (moList) moList.addEventListener('click', function(ev){
     var el = ev.target.closest('[data-wn-mo]');
     if (!el) return;
-    state.weanMonth = el.dataset.wnMo;
+    weanReaderSetMonth(el.dataset.wnMo);
     closeSheet('wn-month-sheet'); renderWean();
-    setTimeout(function(){ scrollWeanRowIntoView(state.weanPick); }, 0);
   });
   var colorSw = document.getElementById('wn-color-sw');
   if (colorSw) colorSw.addEventListener('click', function(ev){
