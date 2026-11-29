@@ -3409,6 +3409,10 @@
   .wt-ing b{ font-size:11px; font-weight:var(--fw-medium); color:var(--wn-ink); line-height:1.3;
     text-align:center; word-break:keep-all; }
   .wt-ic{ width:27px; height:27px; flex:0 0 auto; }
+  /* 죽 이름은 '토마토양파소고기오트밀죽'처럼 띄어쓰기 없이 길다 — 한 줄을 통째로
+     주고, 그래도 넘치면 글자 단위로 접는다("죽 이름 길어지니까 짤리는데", 2026-11-29) */
+  .wt-ing.base{ grid-column:1 / -1; }
+  .wt-ing.base b{ word-break:normal; overflow-wrap:anywhere; max-width:100%; }
   .wt-ing.new{ position:relative; }
   .wt-ing.new::after{ content:''; position:absolute; top:0; right:50%; margin-right:-16px;
     width:6px; height:6px; border-radius:50%; background:var(--wn-newtag); }
@@ -13064,7 +13068,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261129c';
+var BUILD = '20261129d';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17442,7 +17446,9 @@ function weanTableHtml(ym){
     });
   });
   var ingHtml = function(x, ds, news){
-    return '<span class="wt-ing' + (weanRawsOf(x.ing).some(function(raw){return news[raw];}) ? ' new' : '') + '">' +
+    var bi = weanIng(x.ing);
+    return '<span class="wt-ing' + (weanRawsOf(x.ing).some(function(raw){return news[raw];}) ? ' new' : '') +
+      (bi && bi.isBase ? ' base' : '') + '">' +
       weanIngIcon(x.ing, 'wt-ic') + '<b>' + esc(weanIngName(x.ing)) + '</b></span>';
   };
   /* 격자 줄 번호를 먼저 정한다. 1줄은 머리글, 그 다음부터 하루에 한 줄이고
