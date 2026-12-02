@@ -5183,6 +5183,7 @@ ko: {
  
   wnCubeDTpl:"D-{d}", wnCubeDOverTpl:"D+{d}",
   wnPillHave:"있는 것", wnPillMake:"만들 것", wnPillUse:"쓸 것",
+  wnMakePickFirst:"날짜를 고르면 그날까지 만들 죽과 큐브를 알려 줘요", wnMakeNothing:"새로 만들 게 없어요 — 냉동실에 다 있어요",
   wnWeekMakeNone:"안 만들어도 돼요",
   wnWeekUseNone:"이 주에는 식단이 없어요.", wnWeekDaysTpl:"{a}일차 ~ {b}일차",
   wnHaveNeedTpl:"지금 {have}칸 · 필요 {need}칸",
@@ -5509,6 +5510,7 @@ vi: {
  
   wnCubeDTpl:"D-{d}", wnCubeDOverTpl:"D+{d}",
   wnPillHave:"Đang có", wnPillMake:"Cần làm", wnPillUse:"Sẽ dùng",
+  wnMakePickFirst:"Chọn ngày để xem cháo và viên đá cần làm đến ngày đó", wnMakeNothing:"Không cần làm thêm — tủ đông đủ rồi",
   wnWeekMakeNone:"Không cần làm thêm",
   wnWeekUseNone:"Tuần này chưa có thực đơn.", wnWeekDaysTpl:"ngày {a} ~ ngày {b}",
   wnHaveNeedTpl:"đang có {have} · cần {need}",
@@ -13110,7 +13112,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261202b';
+var BUILD = '20261202d';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16227,7 +16229,7 @@ var WEAN_ICON_FILE = {
   'spinach':'spinach', 'sweetpot':'sweet-potato', 'tofu':'tofu', 'tomato':'tomato',
   'vitamin':'tatsoi', 'wheat':'wheat-flour', 'zucchini':'zucchini',
   /* 달지 않은 채소 큐브 셋(2026-12-02) — 오크라 그림은 그녀가 그려 옴 */
-  'okra':'okra', 'sprout':'mung-bean-sprouts', 'asparagus':'asparagus',
+  'okra':'okra', 'sprout':'mung-bean-sprouts', 'asparagus':'asparagus', 'dragonfruit':'dragon-fruit',
   /* 재료(사 오는 것)의 곡물 여덟. 큐브(쌀죽·쌀오트밀죽…)와 그림은 같다. */
   'r_rice':'rice', 'r_oat':'oatmeal', 'r_brown':'brown-rice', 'r_barley':'barley',
   'r_quinoa':'quinoa', 'r_black':'black-rice', 'r_sorghum':'sorghum', 'r_wheat':'wheat-flour',
@@ -16284,7 +16286,7 @@ var WEAN_ICON_BY_NAME = {
   '등푸른생선':'mackerel', '고등어':'mackerel', '전복':'abalone', '잣':'pine-nut', '아몬드':'almond',
   '고사리':'bracken', '마늘':'garlic', '새싹채소':'sprouts', '새싹':'sprouts', '대추':'jujube',
   '레몬':'lemon', '무화과':'fig', '살구':'apricot', '오렌지':'orange', '멜론':'melon-musk',
-  '오크라':'okra', '버터':'butter', '올리브유':'olive-oil', '현미유':'rice-bran-oil', '참기름':'sesame-oil', '들기름':'perilla-oil'
+  '오크라':'okra', '용과':'dragon-fruit', '버터':'butter', '올리브유':'olive-oil', '현미유':'rice-bran-oil', '참기름':'sesame-oil', '들기름':'perilla-oil'
 };
 /* 단백질 베이스죽 그릇 — 그녀가 따로 그려 온 죽 일곱 장(2026-11-29).
    죽에 든 재료(raw) 중 앞에 나오는 단백질로 고른다. 두부달걀죽은 두부. */
@@ -16968,7 +16970,7 @@ function renderWean(){
     box.__wnHtml = v + html;
     box.innerHTML = html;
     /* 고른 날짜 칩을 줄 가운데로 — 2주 뒤를 골랐으면 다시 그릴 때 거기 있어야 한다 */
-    var sd = v === 'shop' && box.querySelector('.wn-shopdays [aria-pressed="true"]');
+    var sd = (v === 'shop' || v === 'cubes') && box.querySelector('.wn-shopdays [aria-pressed="true"]');
     if (sd){ var row = sd.parentNode; row.scrollLeft = Math.max(0, sd.offsetLeft - (row.clientWidth - sd.offsetWidth) / 2); }
     if (v === 'ings') $$('.gcell', box).forEach(function(el){
       wireHold(el, function(b){ openWeanReact(b.dataset.wnIng); });
@@ -18034,6 +18036,67 @@ function weanShopHtml(){
   return html;
 }
 
+/* ---- 재고 > 만들 것: 며칠 것까지 ----
+   장보기 탭을 빼면서(2026-12-02) '며칠 것까지 만들 건가요?'까지 같이 사라져
+   만들 것이 다시 주 단위 표로 돌아갔다 — "만들것 누르면 원래 며칠거까지
+   만들건지 선택하고 알려주기로 했었잖아". 그 날짜 고르기와 만들 죽·큐브
+   계산을 여기로 옮긴다. 살 것은 장보기와 함께 뺐다. */
+function weanMakeHtml(){
+  var today = toDateValue(), end = weanShopEnd();
+  var planDays = Object.keys(weanPlan()).filter(function(d){ return d >= today; }).sort();
+  var last = planDays.length ? planDays[planDays.length - 1] : today;
+  var span = Math.min(27, Math.max(0, weanDaysBetween(today, last) - 1));
+  var chips = '';
+  for (var i = 0; i <= span; i++){
+    var d = weanDateAdd(today, i), wd = new Date(d + 'T12:00:00').getDay();
+    chips += '<button type="button" class="wn-shopday' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') +
+      '" data-wn-shopend="' + d + '" aria-pressed="' + (d === end) + '">' +
+      '<small>' + esc(i === 0 ? t('wnShopToday') : t('weekday_short')[wd]) + '</small>' +
+      '<b>' + Number(d.slice(5, 7)) + '/' + Number(d.slice(8)) + '</b></button>';
+  }
+  var html = '<div class="card wn-shopask"><div class="t-card">' + esc(t('wnShopAsk')) + '</div>' +
+    '<div class="t-caption">' + esc(t('wnShopAskSub')) + '</div>' +
+    '<div class="wn-shopdays" role="group">' + chips + '</div></div>';
+  if (!end){
+    return html + '<div class="t-caption wn-shopnote">' + esc(t('wnMakePickFirst')) + '</div>';
+  }
+  var calc = weanShopCalcRange(end);
+  var md = function(x){ return Number(x.slice(5, 7)) + '/' + Number(x.slice(8)); };
+  html += '<div class="t-caption wn-shopnote">' + esc(t('wnShopRangeTpl').replace('{a}', md(today)).replace('{b}', md(end))) + '</div>';
+  if (!calc.pots.length && !calc.cubes.length){
+    return html + '<div class="card wn-empty"><div class="wn-empty-t">' + esc(t('wnMakeNothing')) + '</div></div>';
+  }
+  if (calc.pots.length){
+    html += '<div class="wn-cat"><h3>' + esc(t('wnShopPots')) + '</h3><span class="wn-cnt">' + calc.pots.length + '</span></div><div class="card">';
+    calc.pots.forEach(function(pt){
+      html += '<div class="wn-pot">' +
+        '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanIngName(pt.ing)) + '</b></div>' +
+        '<div class="wn-pot-r">' + pt.recipe.filter(function(r){ return r.qty > 0; }).map(function(r){
+          return '<span>' + esc(weanRawName(r.raw) + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
+        }).join('<i aria-hidden="true">·</i>') + '</div>' +
+        '<div class="wn-pot-m">' + pt.meals.map(function(m){
+          return '<span' + (m.ds > end ? ' class="past"' : '') + '>' + esc(md(m.ds) + ' ' + weanMealName(m.name)) + '</span>';
+        }).join('') + '</div>' +
+        (pt.past ? '<div class="wn-pot-past">' + esc(t('wnShopPotPast')) + '</div>' : '') +
+        '</div>';
+    });
+    html += '</div>';
+  }
+  if (calc.cubes.length){
+    /* 줄을 누르면 그 재료·그 칸 수로 큐브 만들기가 열린다(예전 만들 것과 같다) */
+    html += '<div class="wn-cat"><h3>' + esc(t('wnShopCubes')) + '</h3><span class="wn-cnt">' + calc.cubes.length + '</span></div><div class="card">';
+    calc.cubes.forEach(function(c){
+      html += '<button type="button" class="wn-line" data-wn-make="' + esc(c.ing) + '" data-n="' + c.make + '">' +
+        '<span class="t-label">' + weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanIngName(c.ing)) + '</span></span>' +
+        '<div class="wn-val"><span class="t-value">' + esc(t('wnCubeNTpl').replace('{n}', c.make)) + '</span>' +
+        '<span class="t-caption">' + esc(t('wnHaveNeedTpl').replace('{have}', c.have).replace('{need}', c.need)) + '</span></div>' +
+        '<span class="r-chev">›</span></button>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
 /* ---- 냉동 큐브 ---- */
 function weanCubesHtml(){
   /* 세 가지를 한 화면에 세로로 다 뿌렸더니 정신이 없었다("아래로 다 뿌리니까
@@ -18050,7 +18113,8 @@ function weanCubesHtml(){
         (cv === x[0]) + '">' + esc(t(x[1])) + '</button>';
     }).join('') + '</div>';
 
-  /* ── 이번 주 만들 것 / 쓸 것 ── */
+  if (cv === 'make') return html + weanMakeHtml();
+  /* ── 이번 주 쓸 것 ── */
   if (cv !== 'have'){
     var week = state.weanWeek, days = weanWeekDays(week);
     var wk = weanWeekCubes(week);

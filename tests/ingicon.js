@@ -40,6 +40,11 @@ const today = (()=>{ const d=new Date();
   await mut('setWeanIng', { actor:'엄마', ko:'돼지고기',   vi:'thịt heo', cubeG:10 });   /* 이름으로 붙어야 함 */
   await mut('setWeanIng', { actor:'엄마', ko:'비타민 (다채)', vi:'cải ngọt', cubeG:10 }); /* 괄호 떼고 맞아야 함 */
   await mut('setWeanIng', { actor:'엄마', ko:'듣보잡재료',    vi:'x',       cubeG:10 }); /* 그림 없음 */
+  /* 달지 않은 채소 셋(2026-12-02) — 식단에 쓰는 id 그대로 */
+  await mut('setWeanIng', { actor:'엄마', id:'okra',      ko:'오크라',       vi:'đậu bắp',  cubeG:10 });
+  await mut('setWeanIng', { actor:'엄마', id:'sprout',    ko:'숙주',         vi:'giá đỗ',   cubeG:10 });
+  await mut('setWeanIng', { actor:'엄마', id:'asparagus', ko:'아스파라거스', vi:'măng tây', cubeG:10 });
+  await mut('setWeanIng', { actor:'엄마', id:'dragonfruit', ko:'용과', vi:'thanh long', cubeG:15 });   /* 간식(2026-12-02) */
   const ings = (await st()).weanIngs;
   const idOf = (ko) => (ings.filter(x=>x.ko===ko)[0]||{}).id;
   check('새 재료의 id 는 i_ 로 생긴다 (id 로는 미리 맞출 수 없다)',
@@ -48,7 +53,8 @@ const today = (()=>{ const d=new Date();
   await mut('setWeanDay', { date: today, actor:'엄마', meals:[{ name:'아침',
     base:[{ ing:'pgy', g:40 }],
     tops:[{ ing:'beef', g:10 }, { ing:idOf('돼지고기'), g:10 },
-          { ing:idOf('비타민 (다채)'), g:10 }, { ing:idOf('듣보잡재료'), g:10 }] }] });
+          { ing:idOf('비타민 (다채)'), g:10 }, { ing:idOf('듣보잡재료'), g:10 },
+          { ing:'okra', g:10 }, { ing:'sprout', g:10 }, { ing:'asparagus', g:10 }, { ing:'dragonfruit', g:15 }] }] });
 
   await p.goto(BASE + '/'); await p.waitForTimeout(2200);
 
@@ -64,6 +70,10 @@ const today = (()=>{ const d=new Date();
   check('이름으로 붙는다 (돼지고기 → pork.svg)', srcs.indexOf('icons/pork.svg') >= 0, true);
   check('괄호는 떼고 맞춘다 (비타민 (다채) → tatsoi.svg)',
     srcs.indexOf('icons/tatsoi.svg') >= 0, true);
+  check('오크라 → 그녀가 그려 온 okra.svg', srcs.indexOf('icons/okra.svg') >= 0, true);
+  check('숙주 → mung-bean-sprouts.svg', srcs.indexOf('icons/mung-bean-sprouts.svg') >= 0, true);
+  check('아스파라거스 → asparagus.svg', srcs.indexOf('icons/asparagus.svg') >= 0, true);
+  check('용과 → 그녀가 그려 온 dragon-fruit.svg', srcs.indexOf('icons/dragon-fruit.svg') >= 0, true);
   check('이름도 모르면 그림 없이 조용히 넘어간다',
     srcs.filter(x=>/undefined|null/.test(x)).length, 0);
 
