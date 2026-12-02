@@ -52,6 +52,8 @@ const AUDIT = (rootSel) => {
     /* 1·2) 이 카드 안의 '글자 덩어리'들 */
     const leaves = [...card.querySelectorAll('*')].filter(el => {
       if (!vis(el)) return false;
+      /* 그림으로 시작하는 줄(재료 아이콘 + 이름)은 그림이 왼쪽 끝이다 */
+      if (el.tagName === 'IMG') return true;
       if (el.querySelector('*')) return false;              // 잎만
       return (el.textContent || '').trim().length > 0;
     });
@@ -151,10 +153,14 @@ const MEALS = [{ name:'아침',
 
   for (const lang of ['ko', 'vi']){
     const p = await open(lang);
-    for (const view of ['plan', 'shop', 'cubes', 'ings']){
+    for (const view of ['plan', 'cubes', 'ings']){
       await p.click('#wn-tabs [data-wn="' + view + '"]');
       await p.waitForTimeout(700);
       check(lang + ' · ' + view + ' — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
+      if (view === 'shop'){
+        await p.click('#wn-body .wn-shopday:last-child'); await p.waitForTimeout(600);
+        check(lang + ' · shop(날짜 고른 뒤) — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
+      }
     }
     /* 제목 리듬은 앱이 이미 정해 놓은 것을 그대로 쓴다 — 설정 목차·급여 탭에서
        잰 값이 '카드 밖, 위 20 / 아래 10'이다. 새 화면이 저 혼자 다른 간격을
@@ -171,15 +177,16 @@ const MEALS = [{ name:'아침',
     /* 하루 고치기와 재료 상세도 같은 자로 잰다 */
     await p.click('#wn-tabs [data-wn="plan"]'); await p.waitForTimeout(600);
     /* 달력에서 오늘(없으면 아무 날)을 고르면 아래에 표가 선다 */
-    await p.evaluate(()=>{ const d=new Date(); const p2=x=>(x<10?'0':'')+x;
-      const ds=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
-      const t=[...document.querySelectorAll('.wc-pill')].find(e=>e.dataset.wnPick===ds)
-           || document.querySelector('.wc-pill');
-      if (t) t.click(); });
-    await p.waitForTimeout(800);
+    /* 2026-11-29 새 보기: 한 달 → 전체 식단표로 표를 연다 */
+    await p.click('#wn-body .wr-toggle [data-wr-mode="month"]'); await p.waitForTimeout(300);
+    check(lang + ' · 한 달 보기 — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
+    await p.click('#wn-body .wr-toggle [data-wr-mode="day"]'); await p.waitForTimeout(300);
+    check(lang + ' · 하루 보기 — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
+    await p.click('#wn-body .wr-toggle [data-wr-mode="month"]'); await p.waitForTimeout(300);
+    await p.click('#wn-body .wr-link[data-wr-mode="table"]'); await p.waitForTimeout(700);
     check(lang + ' · 고른 날 — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
     /* 하루 상세 패널은 없다(2026-11-16) — 표의 첫 칸으로 하루 고치기 */
-    await p.locator('#wn-body .wt-card[data-wn-cell]').first().click(); await p.waitForTimeout(800);
+    await p.locator('#wn-body .wr-list-day .wr-edit').first().click(); await p.waitForTimeout(800);
     check(lang + ' · 하루 고치기 — 여백이 모자란 곳 없음', await p.evaluate(AUDIT), []);
     await p.click('#fp-weanday-back'); await p.waitForTimeout(500);
     await p.click('#wn-tabs [data-wn="ings"]'); await p.waitForTimeout(700);

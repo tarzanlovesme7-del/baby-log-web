@@ -54,11 +54,7 @@ const now = new Date(), today = now.getFullYear() + '-' + p2(now.getMonth()+1) +
   await p.click('[data-wn-cv="make"]'); await p.waitForTimeout(500);
   check('\'만들 것\'에도 키트가 없다', (await lines()).some(x => /키트|밀/.test(x)), false);
 
-  await p.click('#wn-tabs [data-wn="shop"]'); await p.waitForTimeout(600);
-  const shop = await p.evaluate(() => [...document.querySelectorAll('#wn-body .wn-buy:not(.quiet)')].map(e => e.textContent));
-  check('장보기에 애호박은 있고', shop.some(x => /애호박/.test(x)), true);
-  /* (밀가루는 '집에 있는 것' 곡물 줄(.quiet)에 원래 있다 — 그건 장 볼 양이 아니다) */
-  check('...밀가루(키트)는 없다', shop.some(x => /밀/.test(x)), false);
+  /* 장보기 확인은 장보기 탭을 빼면서(2026-12-02) 지웠다 */
 
   /* 먹이면 '먹어본 재료'에 밀가루가 켜진다 */
   await p.click('#wn-tabs [data-wn="ings"]'); await p.waitForTimeout(600);

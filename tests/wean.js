@@ -11,6 +11,7 @@
      - 내니 폰은 읽고 기록만 한다 — 식단표·장보기·재료는 서버가 막는다.
      - 식단이 없는 날엔 띠가 뜨지 않는다(11/6 전에는 매일이 그렇다).
        그 동안의 입구는 설정 목차의 이유식 줄이다. */
+const { gotoDay } = require('./_wnnav');
 const { chromium } = require(process.env.PW || '/home/claude/.npm-global/lib/node_modules/playwright');
 const BASE = 'http://localhost:3311';
 const R = [];
@@ -130,7 +131,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
     await p.evaluate(()=>document.getElementById('fp-wean').classList.contains('show')), true);
   /* '오늘' 탭은 없앴다 — 식단표에서 날짜를 고르면 그날의 식단·먹은 양·
      지켜보는 중이 한자리에 펴지므로 같은 날을 두 화면에서 찾을 이유가 없다. */
-  check('...서브탭이 넷이다', await p.evaluate(()=>document.querySelectorAll('#wn-tabs button').length), 4);
+  check('...서브탭이 셋이다(장보기 뺌)', await p.evaluate(()=>document.querySelectorAll('#wn-tabs button').length), 3);
   check('...열면 식단표가 켜져 있다',
     await p.evaluate(()=>(document.querySelector('#wn-tabs button[aria-pressed="true"]')||{}).dataset.wn), 'plan');
   /* 켜진 탭이 눈에 보이는가. t-screen 토큰을 달았더니 그 id 규칙이
@@ -305,69 +306,42 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   await p.click('#wn-tabs button[data-wn="ings"]'); await p.waitForTimeout(400);
   await p.click('#wn-tabs button[data-wn="plan"]'); await p.waitForTimeout(700);
 
-  /* 2026-10-19: 주 목록 → 월 캘린더. 같은 메뉴가 이어지면 알약 하나가
-     며칠을 가로지른다 — 알약이 끊기는 자리가 메뉴가 바뀌는 날이다. */
-  check('식단표가 달력으로 그려진다',
-    await p.evaluate(()=>document.querySelectorAll('.wcal .wc-wk').length) >= 4, true);
-  check('...이번 달에 알약이 선다',
-    await p.evaluate(()=>document.querySelectorAll('.wc-pill').length) > 0, true);
-  check('...오늘 날짜에 표시가 붙는다',
-    await p.evaluate(()=>!!document.querySelector('.wc-dn.today')), true);
-  /* 목업대로 년월은 왼쪽 정렬이고, 오른쪽에 며칠차 배지가 선다.
-     달은 제목을 눌러 나오는 목록으로 고른다 — iOS 사파리가
-     <input type="month">를 안 받으므로 네이티브 입력은 못 쓴다. */
-  const monLabel = await p.evaluate(()=>document.querySelector('.wc-mo').textContent);
+  /* 2026-11-29: 식단표가 '하루 / 한 달' 보기로 바뀌었다(그녀가 다른 AI로 받아 온 화면).
+     예전 달력 알약·접히는 달력·손잡이·'지켜보는 중' 카드는 없어졌다 — 그 검사들은 뺐다. */
+  check('식단표는 하루 보기로 열린다 — 한 주 띠 7칸',
+    await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-week .wr-reader-date').length), 7);
+  check('...오늘이 골라져 있다',
+    await p.evaluate(()=>(document.querySelector('#wn-body .wr-week .selected')||{dataset:{}}).dataset.wrDay), TODAY);
+  check('...오늘 끼니 카드가 선다',
+    await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-meal').length) > 0, true);
+  const monLabel = await p.evaluate(()=>document.querySelector('.wr-month-name').textContent);
   check('...제목이 그 달이다', /\d{4}년 \d{1,2}월/.test(monLabel), true);
-  check('...제목이 왼쪽에 선다',
-    await p.evaluate(()=>{
-      const a = document.querySelector('.wc-mo').getBoundingClientRect();
-      const b = document.querySelector('.wcal').getBoundingClientRect();
-      return a.left - b.left < 20;
-    }), true);
-  check('...오른쪽에 며칠차 배지가 있다',
-    await p.evaluate(()=>{
-      const e = document.querySelector('.wc-badge');
-      return !!e && /시작/.test(e.textContent);
-    }), true);
-  const startMonth = await p.evaluate(()=>{
-    const e = document.querySelector('.wc-pill');
-    return e ? e.dataset.wnPick.slice(0, 7) : '';
-  });
-  await p.click('.wc-mo'); await p.waitForTimeout(500);
+  await p.click('#wn-body .wr-toggle [data-wr-mode="month"]'); await p.waitForTimeout(400);
+  check('한 달 보기는 달력이다',
+    await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-cal-row').length) >= 4, true);
+  check('...오늘 날짜에 표시가 붙는다',
+    await p.evaluate(()=>!!document.querySelector('#wn-body .wr-cal-row [aria-current="date"]')), true);
+  await p.click('.wr-month-name'); await p.waitForTimeout(500);
   const months = await p.evaluate(()=>[...document.querySelectorAll('[data-wn-mo]')].map(e=>e.dataset.wnMo));
   check('...달 목록이 뜬다', months.length > 1, true);
+  const startMonth = TODAY.slice(0, 7);
   const other = months.find(m => m !== startMonth);
   await p.click('[data-wn-mo="' + other + '"]'); await p.waitForTimeout(600);
   check('...고른 달로 넘어간다',
-    await p.evaluate(()=>document.querySelector('.wc-mo').textContent) !== monLabel, true);
-  /* 아래 검사들이 오늘이 보이는 달을 기대하므로 돌아온다 */
-  await p.click('.wc-mo'); await p.waitForTimeout(400);
+    await p.evaluate(()=>document.querySelector('.wr-month-name').textContent) !== monLabel, true);
+  await p.click('.wr-month-name'); await p.waitForTimeout(400);
   await p.click('[data-wn-mo="' + startMonth + '"]'); await p.waitForTimeout(600);
-  /* 같은 메뉴가 사흘씩 이어지는 식단이라, 알약 하나가 여러 날을 덮어야 한다.
-     날마다 한 칸씩 끊기면 캘린더로 바꾼 뜻이 없다. */
-  check('...같은 메뉴는 한 알약으로 이어진다',
-    await p.evaluate(()=>[...document.querySelectorAll('.wc-pill')]
-      .some(e=>/span [2-9]/.test(e.style.gridColumn))), true);
-  /* 달력 바탕은 흰 카드다. 회색 바닥이 비쳐 보이면 목업과 전혀 다른 화면이
-     된다 — 한 번 그렇게 내보냈다가 바로 지적받았다. */
-  check('...달력 바탕이 흰 카드다',
+  check('...이유식 화면 바탕이 흰 종이다',
     await p.evaluate(()=>{
-      /* 목업에는 회색 바닥이 아예 없다 — 이유식 화면은 전체가 흰 종이다.
-         한 번 회색 위에 얹어 내보냈다가 바로 지적받았다. */
-      const m = getComputedStyle(document.getElementById('fp-wean'))
-        .backgroundColor.match(/\d+/g).map(Number);
+      const m = getComputedStyle(document.getElementById('fp-wean')).backgroundColor.match(/\d+/g).map(Number);
       return m[0] > 240 && m[1] > 240 && m[2] > 240;
     }), true);
   check('...상단 탭 밑줄이 이유식 초록이다',
     await p.evaluate(()=>{
       const b = document.querySelector('#wn-tabs button[aria-pressed="true"]');
       const c = getComputedStyle(b).borderBottomColor.match(/\d+/g).map(Number);
-      return c[1] > c[0] + 40 && c[1] > c[2] + 40;   /* 파랑이 아니라 초록 */
+      return c[1] > c[0] + 40 && c[1] > c[2] + 40;
     }), true);
-  /* 알약에는 새 재료 띠를 붙이지 않는다. 90일 식단에선 열넷 중 열하나에
-     붙어서 신호가 아니라 무늬가 됐다. */
-  check('...알약에 군더더기 표시가 없다',
-    await p.evaluate(()=>document.querySelectorAll('.wc-pill.is-new').length), 0);
   /* 캘린더를 보려고 더한 내일치는 여기서 다시 뺀다 — 안 빼면 아래 장보기
      계산(한 주치 합계)이 하루분 더 커진다. */
   await mut('deleteWeanDay', { date: dAdd(TODAY, 1), actor: '엄마' });
@@ -376,130 +350,23 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   await p.click('#wn-tabs button[data-wn="ings"]'); await p.waitForTimeout(400);
   await p.click('#wn-tabs button[data-wn="plan"]'); await p.waitForTimeout(700);
 
-  /* 날짜를 누르면 달력이 그 주로 접히고, 아래에 그 달 표가 선다.
-     달력/표 토글은 없다 — 한 화면이다(2026-11-16 "하나로 합치자").
-     하루 상세 패널도 없다 — 먹은 양은 기록 화면에서 적는다
-     ("그냥 기록 화면에서만 기록할 수 있게 하면 될거 같은데"). */
   check('달력/표 토글 단추가 없다',
     await p.evaluate(()=>document.querySelectorAll('[data-wn-layout]').length), 0);
-  check('고르기 전에는 달력뿐이다 (표가 없다)',
-    await p.evaluate(()=>!!document.querySelector('#wn-body .wt')), false);
-  const pickDs = await p.evaluate(()=>{
-    const e = document.querySelectorAll('.wc-pill');
-    return e.length > 3 ? e[3].dataset.wnPick : (e[0] ? e[0].dataset.wnPick : '');
-  });
-  await p.click('[data-wn-pick="' + pickDs + '"]'); await p.waitForTimeout(700);
-  check('날짜를 누르면 달력이 접힌다',
-    await p.evaluate(()=>!!document.querySelector('.wcal.is-mini')), true);
-  check('...고른 날에 고리가 붙는다',
-    await p.evaluate(()=>!!document.querySelector('.wc-ring')), true);
-  check('...아래에 그 달 표가 선다',
-    await p.evaluate(()=>!!document.querySelector('#wn-body .wt')), true);
-  check('...고른 날 줄이 표에 있다',
-    await p.evaluate((d)=>!!document.querySelector('.wt-date[data-wn-trow="'+d+'"]'), pickDs), true);
   check('...하루 상세 패널과 먹은 양 칩은 없다',
     await p.evaluate(()=>[!!document.querySelector('.wd-panel'),
       document.querySelectorAll('.wd-ate, [data-wn-ate]').length]), [false, 0]);
 
-  /* 표의 날짜를 누르면 그 날을 고른다 — 펼칠 것은 없다 */
-  /* 이 시험의 식단은 이 달에 하루뿐이다 — 표에서 다른 날을 누르려면 하루가
-     더 있어야 한다. 이틀 뒤에 한 끼 넣고, 끝나면 지운다. 새 재료(브로콜리·
-     현미죽)를 일부러 넣어 '지켜보는 중'도 같이 본다. */
-  const nextDs = dAdd(pickDs, 2);
-  const mealPrev = (await st()).weanPlan[nextDs] || null;
-  await mut('setWeanDay', { date: nextDs, actor: '엄마', meals: [
-    { name: '아침', base: [{ ing: 'pgyo', g: 60 }], tops: [{ ing: 'beef', g: 15 }] },
-    { name: '점심', base: [{ ing: 'pgl',  g: 60 }], tops: [{ ing: 'broccoli', g: 15 }] } ] });
-  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await p.waitForTimeout(1600);
-  await p.click('.wt-date[data-wn-trow="' + nextDs + '"]'); await p.waitForTimeout(700);
-  check('표에서 날짜를 누르면 그 날을 고른다',
-    await p.evaluate(()=>{ const e=document.querySelector('.wc-ring');
-      return e ? e.parentElement.dataset.wnPick : ''; }), nextDs);
-  /* 표는 달을 통째로 들고 있다 — 고른 날 앞을 자르면 "위로 올리면 지난
-     날짜"가 깨진다. 스크롤 자리만 옮긴다. */
-  check('...고른 날 앞의 날짜도 표에 그대로 있다',
-    await p.evaluate((d)=>[...document.querySelectorAll('.wt-date')].some(e=>e.dataset.wnTrow < d),
-      nextDs > pickDs ? nextDs : pickDs), true);
-  check('...펼쳐지는 줄은 없다',
-    await p.evaluate(()=>!!document.querySelector('.wt-open, .wd-panel')), false);
-
-  /* 지켜보는 새 재료는 표 위 한 줄이다. 하루 상세 패널에만 있던 것이라
-     패널이 빠지면서 갈 데가 필요했다 — 2일마다 새 재료를 넣고 있어서
-     관찰 창이 사라지면 안 된다. */
-  check('지켜보는 중이 그림 카드로 선다',
-    await p.evaluate(()=>{
-      const c = document.querySelector('.wn-watch');
-      return !!c && !!c.querySelector('.ww-ico .wi');
-    }), true);
-  check('...표보다 위에 선다',
-    await p.evaluate(()=>{
-      const w=document.querySelector('.wn-watch'), t=document.querySelector('#wn-body .wt');
-      return !!(w && t) && (w.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; }), true);
-  check('...두 끼면 표가 두 열이다',
-    await p.evaluate(()=>document.querySelectorAll('.wt-hd .wt-kind').length), 2);
-  if (mealPrev) await mut('setWeanDay', { date: nextDs, meals: mealPrev.meals, actor: '엄마' });
-  else await mut('deleteWeanDay', { date: nextDs, actor: '엄마' });
-  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await p.waitForTimeout(1600);
-
-  /* 여닫는 길은 아래 손잡이 하나뿐이다 — 날짜를 다시 눌러도 접히지 않는다 */
-  check('...손잡이가 있다',
-    await p.evaluate(()=>!!document.querySelector('[data-wn-grab]')), true);
-  /* 접힌 달력은 고른 날이 든 **한 주만** 그린다. 예전에는 250px짜리 스크롤
-     상자였는데, 그 상자가 화면을 덮어 손가락이 거기 닿으면 페이지가 아니라
-     상자 안이 스크롤돼서 아래 식단으로 내려갈 수가 없었다. */
-  check('...접히면 한 주만 남는다',
-    await p.evaluate(()=>document.querySelectorAll('.wcal.is-mini .wc-wk').length), 1);
-  check('...안쪽에 따로 스크롤되는 상자가 없다',
-    await p.evaluate(()=>{ const c=getComputedStyle(document.querySelector('.wcal.is-mini'));
-      return c.overflowY === 'visible' || c.overflowY === 'clip'; }), true);
-  await p.click('[data-wn-grab]'); await p.waitForTimeout(600);
-  check('...손잡이를 누르면 달력이 펴진다',
-    await p.evaluate(()=>!!document.querySelector('.wcal.is-mini')), false);
-  /* 펴도 보고 있던 날은 놓지 않는다 — 예전엔 손잡이가 weanPick 을 비워서
-     달력을 펴면 그날 식단이 같이 사라졌고, 다시 접을 길도 없었다. */
-  check('...펴도 표는 그대로 있다',
-    await p.evaluate(()=>!!document.querySelector('#wn-body .wt')), true);
-  check('...달이 통째로 보인다',
-    await p.evaluate(()=>document.querySelectorAll('.wcal .wc-wk').length > 1), true);
-  check('...손잡이가 그대로 있다',
-    await p.evaluate(()=>!!document.querySelector('[data-wn-grab].is-open')), true);
-  await p.click('[data-wn-grab]'); await p.waitForTimeout(600);
-  check('...한 번 더 누르면 다시 접힌다',
-    await p.evaluate(()=>document.querySelectorAll('.wcal.is-mini .wc-wk').length), 1);
-  await p.click('[data-wn-grab]'); await p.waitForTimeout(600);
-
-
-  /* 고른 날이 든 표 칸을 누른다. 칸은 덩어리 첫날을 들고 있지만, 고른 날이
-     그 안에 있으면 고치기가 고른 날을 기준으로 열린다(이 날만 떼기·지우기). */
+  /* 고른 날 카드의 '수정'으로 하루 고치기를 연다 (예전엔 표 칸) */
   const clickPickedCell = async () => {
-    await p.evaluate(()=>{
-      const ring = document.querySelector('.wc-ring');
-      const d = ring ? ring.parentElement.dataset.wnPick : '';
-      const span = (from, n) => { const out=[]; const x=new Date(from+'T00:00:00');
-        for (let i=0;i<n;i++){ const y=new Date(x); y.setDate(x.getDate()+i);
-          const z=v=>(v<10?'0':'')+v; out.push(y.getFullYear()+'-'+z(y.getMonth()+1)+'-'+z(y.getDate())); }
-        return out; };
-      const c=[...document.querySelectorAll('.wt-card[data-wn-cell]')]
-        .find(e=>span(e.dataset.wnCell, Number(e.dataset.wnSpan)||1).includes(d));
-      if (c) c.click();
-    });
+    await p.evaluate(()=>{ const e = document.querySelector('#wn-body .wr-meal .wr-edit'); if (e) e.click(); });
     await p.waitForTimeout(700);
   };
   // ═══ 하루 고치기 ═══
-  /* 알약 자체는 누를 수 없다 — 달력에서 손가락이 닿는 곳은 '날짜' 하나뿐이다.
-     알약 위를 눌러도 그 날이 펼쳐지고, 고치기는 아래 끼니 카드로 들어간다. */
-  check('알약은 버튼이 아니다',
-    await p.evaluate(()=>document.querySelector('.wc-pill').tagName), 'DIV');
-  await p.evaluate(()=>{ const t=[...document.querySelectorAll('.wc-pill')]
-    .find(e=>e.dataset.wnPick === new Date().toISOString().slice(0,10)); if(t) t.click(); });
-  await p.waitForTimeout(700);
-  check('알약 위를 눌러도 그 날을 고른다',
-    await p.evaluate(()=>{ const e=document.querySelector('.wc-ring');
-      return e ? e.parentElement.dataset.wnPick : ''; }), TODAY);
+  await gotoDay(p, TODAY);
+  check('한 달 달력에서 날짜를 누르면 그 날 하루',
+    await p.evaluate(()=>(document.querySelector('#wn-body .wr-week .selected')||{dataset:{}}).dataset.wrDay), TODAY);
   await clickPickedCell();
-  check('표 칸을 누르면 하루 고치기가 열린다',
+  check('수정을 누르면 하루 고치기가 열린다',
     await p.evaluate(()=>document.getElementById('fp-weanday').classList.contains('show')), true);
   check('...재료가 칩으로 나온다',
     await p.evaluate(()=>document.querySelectorAll('#fp-weanday-body .wn-ing:not(.add)').length), 4);
@@ -533,11 +400,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
     await p.click('#wean-row'); await p.waitForTimeout(800);
   };
   /* 오늘 알약을 눌러 그날을 펼친다 */
-  const pickToday = async () => {
-    await p.evaluate(()=>{ const t=[...document.querySelectorAll('[data-wn-pick]')]
-      .find(e=>e.dataset.wnPick === new Date().toISOString().slice(0,10)); if(t) t.click(); });
-    await p.waitForTimeout(800);
-  };
+  const pickToday = async () => { await gotoDay(p, TODAY); };
   /* 방금 저장했으니 다시 들어간다 */
   await clickPickedCell();
   check('기간 칸이 있다', /시작/.test(await spanTxt()), true);
@@ -635,7 +498,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
 
   /* 덩어리 전체 지우기 — 머리말의 휴지통 */
   /* 다음 날로 — 화살표는 패널과 함께 없어졌다. 표의 날짜를 누른다. */
-  await p.click('.wt-date[data-wn-trow="' + dAdd(TODAY,1) + '"]'); await p.waitForTimeout(700);
+  await gotoDay(p, dAdd(TODAY,1));
   await clickPickedCell();
   await p.click('#fp-weanday-del'); await p.waitForTimeout(500);
   await p.click('#confirm-yes'); await p.waitForTimeout(1600);
@@ -661,82 +524,8 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
             tops:[{ing:'beef',g:25},{ing:'zucchini',g:10},{ing:'egg',g:10}] } });
   await reopenPlan();
 
-  // ═══ 장보기 ═══
-  await p.click('#wn-tabs button[data-wn="shop"]'); await p.waitForTimeout(800);
-  const qty = async (ko) => p.evaluate((k)=>{
-    const row=[...document.querySelectorAll('.wn-buy')].find(x=>x.textContent.indexOf(k)>=0);
-    return row ? row.querySelector('.wn-qty').textContent.trim() : null; }, ko);
-  check('장보기가 식단표에서 계산된다', await qty('소고기'), '25 g');
-  check('...늘 이만큼이 걸린 달걀은 개 단위로 나온다', await qty('달걀'), '2 개');
-  check('...늘 이만큼 표시가 붙는다',
-    await p.evaluate(()=>{ const row=[...document.querySelectorAll('.wn-buy')]
-      .find(x=>x.textContent.indexOf('달걀')>=0); return !!row.querySelector('.pay-chip'); }), true);
-
-  /* 담기 체크 */
-  await p.click('.wn-buy:has-text("소고기") .wn-check');
-  await p.waitForTimeout(1200);
-  s = await st();
-  check('담기를 누르면 표시가 남는다',
-    (s.weanShop.find(x=>x.ing==='beef')||{}).checked, true);
-  check('...주 키는 월요일이다', (s.weanShop.find(x=>x.ing==='beef')||{}).week, weekOf(TODAY));
-
-  /* 이번 주만 고치기 */
-  await p.click('.wn-buy:has-text("소고기") .wn-qty');
-  await p.waitForTimeout(700);
-  check('양을 누르면 시트가 열린다',
-    await p.evaluate(()=>document.getElementById('wn-amt-sheet').classList.contains('show')), true);
-  check('...계산값을 먼저 보여준다',
-    await p.evaluate(()=>document.getElementById('wn-amt-calc').textContent), '25 g');
-  await p.fill('#wn-amt-input', '300');
-  await p.click('#wn-amt-save'); await p.waitForTimeout(1500);
-  check('이번 주만 고친 값이 반영된다', await qty('소고기'), '300 g');
-  s = await st();
-  check('...차이로만 저장된다 (재료의 늘 이만큼은 안 건드린다)',
-    [(s.weanShop.find(x=>x.ing==='beef')||{}).amount, (s.weanIngs.find(g=>g.id==='beef')||{}).always],
-    [300, null]);
-
-  /* 늘 이만큼 */
-  await p.click('.wn-buy:has-text("소고기") .wn-qty');
-  await p.waitForTimeout(700);
-  await p.fill('#wn-amt-input', '200');
-  await p.click('#wn-amt-scope [data-scope="always"]');
-  await p.click('#wn-amt-save'); await p.waitForTimeout(2000);
-  s = await st();
-  check('늘 이만큼은 재료에 저장된다', (s.weanRaw.find(g=>g.id==='beef')||{}).always, 200);
-  check('...이번 주만 고쳤던 값은 치운다 (둘이 남으면 누가 이기는지 알 수 없다)',
-    (s.weanShop.find(x=>x.ing==='beef')||{}).amount, undefined);
-  /* 다음 주에도 살아남는가. 단, 그 주 식단에 소고기가 있어야 목록에 나온다 —
-     안 먹이는 주에 사러 가지는 않으니까. 그래서 다음 주에 하루를 넣고 본다. */
-  await mut('setWeanDay', { date: dAdd(weekOf(TODAY), 8), meals: MEALS, actor: '엄마' });
-  /* 서버에 넣자마자 다음 주로 넘기면 폰은 아직 그 날을 모른다. 폴링은 25초라
-     기다리지 말고, 진짜 폰이 하는 것과 같은 일을 시킨다 — 화면으로 돌아오면
-     resyncNow가 즉시 받아 온다. 이쪽이 실제로 중요한 경로이기도 하다. */
-  await p.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await p.waitForTimeout(1400);
-  await p.click('.wn-weeknav [data-wn-week="1"]'); await p.waitForTimeout(900);
-  check('...다음 주에도 그 값이 나온다', await qty('소고기'), '200 g');
-  check('...늘 이만큼이 없는 재료는 그 주 계산값 그대로', await qty('애호박'), '10 g');
-  await p.click('.wn-weeknav [data-wn-week="-1"]'); await p.waitForTimeout(700);
-
-  // ═══ 장보기에 직접 추가 ═══
-  /* 식단표에 없는 것(큐브 트레이)도 목록에 들어가야 한다 */
-  /* '+ 직접 추가' 텍스트 버튼은 뗐다 — 우하단 FAB 이 그 화면에서 '하나 더'가
-     뜻하는 일을 한다(장보기에서는 살 것, 재고에서는 큐브, 재료에서는 새 재료). */
-  check('장보기에서 FAB 이 직접 추가를 연다',
-    await p.evaluate(()=>!!document.getElementById('wn-add')), true);
-  await p.click('#wn-add'); await p.waitForTimeout(700);
-  check('...직접 추가 시트가 열린다',
-    await p.evaluate(()=>document.getElementById('wn-extra-sheet').classList.contains('show')), true);
-  await p.fill('#wn-extra-name', '이유식 큐브 트레이');
-  await p.fill('#wn-extra-qty', '2');
-  await p.click('#wn-extra-unit [data-val="ea"]');
-  await p.click('#wn-extra-save'); await p.waitForTimeout(1600);
-  check('...사전에 없는 것도 줄이 선다', await qty('이유식 큐브 트레이'), '2 개');
-  s = await st();
-  check('...직접 넣은 줄로 저장된다',
-    [(s.weanShop.find(x=>x.ing==='이유식 큐브 트레이')||{}).extra,
-     (s.weanShop.find(x=>x.ing==='이유식 큐브 트레이')||{}).unit], [true, 'ea']);
-
+  // ═══ 장보기는 뺐다 (2026-12-02 "잘 안 쓰게 되더라고") ═══
+  check('장보기 탭이 없다', await p.evaluate(()=>!!document.querySelector('#wn-tabs [data-wn="shop"]')), false);
   // ═══ 재고 ═══
   await p.click('#wn-tabs button[data-wn="cubes"]'); await p.waitForTimeout(800);
   check('재고에 재료별 칸 수가 나온다',
@@ -926,7 +715,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   await p.waitForTimeout(700);
   check('재료 상세가 열린다',
     await p.evaluate(()=>document.getElementById('fp-weaning').classList.contains('show')), true);
-  check('...늘 이만큼이 채워져 있다', await p.evaluate(()=>document.getElementById('wi-always').value), '200');
+  check('...장보기 전용 \'늘 이만큼\' 칸은 숨긴다', await p.evaluate(()=>document.getElementById('wi-always').closest('.field').hidden), true);
   await p.fill('#wi-vi', 'thịt bò');
   await p.click('#fp-weaning-save'); await p.waitForTimeout(1500);
   s = await st();
@@ -958,7 +747,9 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   check('...내니 폰에는 + 가 없다',
     await p.evaluate(()=>document.getElementById('wn-add').hidden), true);
   await p.click('#wn-tabs button[data-wn="plan"]'); await p.waitForTimeout(700);
-  await p.click('.wc-pill');
+  check('...내니 폰 카드에는 수정 단추가 없다',
+    await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-edit').length), 0);
+  await p.evaluate(()=>{ const c=document.querySelector('#wn-body .wr-meal'); if (c) c.click(); });
   await p.waitForTimeout(600);
   check('...내니는 식단표를 못 연다',
     await p.evaluate(()=>document.getElementById('fp-weanday').classList.contains('show')), false);

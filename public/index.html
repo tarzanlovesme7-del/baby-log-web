@@ -4576,7 +4576,6 @@
     <div class="fp-body">
       <div class="htabs wn-tabs" id="wn-tabs">
         <button type="button" data-wn="plan" aria-pressed="true" data-i18n="wnPlan">식단표</button>
-        <button type="button" data-wn="shop" aria-pressed="false" data-i18n="wnShop">장보기</button>
         <button type="button" data-wn="cubes" aria-pressed="false" data-i18n="wnCubes">재고</button>
         <button type="button" data-wn="ings" aria-pressed="false" data-i18n="wnIngs">재료</button>
       </div>
@@ -5178,7 +5177,7 @@ ko: {
   entPics:"사진",
   entWhenOne:"언제", entTimeStart:"시각", entTimeEnd:"끝난 시각", entAddEnd:"+ 끝",
   plusTen:"+10분", entDragHint:"밀어서 1분씩", entNowGo:"지금으로 →",
-  wnOpenTitle:"식단표 · 장보기 · 재고", wnSetSummaryTpl:"{from}부터 {n}일치", wnSetEmpty:"아직 식단이 없어요",
+  wnOpenTitle:"식단표 · 재고 · 재료", wnSetSummaryTpl:"{from}부터 {n}일치", wnSetEmpty:"아직 식단이 없어요",
   wnMoreTpl:"외 {n}", wnWatchMoreTpl:"그리고 {n}가지 더 지켜보는 중",
   wnEditMenu:"눌러서 먹은 양 적기",
  
@@ -5504,7 +5503,7 @@ vi: {
   entPics:"Ảnh",
   entWhenOne:"Lúc nào", entTimeStart:"Giờ", entTimeEnd:"Giờ kết thúc", entAddEnd:"+ Kết thúc",
   plusTen:"+10 phút", entDragHint:"Kéo để chỉnh từng phút", entNowGo:"Về bây giờ →",
-  wnOpenTitle:"Thực đơn · đi chợ · kho đông", wnSetSummaryTpl:"{n} ngày từ {from}", wnSetEmpty:"Chưa có thực đơn",
+  wnOpenTitle:"Thực đơn · kho đông · nguyên liệu", wnSetSummaryTpl:"{n} ngày từ {from}", wnSetEmpty:"Chưa có thực đơn",
   wnMoreTpl:"và {n} nữa", wnWatchMoreTpl:"Và {n} loại nữa đang theo dõi",
   wnEditMenu:"Bấm để ghi lượng ăn",
  
@@ -13111,7 +13110,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261130a';
+var BUILD = '20261202b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16227,6 +16226,8 @@ var WEAN_ICON_FILE = {
   'potato':'potato', 'pumpkin':'pumpkin', 'radish':'radish', 'redcab':'red-cabbage',
   'spinach':'spinach', 'sweetpot':'sweet-potato', 'tofu':'tofu', 'tomato':'tomato',
   'vitamin':'tatsoi', 'wheat':'wheat-flour', 'zucchini':'zucchini',
+  /* 달지 않은 채소 큐브 셋(2026-12-02) — 오크라 그림은 그녀가 그려 옴 */
+  'okra':'okra', 'sprout':'mung-bean-sprouts', 'asparagus':'asparagus',
   /* 재료(사 오는 것)의 곡물 여덟. 큐브(쌀죽·쌀오트밀죽…)와 그림은 같다. */
   'r_rice':'rice', 'r_oat':'oatmeal', 'r_brown':'brown-rice', 'r_barley':'barley',
   'r_quinoa':'quinoa', 'r_black':'black-rice', 'r_sorghum':'sorghum', 'r_wheat':'wheat-flour',
@@ -16283,7 +16284,7 @@ var WEAN_ICON_BY_NAME = {
   '등푸른생선':'mackerel', '고등어':'mackerel', '전복':'abalone', '잣':'pine-nut', '아몬드':'almond',
   '고사리':'bracken', '마늘':'garlic', '새싹채소':'sprouts', '새싹':'sprouts', '대추':'jujube',
   '레몬':'lemon', '무화과':'fig', '살구':'apricot', '오렌지':'orange', '멜론':'melon-musk',
-  '버터':'butter', '올리브유':'olive-oil', '현미유':'rice-bran-oil', '참기름':'sesame-oil', '들기름':'perilla-oil'
+  '오크라':'okra', '버터':'butter', '올리브유':'olive-oil', '현미유':'rice-bran-oil', '참기름':'sesame-oil', '들기름':'perilla-oil'
 };
 /* 단백질 베이스죽 그릇 — 그녀가 따로 그려 온 죽 일곱 장(2026-11-29).
    죽에 든 재료(raw) 중 앞에 나오는 단백질로 고른다. 두부달걀죽은 두부. */
@@ -16929,7 +16930,8 @@ function weanQuickToast(nowIso){
    전체 화면
    ================================================================ */
 function openWean(view){
-  state.weanView = (!view || view === 'today') ? 'plan' : view;
+  /* 장보기 탭은 뺐다(2026-12-02 "잘 안 쓰게 되더라고") — 계산 코드는 남겨 두지만 들어갈 길은 없다 */
+  state.weanView = (!view || view === 'today' || view === 'shop') ? 'plan' : view;
   if (state.weanView === 'plan') {
     state.weanPick = toDateValue();
     state.weanMonth = weanMonthOf(state.weanPick);
@@ -17229,7 +17231,7 @@ function openWeanCubeDef(id){
     '<div class="field"><label>' + esc(t('wnKind')) + '</label><div class="seg" id="wcd-isbase">' +
       '<button type="button" data-val="0" aria-pressed="' + (!g.isBase) + '">' + esc(t('wnKindTop')) + '</button>' +
       '<button type="button" data-val="1" aria-pressed="' + (!!g.isBase) + '">' + esc(t('wnKindBase')) + '</button>' +
-      '</div><div class="t-caption" style="margin-top:8px">' + esc(t('wnKindHint')) + '</div></div>' +
+      '</div></div>' +
     '<div class="field"><label>' + esc(t('wnPerCube')) + '</label>' +
       '<div class="wn-num"><input type="number" id="wcd-cubeg" min="1" step="1" inputmode="numeric" value="' +
         esc(g.cubeG || 10) + '" /><span>g</span></div></div>' +
@@ -18662,7 +18664,8 @@ function renderWeanIngPage(){
       WEAN_UNITS.map(function(u){
         return '<button type="button" data-val="' + u + '" aria-pressed="' + ((g.unit || 'g') === u) + '">' +
           esc(weanUnitLabel(u)) + '</button>'; }).join('') + '</div></div>' +
-    '<div class="field"><label>' + esc(t('wnAlways')) + '</label>' +
+    /* '늘 이만큼'은 장보기 전용이라 장보기를 빼면서 숨긴다 — 저장 코드가 읽으므로 지우지는 않는다 */
+    '<div class="field" hidden><label>' + esc(t('wnAlways')) + '</label>' +
       '<div class="wn-num"><input type="number" id="wi-always" min="0" step="1" inputmode="numeric" value="' +
         esc(g.always === null || g.always === undefined ? '' : g.always) + '" />' +
       '<span id="wi-always-unit">' + esc(weanUnitLabel(g.unit)) + '</span></div>' +
@@ -19155,8 +19158,7 @@ function wireWean(){
   if (plus) plus.addEventListener('click', function(){
     /* + 는 그 화면에서 '하나 더'가 뜻하는 것을 한다 — 장보기에서는 살 것을
        하나 더, 재료에서는 새 재료를, 식단표에서는 없는 날을. */
-    if (state.weanView === 'shop') openWeanExtra();
-    else if (state.weanView === 'ings') openWeanIng('');
+    if (state.weanView === 'ings') openWeanIng('');
     else if (state.weanView === 'cubes') openCubeSheet();
     else openWeanDay(state.weanPick || toDateValue());   /* 새 식단 — 빈 화면 */
   });
