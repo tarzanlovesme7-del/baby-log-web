@@ -13112,7 +13112,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261210b';
+var BUILD = '20261210c';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16292,7 +16292,9 @@ var WEAN_ICON_BY_NAME = {
    죽에 든 재료(raw) 중 앞에 나오는 단백질로 고른다. 두부달걀죽은 두부. */
 var WEAN_PORRIDGE_ICON = {
   'beef':'beef-porridge', 'chicken':'chicken-porridge', 'tofu':'tofu-porridge', 'egg':'egg-porridge',
-  'flounder':'flounder-porridge', 'fish':'flounder-porridge', 'cod':'flounder-porridge', 'halibut':'flounder-porridge', 'salmon':'salmon-porridge', 'pork':'pork-porridge'
+  'flounder':'flounder-porridge', 'fish':'flounder-porridge', 'cod':'flounder-porridge', 'halibut':'flounder-porridge', 'salmon':'salmon-porridge', 'pork':'pork-porridge',
+  /* 후기(2027-02~) 새우·오징어·문어죽 — 해물 그릇이 따로 없어 생선 그릇을 쓴다 */
+  'shrimp':'flounder-porridge', 'squid':'flounder-porridge', 'octopus':'flounder-porridge'
 };
 function weanPorridgeIcon(g){
   if (!g || !g.isBase || !Array.isArray(g.raw)) return '';
