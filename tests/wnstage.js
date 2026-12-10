@@ -104,6 +104,27 @@ const read = p => p.evaluate(()=>{
   await p.goto(BASE + '/'); await p.waitForTimeout(1800);
   check('12개월이면 완료기 이유식', (await read(p)).label, '완료기 이유식');
 
+  /* ── 날수 경계: 210일차 중기, 270일차 후기 (2026-12-09) ──
+     만 6개월(7개월째)인데 중기 식단을 먹는 날 "초기"로 떴었다.
+     오늘이 N일차가 되는 생일 = 오늘 - (N-1)일 */
+  const birthForDay = n => { const d = new Date(); d.setDate(d.getDate()-(n-1)); return ds(d); };
+  /* 며칠차는 그 단계에 들어선 날부터 센다 — "중기된지 4일차아냐?" (2026-12-09).
+     식단은 11일 전부터 깔려 있다(초기는 이유식 첫날부터 = 12일차; 269일차는
+     중기 시작(210)보다 이유식 첫날이 늦어서 첫날부터 = 12일차). */
+  for (const [n, want, dn] of [[209,'초기 이유식','12일차'],[210,'중기 이유식','1일차'],[213,'중기 이유식','4일차'],
+                               [269,'중기 이유식','12일차'],[270,'후기 이유식','1일차']]){
+    await mut('setProfile', { birth: birthForDay(n), actor:'엄마' });
+    await p.goto(BASE + '/'); await p.waitForTimeout(1800);
+    const r = await read(p);
+    check(n + '일차면 ' + want, r.label, want);
+    check(n + '일차 알약은 ' + dn, r.stage, dn);
+  }
+  /* 이유식을 단계 경계보다 늦게 시작했으면 이유식 첫날부터 센다:
+     212일차인데 식단 첫날이 11일 전(201일차, 초기 쪽) — 중기 시작은 210일차 → 3일차 */
+  await mut('setProfile', { birth: birthForDay(212), actor:'엄마' });
+  await p.goto(BASE + '/'); await p.waitForTimeout(1800);
+  check('212일차 알약은 3일차', (await read(p)).stage, '3일차');
+
   /* ── 베트남어 ─────────────────────────────────────────── */
   await mut('setProfile', { birth: birthFor(6), actor:'엄마' });
   /* addInitScript 가 창마다 ko 를 다시 깔기 때문에 vi 는 새 창에서 본다 */

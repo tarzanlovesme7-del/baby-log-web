@@ -8099,7 +8099,7 @@ function renderWeanBand(){
   dnLine.classList.add('wn-over-menu');
   document.getElementById('wn-label').textContent = weanStageName(ds);
   document.getElementById('wn-dn').textContent = '';
-  var dayNo = weanDayNo(ds);
+  var dayNo = weanStageDayNo(ds);
   document.getElementById('wn-stage').textContent =
     dayNo > 0 ? t('wnDayNoTpl').replace('{n}', String(dayNo)) : '';
   /* 하루를 통째로 — 끼니마다 한 줄. '다음 안 먹인 끼니' 하나만 보여주던
@@ -13112,7 +13112,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261202d';
+var BUILD = '20261209b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16219,7 +16219,7 @@ function weanCubes(){ return (appState && appState.weanCubes) || []; }
 var WEAN_ICON_FILE = {
   'apple':'apple', 'banana':'banana', 'beef':'beef', 'beet':'beet',
   'bokchoy':'bok-choy', 'broccoli':'broccoli', 'button':'button-mushroom', 'cabbage':'cabbage',
-  'carrot':'carrot', 'chicken':'chicken', 'cucumber':'cucumber', 'egg':'egg', 'fish':'cod',
+  'carrot':'carrot', 'chicken':'chicken', 'cucumber':'cucumber', 'egg':'egg', 'fish':'cod', 'flounder':'flounder',
   'kingoyst':'king-oyster-mushroom', 'lotus':'lotus-root', 'mallow':'mallow', 'napa':'napa-cabbage',
   'onion':'onion', 'pea':'peas', 'peanut':'peanut', 'pgb':'barley',
   'pgd':'black-rice', 'pgl':'brown-rice', 'pglo':'brown-rice', 'pgq':'quinoa',
@@ -16247,7 +16247,7 @@ var WEAN_ICON_FILE = {
    여기에 한글 이름만 적어 두면, 같은 이름의 재료를 만드는 순간 붙는다.
    이름은 괄호와 공백을 떼고 맞춘다('비타민 (다채)' → '비타민'). */
 var WEAN_ICON_BY_NAME = {
-  '가자미':'flounder', '가지':'eggplant', '간장':'soy-sauce', '감자':'potato', '강낭콩':'kidney-bean',
+  '가자미':'flounder', '갈돔':'flounder', '가지':'eggplant', '간장':'soy-sauce', '감자':'potato', '강낭콩':'kidney-bean',
   '게':'crab', '고구마':'sweet-potato', '곶감':'persimmon', '귤':'mandarin', '그린빈':'green-bean',
   '기장':'millet', '김':'seaweed', '느타리버섯':'oyster-mushroom', '단호박':'pumpkin', '달걀':'egg',
   '달걀노른자':'egg-yolk', '달걀흰자':'egg-white', '닭고기':'chicken', '당근':'carrot', '대구':'cod',
@@ -16369,13 +16369,43 @@ function babyMonthsOn(ds){
   if (d.getDate() < b.getDate()) m -= 1;
   return m;
 }
+/* 태어난 날을 1일로 센 날수 (11/30 = 204일차) */
+function babyDayOn(ds){
+  var birth = ((appState && appState.profile) || {}).birth;
+  if (!birth || !ds) return -1;
+  var b = new Date(birth + 'T00:00:00'), d = new Date(ds + 'T00:00:00');
+  if (isNaN(b.getTime()) || isNaN(d.getTime())) return -1;
+  return Math.round((d - b) / 86400000) + 1;
+}
+/* 만 개월로 자르면 만 6개월(7개월째) 내내 '초기'로 떠서, 중기 식단을
+   먹는 날에도 띠가 "초기 이유식"이라고 했다 (2026-12-09 지적).
+   그녀 식단 기준: 210일차부터 중기, 270일차부터 후기, 만 12개월부터 완료기. */
 function weanStageKey(ds){
-  var m = babyMonthsOn(ds);
-  if (m < 0) return '';            /* 생일이 없으면 단계도 없다 */
-  if (m <= 6) return 'Early';
-  if (m <= 8) return 'Mid';
-  if (m <= 11) return 'Late';
-  return 'Done';
+  var m = babyMonthsOn(ds), n = babyDayOn(ds);
+  if (m < 0 || n < 0) return '';   /* 생일이 없으면 단계도 없다 */
+  if (m >= 12) return 'Done';
+  if (n >= 270) return 'Late';
+  if (n >= 210) return 'Mid';
+  return 'Early';
+}
+/* 띠의 며칠차는 '그 단계에 들어선 지' 며칠째다 — "중기 이유식 39일차"는
+   이유식 시작부터 센 수라 틀려 보였다(2026-12-09: "중기된지 4일차아냐?").
+   초기는 이유식 첫날부터, 중기 210일차·후기 270일차·완료기 만 12개월부터.
+   생일이 없으면 예전처럼 이유식 첫날부터 센다. */
+function weanStageStart(ds){
+  var k = weanStageKey(ds), first = weanFirstDay();
+  var birth = ((appState && appState.profile) || {}).birth;
+  if (!k || k === 'Early' || !birth) return first;
+  var s;
+  if (k === 'Mid') s = weanDateAdd(birth, 209);
+  else if (k === 'Late') s = weanDateAdd(birth, 269);
+  else { var b = new Date(birth + 'T00:00:00'); b.setFullYear(b.getFullYear() + 1); s = toDateValue(b.toISOString()); }
+  return (first && first > s) ? first : s;
+}
+function weanStageDayNo(ds){
+  var s = weanStageStart(ds);
+  if (!s || !ds) return 0;
+  return Math.round((new Date(ds + 'T00:00:00') - new Date(s + 'T00:00:00')) / 86400000) + 1;
 }
 /* 단계를 모르면 그냥 '이유식' — 시작 전 한 줄이 쓰는 말과 같다. */
 function weanStageName(ds){
