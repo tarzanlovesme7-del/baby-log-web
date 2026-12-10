@@ -45,11 +45,13 @@ const today = (()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMont
   const tbl = html.slice(html.indexOf('var WEAN_ICON_BY_NAME'), html.indexOf('};', html.indexOf('var WEAN_ICON_BY_NAME')));
   const raw = ['치즈','김','팽이버섯','메추리알','그린빈','부추','케일','찹쌀','오징어','문어']
     .map(k => [k, (tbl.match(new RegExp("'" + k + "'\\s*:\\s*'([^']+)'")) || [])[1] || '']);
-  check('새 재료 이름 그림 (문어만 없음)', raw.filter(x=>!x[1]).map(x=>x[0]), ['문어']);
+  check('새 재료 이름 그림 전부 있음 (문어 포함)', raw.filter(x=>!x[1]).map(x=>x[0]), []);
   const broken = await p.evaluate(async ()=>{ const out=[];
     for (const i of [...document.querySelectorAll('img.wi')]){ const r = await fetch(i.getAttribute('src')); if (!r.ok) out.push(i.getAttribute('src')); }
     return out; });
   check('붙은 그림 파일이 전부 실제로 있다', broken, []);
+  const octOk = (await fetch(BASE + '/icons/octopus.svg')).ok;
+  check('문어 그림 파일이 실제로 있다', octOk, true);
   check('화면 오류 없음', errs, []);
   await b.close();
   const f = R.filter(r=>!r.ok).length; console.log('\n' + (R.length - f) + '/' + R.length + ' passed');
