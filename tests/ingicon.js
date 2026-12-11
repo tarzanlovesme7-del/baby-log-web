@@ -21,6 +21,20 @@ const p2 = n => (n<10?'0':'')+n;
 const today = (()=>{ const d=new Date();
   return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); })();
 
+/* 이유식 띠는 걷혔다(2026-12-10). 죽 그릇 그림은 이제 식단표 끼니 고치기 화면
+   (베이스·토핑 줄)에서 본다 — 끼니마다 열어 그림을 모은다. */
+async function planIcons(p){
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(800);
+  const n = await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-edit').length);
+  let out = [];
+  for (let i = 0; i < n; i++){
+    await p.evaluate(i=>document.querySelectorAll('#wn-body .wr-edit')[i].click(), i); await p.waitForTimeout(700);
+    out = out.concat(await p.evaluate(()=>[...document.querySelectorAll('#fp-weanday-body img.wi')].map(x=>x.getAttribute('src'))));
+    await p.click('#fp-weanday-back'); await p.waitForTimeout(500);
+  }
+  return out;
+}
+
 (async () => {
   const b = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium', args:['--no-sandbox'] });
   const errs = [];
@@ -45,6 +59,7 @@ const today = (()=>{ const d=new Date();
   await mut('setWeanIng', { actor:'엄마', id:'sprout',    ko:'숙주',         vi:'giá đỗ',   cubeG:10 });
   await mut('setWeanIng', { actor:'엄마', id:'asparagus', ko:'아스파라거스', vi:'măng tây', cubeG:10 });
   await mut('setWeanIng', { actor:'엄마', id:'dragonfruit', ko:'용과', vi:'thanh long', cubeG:15 });   /* 간식(2026-12-02) */
+  await mut('setWeanIng', { actor:'엄마', id:'flounder', ko:'갈돔', vi:'cá gáy', cubeG:10 });   /* 가자미 대신(2026-12-05) */
   const ings = (await st()).weanIngs;
   const idOf = (ko) => (ings.filter(x=>x.ko===ko)[0]||{}).id;
   check('새 재료의 id 는 i_ 로 생긴다 (id 로는 미리 맞출 수 없다)',
@@ -54,13 +69,12 @@ const today = (()=>{ const d=new Date();
     base:[{ ing:'pgy', g:40 }],
     tops:[{ ing:'beef', g:10 }, { ing:idOf('돼지고기'), g:10 },
           { ing:idOf('비타민 (다채)'), g:10 }, { ing:idOf('듣보잡재료'), g:10 },
-          { ing:'okra', g:10 }, { ing:'sprout', g:10 }, { ing:'asparagus', g:10 }, { ing:'dragonfruit', g:15 }] }] });
+          { ing:'okra', g:10 }, { ing:'sprout', g:10 }, { ing:'asparagus', g:10 }, { ing:'dragonfruit', g:15 }, { ing:'flounder', g:10 }] }] });
 
   await p.goto(BASE + '/'); await p.waitForTimeout(2200);
 
   /* 첫 화면 이유식 띠가 오늘 끼니의 토핑을 스티커로 깐다 */
-  const srcs = await p.evaluate(()=>
-    [...document.querySelectorAll('#wean-row img.wi')].map(i=>i.getAttribute('src')));
+  const srcs = await planIcons(p);
   check('아는 id 는 그대로 붙는다 (소고기)', srcs.indexOf('icons/beef.svg') >= 0, true);
   /* 쌀죽은 쌀(rice.svg)이 아니라 흰죽 그릇이다 — 연두 띠 위에서 거의
      흰색인 쌀알이 안 보였다("쌀죽이 잘 안보여", 2026-11-10). 사 오는
@@ -74,6 +88,7 @@ const today = (()=>{ const d=new Date();
   check('숙주 → mung-bean-sprouts.svg', srcs.indexOf('icons/mung-bean-sprouts.svg') >= 0, true);
   check('아스파라거스 → asparagus.svg', srcs.indexOf('icons/asparagus.svg') >= 0, true);
   check('용과 → 그녀가 그려 온 dragon-fruit.svg', srcs.indexOf('icons/dragon-fruit.svg') >= 0, true);
+  check('갈돔(id flounder) → 생선 그림 flounder.svg', srcs.indexOf('icons/flounder.svg') >= 0, true);
   check('이름도 모르면 그림 없이 조용히 넘어간다',
     srcs.filter(x=>/undefined|null/.test(x)).length, 0);
 

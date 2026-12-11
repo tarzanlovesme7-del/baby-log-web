@@ -7,6 +7,7 @@
    제 뜻으로 읽힌다. 죽은 재료별 칸이 아니라 '그 통에서 한 끼'가 빠진다. */
 const { chromium } = require(process.env.PW || '/home/claude/.npm-global/lib/node_modules/playwright');
 const BASE = 'http://localhost:3311';
+const { openTable } = require('./_wnnav');
 const R = [];
 function check(n, a, e) { const ok = JSON.stringify(a) === JSON.stringify(e); R.push({ n, ok });
   console.log((ok ? 'PASS  ' : 'FAIL  ') + n + (ok ? '' : '\n        got=' + JSON.stringify(a) + '\n       want=' + JSON.stringify(e))); }
@@ -67,18 +68,14 @@ const mixKeyOf = (...ids) => 'mix_' + hash(ids.slice().sort().join(','));
   await p.goto(BASE + '/'); await p.waitForTimeout(2200);
   await p.click('#btn-settings'); await p.waitForTimeout(500);
   await p.click('#set-wean'); await p.waitForTimeout(800);
-  await p.click('[data-wn-pick="'+d(1)+'"]'); await p.waitForTimeout(900);
+  await openTable(p, d(1));
 
   /* ── 식단표 라벨 ─────────────────────────────────────── */
-  check('칸마다 토핑/죽 라벨이 붙는다', await p.evaluate(()=>
-    [...document.querySelectorAll('.wt .wt-card .wn-form')].map(e=>e.textContent.trim())),
-    ['토핑','죽','토핑']);
-  check('죽만 꽉 채운다 (토핑은 테두리만)', await p.evaluate(()=>
-    [...document.querySelectorAll('.wt .wt-card .wn-form')].map(e=>e.classList.contains('is-mix'))),
-    [false,true,false]);
-  check('라벨이 \'N일\' 자리를 뺏지 않는다', await p.evaluate(()=>{
-    const t = document.querySelector('.wt .wt-card .wt-top');
-    return !!t.querySelector('.wt-sp'); }), true);
+  /* 2026-11-29 — 죽에 야채 큐브를 반찬처럼 곁들이는 하이브리드가 되면서
+     토핑/죽 표기는 앱 어디에도 안 뜬다("앱에도 표기 안 해도 될 듯"). */
+  check('식단표 카드에 토핑/죽 라벨이 없다', await p.evaluate(()=>
+    document.querySelectorAll('#wn-body .wr-meal').length > 0 &&
+    !document.querySelector('#wn-body .wn-form') && !/토핑|죽 이유식/.test(document.getElementById('wn-body').innerText)), true);
 
   /* ── 재고: 죽은 큐브 칸에서 빠지고 끼로 선다 ─────────── */
   await p.click('#wn-tabs [data-wn="cubes"]');
@@ -107,22 +104,12 @@ const mixKeyOf = (...ids) => 'mix_' + hash(ids.slice().sort().join(','));
   await p.click('#btn-settings'); await p.waitForTimeout(500);
   await p.click('#set-wean'); await p.waitForTimeout(700);
   await p.click('#wn-tabs [data-wn="cubes"]'); await p.waitForTimeout(600);
-  await p.click('[data-wn-cv="make"]'); await p.waitForTimeout(600);
-  check('...\'만들 것\' 줄에 그 이름이 선다 (자동 이름 대신)', await p.evaluate(()=>{
-    const e = [...document.querySelectorAll('.wn-line')]
-      .find(x=>x.querySelector('.wn-form'));
-    return e ? e.querySelector('.t-label').textContent.trim() : null; }),
-    '죽소고기 알배추죽');
+  /* '만들 것'의 죽 덩어리 이름 줄은 재고 > 만들 것이 '며칠 것까지'로 바뀌면서(2026-12-02) 없어졌다 — 지금 식단에 form:'mix' 끼니는 없다 */
   await mut('setWeanDay',{ date:d(2), actor:'엄마',
     meals:[{ name:'아침', base:B, tops:T('radish','napa','beef'), form:'mix' }] });
 
   const mixKey = mixKeyOf('pgy','pgyo','radish','napa','beef');
   check('죽 키는 mix_ 로 시작한다', /^mix_[0-9a-z]{1,12}$/.test(mixKey), true);
-  /* '만들 것'에서는 줄이 누를 수 있는 단추다 — 거기 달린 키가 앱이 센 키다 */
-  await p.click('[data-wn-cv="make"]'); await p.waitForTimeout(600);
-  check('...앱이 세는 키와 같다', await p.evaluate(()=>
-    [...document.querySelectorAll('[data-wn-make]')].map(e=>e.dataset.wnMake)
-      .filter(x=>x.slice(0,4)==='mix_')), [mixKey]);
   await mut('setWeanMixBatch',{ actor:'엄마', key:mixKey, n:6, perG:70,
     madeOn:d(2), label:'소고기무배추죽', parts:['beef','radish','napa'] });
   await mut('addWeanCubes',{ actor:'엄마', ing:'beef', n:5, perG:10, madeOn:d(1) });
@@ -184,31 +171,7 @@ const mixKeyOf = (...ids) => 'mix_' + hash(ids.slice().sort().join(','));
   check('이름을 고치면 저장된다',
     ((await st()).weanCubes||[]).filter(c=>c.ing===mixKey)[0].label, '겨울죽');
 
-  /* ── 띠 머리줄 ───────────────────────────────────────
-     "띠배너에서 죽 라벨은 9일차 옆에 붙는게 나은듯? 토핑, 죽일때 모두
-     보여주고." (2026-11-16) — 끼니 줄이 아니라 '며칠차' 옆, 둘 다. */
-  const pb = await b.newPage({ viewport:{ width:390, height:900 } });
-  await pb.addInitScript(()=>{ localStorage.setItem('bbl_author','내니 Vi');
-    localStorage.setItem('bbl_lang','ko'); });
-  await pb.goto(BASE + '/'); await pb.waitForTimeout(2400);
-  check('띠 머리줄 \'며칠차\' 바로 옆에 붙는다', await pb.evaluate(()=>{
-    /* 2026-11-27 배너 개편 — 단계·토핑/죽·D-N 은 .wn-meta 한 줄에 '·'로 잇는다 */
-    const tag = document.getElementById('wn-form-tag');
-    return !!tag.previousElementSibling && tag.previousElementSibling.id === 'wn-stage'; }), true);
-  check('...토핑인 날에도 뜬다', await pb.evaluate(()=>{
-    return document.getElementById('wn-form-tag').textContent.trim(); }), '토핑');
-  check('...하루가 한 가지면 끼니 줄에는 안 적는다', await pb.evaluate(()=>
-    document.querySelectorAll('#wn-meals .wn-meal-form').length), 0);
-  /* 오늘(1일)을 아침 토핑 + 점심 죽으로 바꾸면 머리줄이 거짓말이 된다 */
-  await mut('setWeanDay',{ date:d(1), actor:'엄마', meals:[
-    { name:'아침', base:B, tops:T('zucchini','beef') },
-    { name:'점심', base:B, tops:T('radish','napa'), form:'mix' }] });
-  await pb.reload(); await pb.waitForTimeout(2400);
-  check('끼니마다 방법이 다르면 머리줄은 비우고 줄마다 적는다', await pb.evaluate(()=>[
-    document.getElementById('wn-form-tag').textContent.trim(),
-    [...document.querySelectorAll('#wn-meals .wn-meal-form')].map(e=>e.textContent.trim())]),
-    ['', ['토핑','죽']]);
-  await pb.close();
+  /* 띠 머리줄의 토핑/죽 표시 검사는 띠와 함께 걷었다(2026-12-10, tests/retired/band-2026-12-10.md). */
   await mut('setWeanDay',{ date:d(1), actor:'엄마',
     meals:[{ name:'아침', base:B, tops:T('zucchini','beef') }] });
 
@@ -216,9 +179,9 @@ const mixKeyOf = (...ids) => 'mix_' + hash(ids.slice().sort().join(','));
   await p.goto(BASE + '/'); await p.waitForTimeout(2000);
   await p.click('#btn-settings'); await p.waitForTimeout(500);
   await p.click('#set-wean'); await p.waitForTimeout(700);
-  await p.click('[data-wn-pick="'+d(2)+'"]'); await p.waitForTimeout(900);
+  await openTable(p, d(2));
   /* 하루 상세 패널이 없어졌으니(2026-11-16) 표의 그 날 칸으로 들어간다 */
-  await p.click('.wt .wt-card[data-wn-cell="'+d(2)+'"]'); await p.waitForTimeout(900);
+  await p.click('.wr-list-day[data-wr-lday="'+d(2)+'"] .wr-edit'); await p.waitForTimeout(900);
   check('하루 고치기에 토핑/죽 세그먼트가 있다', await p.evaluate(()=>
     [...document.querySelectorAll('[data-wn-form]')].map(e=>
       [e.dataset.wnForm, e.getAttribute('aria-pressed')])), [['top','false'],['mix','true']]);
@@ -234,10 +197,9 @@ const mixKeyOf = (...ids) => 'mix_' + hash(ids.slice().sort().join(','));
   await pv.goto(BASE + '/'); await pv.waitForTimeout(2200);
   await pv.click('#btn-settings'); await pv.waitForTimeout(500);
   await pv.click('#set-wean'); await pv.waitForTimeout(800);
-  await pv.click('[data-wn-pick="'+d(1)+'"]'); await pv.waitForTimeout(900);
-  check('베트남어 라벨', await pv.evaluate(()=>
-    [...new Set([...document.querySelectorAll('.wt .wt-card .wn-form')].map(e=>e.textContent.trim()))].sort()),
-    ['Rắc lên','Trộn đều']);
+  await openTable(pv, d(1));
+  check('베트남어 화면에도 라벨이 없다', await pv.evaluate(()=>
+    document.querySelectorAll('#wn-body .wr-meal').length > 0 && !document.querySelector('#wn-body .wn-form')), true);
   await pv.close();
 
   check('페이지 오류 없음', errs, []);

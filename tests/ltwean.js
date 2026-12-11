@@ -13,6 +13,20 @@ const st = async () => { const j = await (await fetch(BASE+'/api/state')).json()
 const p2 = n => (n<10?'0':'')+n;
 const today = (()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); })();
 
+/* 이유식 띠는 걷혔다(2026-12-10). 죽 그릇 그림은 이제 식단표 끼니 고치기 화면
+   (베이스·토핑 줄)에서 본다 — 끼니마다 열어 그림을 모은다. */
+async function planIcons(p){
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(800);
+  const n = await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-edit').length);
+  let out = [];
+  for (let i = 0; i < n; i++){
+    await p.evaluate(i=>document.querySelectorAll('#wn-body .wr-edit')[i].click(), i); await p.waitForTimeout(700);
+    out = out.concat(await p.evaluate(()=>[...document.querySelectorAll('#fp-weanday-body img.wi')].map(x=>x.getAttribute('src'))));
+    await p.click('#fp-weanday-back'); await p.waitForTimeout(500);
+  }
+  return out;
+}
+
 (async () => {
   const b = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium', args:['--no-sandbox'] });
   const errs = [];
@@ -36,10 +50,10 @@ const today = (()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMont
     { name:'점심', base:[{ ing:'pc_b', g:140 }], tops:[] },
     { name:'저녁', base:[{ ing:'pc_c', g:140 },{ ing:'pc_d', g:0 },{ ing:'pc_e', g:0 }], tops:[] }] });
   await p.goto(BASE + '/'); await p.waitForTimeout(2300);
-  const srcs = await p.evaluate(()=>[...document.querySelectorAll('#wean-row img.wi')].map(i=>i.getAttribute('src')));
+  const srcs = await planIcons(p);
   check('치즈 든 소고기죽은 소고기 그릇', srcs.indexOf('icons/beef-porridge.svg') >= 0, true);
   check('오징어·문어·새우·흰살생선죽 네 개 모두 생선 그릇', srcs.filter(s=>s==='icons/flounder-porridge.svg').length, 4);
-  const txt = await p.evaluate(()=> (document.querySelector('#wean-row')||{}).innerText || '');
+  const txt = await p.evaluate(()=> (document.querySelector('#wn-body')||{}).innerText || '');
   check('저녁 끼니가 화면에 나온다', /저녁/.test(txt), true);
   const html = await (await fetch(BASE + '/')).text();
   const tbl = html.slice(html.indexOf('var WEAN_ICON_BY_NAME'), html.indexOf('};', html.indexOf('var WEAN_ICON_BY_NAME')));

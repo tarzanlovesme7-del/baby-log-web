@@ -14,6 +14,20 @@ const st = async () => { const j = await (await fetch(BASE+'/api/state')).json()
 const p2 = n => (n<10?'0':'')+n;
 const today = (()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); })();
 
+/* 이유식 띠는 걷혔다(2026-12-10). 죽 그릇 그림은 이제 식단표 끼니 고치기 화면
+   (베이스·토핑 줄)에서 본다 — 끼니마다 열어 그림을 모은다. */
+async function planIcons(p){
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(800);
+  const n = await p.evaluate(()=>document.querySelectorAll('#wn-body .wr-edit').length);
+  let out = [];
+  for (let i = 0; i < n; i++){
+    await p.evaluate(i=>document.querySelectorAll('#wn-body .wr-edit')[i].click(), i); await p.waitForTimeout(700);
+    out = out.concat(await p.evaluate(()=>[...document.querySelectorAll('#fp-weanday-body img.wi')].map(x=>x.getAttribute('src'))));
+    await p.click('#fp-weanday-back'); await p.waitForTimeout(500);
+  }
+  return out;
+}
+
 (async () => {
   const b = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium', args:['--no-sandbox'] });
   const errs = [];
@@ -43,7 +57,7 @@ const today = (()=>{ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMont
   await mut('setWeanDay',{ date: today, actor:'엄마', meals:[{ name:'아침',
     base: P.map(([id])=>({ ing:id, g:10 })), tops:[{ ing:idOf('아몬드'), g:5 },{ ing:idOf('들기름'), g:1 }] }] });
   await p.goto(BASE + '/'); await p.waitForTimeout(2300);
-  const srcs = await p.evaluate(()=>[...document.querySelectorAll('#wean-row img.wi')].map(i=>i.getAttribute('src')));
+  const srcs = await planIcons(p);
   for (const f of ['beef-porridge','chicken-porridge','tofu-porridge','egg-porridge','flounder-porridge',
                    'salmon-porridge','pork-porridge','almond','perilla-oil'])
     check(f + ' 그림이 붙는다', srcs.indexOf('icons/' + f + '.svg') >= 0, true);

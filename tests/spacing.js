@@ -37,7 +37,10 @@ const AUDIT = (rootSel) => {
   const label = el => (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName)
     + ' «' + (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 18) + '»';
 
-  const page = document.querySelector(rootSel || '.fullpage.show');
+  /* 이유식은 2026-12-10부터 전체 화면이 아니라 탭이다 — 열린 전체 화면이
+     없으면 지금 보이는 탭을 잰다 */
+  const page = document.querySelector(rootSel || '.fullpage.show') ||
+    (!rootSel && document.querySelector('[data-tab-panel]:not([hidden])'));
   if (!page) return [{ why: 'no page open' }];
   const cards = [...page.querySelectorAll('.card')].filter(vis);
 
@@ -147,7 +150,7 @@ const MEALS = [{ name:'아침',
       localStorage.setItem('bbl_author','엄마'); localStorage.setItem('bbl_lang', l);
     }, lang || 'ko');
     await p.goto(BASE + '/'); await p.waitForTimeout(2000);
-    await p.click('#wean-row'); await p.waitForTimeout(900);
+    await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(900);
     return p;
   };
 
@@ -258,8 +261,16 @@ const MEALS = [{ name:'아침',
     }, tab);
   };
   check('정산 탭 줄이 머리말에 겹치지 않는다', await tabGap('pay'), 0);
-  check('새싹 탭 줄이 머리말에 겹치지 않는다', await tabGap('growth'), 0);
+  check('이유식 탭 줄이 머리말에 겹치지 않는다', await tabGap('wean'), 0);
   check('통계 탭 줄도 같은 자리다', await tabGap('stats'), 0);
+  /* 새싹(성장)은 통계 탭의 서브탭이 됐다(2026-12-10) — 성장 서브탭을 눌러도
+     탭 줄이 제자리여야 한다(바탕·여백이 바뀌면서 줄이 튀면 안 된다) */
+  const xOf = () => ph.evaluate(() => { const r = document.getElementById('insight-tabs').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
+  const before = await xOf();
+  await ph.click('#insight-tabs [data-ins="gcal"]'); await ph.waitForTimeout(600);
+  check('성장 서브탭을 눌러도 탭 줄이 안 움직인다', await xOf(), before);
+  check('...머리말에 겹치지 않는다', await ph.evaluate(() => Math.round(document.getElementById('insight-tabs').getBoundingClientRect().top -
+    document.querySelector('header.top').getBoundingClientRect().bottom)), 0);
   await ph.close();
 
   for (const k of Object.keys((await st()).weanPlan || {})) await mut('deleteWeanDay', { date:k, actor:'엄마' });

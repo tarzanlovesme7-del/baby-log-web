@@ -1001,6 +1001,15 @@
   .e-head{ display:flex; align-items:center; gap:10px; min-width:0; }
   /* 그 아래 줄들은 항목명 왼쪽 끝에 선다 — 아이콘(22) + 사이(10) */
   .e-under{ padding-left:32px; }
+  /* 이유식 줄의 식단 상자 — 그녀가 받아 온 시안 그대로(2026-12-10) */
+  .e-meal-summary{ margin-top:8px; padding:8px 10px; border-radius:8px;
+    background:rgba(130,164,85,.08); background:color-mix(in srgb, var(--c-wean) 8%, transparent);
+    color:var(--fg); line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
+  .e-meal-main{ font-size:15px; font-weight:500; }
+  .e-meal-items{ color:var(--muted); font-size:14px; font-weight:400; }
+  .e-meal-main + .e-meal-items{ margin-top:2px; }
+  .e-meal-items > span{ display:inline-block; max-width:100%; vertical-align:top; }
+  .e-meal-summary + .e-note{ margin-top:10px; }
   .e-title-line{ display:flex; align-items:baseline; flex-wrap:wrap; column-gap:6px; row-gap:0; }
   /* the name of the thing is what the eye lands on first, so it is the
      largest text in the row — there was room going spare next to a
@@ -2387,16 +2396,16 @@
      바로 아래**에 그날이 펴진다 — 식단표에서 쓰는 방식 그대로.
      ============================================================ */
   /* 위 패딩 16은 그대로 — 탭 줄이 그만큼 스스로를 끌어올린다(#tab-pay 참고) */
-  #tab-growth{ background:var(--surface); gap:0; padding:var(--pad, 16px) 16px 10px; }
+  #tab-stats.is-growth{ background:var(--surface); gap:0; padding:var(--pad, 16px) 16px 10px; }
   /* 탭 줄 바로 밑에 '월간/주간' 알약이 턱 붙어 있었다 — 이 패널은 gap:0 이라
      탭 줄과 내용 사이에 아무것도 없었다(2026-10-26). 통계 탭이 쓰는 18을
      그대로 쓴다. 세 가지 보기(캘린더·모아보기·그래프)가 다 같은 자리에서 시작한다. */
-  #tab-growth > .ins-panel{ margin-top:18px; }
+  #tab-stats.is-growth > .ins-panel{ margin-top:18px; }
   /* 떠 있는 +(.memo-fab-wrap)는 바닥에서 78px에 고정이다 — 그만큼 비워두지
      않으면 마지막 줄이 그 밑에 깔린다(이유식 탭과 같은 이유). */
-  #tab-growth{ padding-bottom:64px; }
-  #tab-growth .card{ background:transparent; margin:0; padding:0; }
-  #tab-growth .gcal-card{ padding:0; }
+  #tab-stats.is-growth{ padding-bottom:64px; }
+  #tab-stats.is-growth .card{ background:transparent; margin:0; padding:0; }
+  #tab-stats.is-growth .gcal-card{ padding:0; }
   /* 그날 — 달력 바로 아래에 펴진다 */
   .gday-panel{ border-top:1px solid var(--border); margin-top:14px; padding-top:4px; }
   .gday-panel .hd{ display:flex; align-items:baseline; gap:10px; padding:10px 0 2px; }
@@ -2419,7 +2428,7 @@
   .gempty{ text-align:center; padding:22px 10px; font-size:var(--fs-micro);
     color:var(--muted-2); line-height:1.7; }
   /* 그래프 — 값을 담는 부품(곡선)에만 테두리. 측정 입력칸은 + 버튼 뒤로 */
-  #tab-growth #weight-chart-wrap, #tab-growth #height-chart-wrap{
+  #tab-stats #weight-chart-wrap, #tab-stats #height-chart-wrap{
     border:1px solid var(--border); border-radius:var(--radius-sm);
     padding:10px 12px 6px; margin-top:9px; }
   .gmore{ border:0; background:transparent; padding:8px 0 0; font:inherit;
@@ -3092,7 +3101,7 @@
   .wn-buy,
   .wn-cube,
   .wn-ing-row,
-  #fp-wean .wn-line,
+  #tab-wean .wn-line,
   #fp-weanday .wn-line,
   #fp-weaning .wn-line{
     margin-left:calc(var(--pad, 16px) * -1);
@@ -3109,7 +3118,7 @@
      안쪽 폭)를 손으로 달고 있었다 — 음수 마진으로 왼쪽만 끝까지 가고 오른쪽은
      32px 모자라서, 꺾쇠가 오른쪽 끝에서 한참 들어와 앉았다. 폭도 규칙이 준다. */
   .row-item,
-  .wn-day, .wn-buy, #fp-wean .wn-line{ width:calc(100% + var(--pad, 16px) * 2); }
+  .wn-day, .wn-buy, #tab-wean .wn-line{ width:calc(100% + var(--pad, 16px) * 2); }
   /* 카드에 바로 놓인 칩 줄은 제 패딩 16을 들고 있어서, 옆의 줄들이 16에서
      시작하는데 칩만 32에서 시작했다(설정 '나는 누구'). 칩 줄은 패딩을 그대로
      두고 카드 가터만 지운다 — .field 안이나 시트에 놓인 칩 줄(padding:0)은
@@ -3176,9 +3185,9 @@
   #fp-wean .t-value, #fp-weanday .t-value, #fp-weaning .t-value{ font-size:var(--fs-label); font-weight:var(--fw-strong); color:var(--fg); font-variant-numeric:tabular-nums; }
   #fp-wean .t-label, #fp-weanday .t-label, #fp-weaning .t-label{ font-size:var(--fs-caption); font-weight:var(--fw-medium); color:var(--muted); }
   #fp-wean .t-caption, #fp-weanday .t-caption, #fp-weaning .t-caption{ font-size:var(--fs-micro); font-weight:var(--fw-body); color:var(--muted-2); line-height:1.55; }
-  #fp-wean .t-money{ font-size:var(--fs-title); font-weight:var(--fw-display); color:var(--fg);
+  #tab-wean .t-money{ font-size:var(--fs-title); font-weight:var(--fw-display); color:var(--fg);
     letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-  #fp-wean .t-money.big{ font-size:26px; line-height:1.15; }
+  #tab-wean .t-money.big{ font-size:26px; line-height:1.15; }
   #fp-wean .t-value.is-quiet, #fp-weaning .t-value.is-quiet{ color:var(--muted-2); }
   /* .card는 세로 패딩이 없다(줄이 각자 만든다). 이 화면들은 첫 줄이 곧장
      모서리에 붙어서 숨 쉴 틈이 없으므로 여기서만 준다 — 정산 상세와 같다. */
@@ -3617,7 +3626,17 @@
   .wn-fab[hidden]{ display:none; }
   /* + 는 화면 위에 떠 있다 — 스크롤이 끝까지 가도 마지막 줄이 그 밑에 깔린다.
      54px 버튼 + 아래 18px + 숨 쉴 자리만큼 바닥을 비워 둔다. */
-  #fp-wean .fp-body{ padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+  /* 이유식 탭 — 급여 탭처럼 흰 종이 한 장. 전체 화면(.fp-body)일 때의
+     안쪽 여백·간격(20)을 그대로 옮겨 와서 화면이 달라 보이지 않게. */
+  #tab-wean{ --pad:16px; background:var(--surface); gap:0; padding:var(--pad, 16px) 16px 10px; }
+  #tab-wean #wn-body{ display:flex; flex-direction:column; gap:20px; padding-top:20px; }
+  /* + 는 떠 있다 — 마지막 줄이 그 밑에 깔리지 않게 바닥을 비워 둔다 */
+  #tab-wean{ padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+  #tab-wean .wn-fab{ position:static; pointer-events:auto; }
+  /* 통계 탭 서브탭 일곱(일과…그래프)은 한 줄에 다 안 들어간다 — 옆으로 민다 */
+  #insight-tabs{ overflow-x:auto; scrollbar-width:none; }
+  #insight-tabs::-webkit-scrollbar{ display:none; }
+  #insight-tabs button{ flex:0 0 auto; }
 
   /* 정산 날짜별 보기가 쓰던 --fs-value는 어디에도 정의된 적이 없다.
      font-size:var(--없는토큰)은 계산 단계에서 무효가 되어 상속으로 떨어지므로,
@@ -3773,21 +3792,6 @@
         <button type="button" class="sb-btn" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
       </div>
 
-      <!-- 오늘의 식단. 배너 전체를 누르면 이유식 화면이 열린다. -->
-      <button type="button" class="announce-row wean-row" id="wean-row" hidden>
-        <span class="a-emoji" id="wn-emoji" aria-hidden="true">🍽️</span>
-        <span class="a-body">
-          <span class="a-top" id="wn-dn-line">
-            <span class="wn-heading">
-              <span class="a-label" id="wn-label">이유식</span>
-              <span class="wn-meta"><span id="wn-stage"></span><span id="wn-form-tag"></span><span id="wn-dn"></span></span>
-            </span>
-            <span class="a-chev" aria-hidden="true">›</span>
-          </span>
-          <span class="wn-meals" id="wn-meals"></span>
-        </span>
-      </button>
-
       <button type="button" class="announce-row" id="memo-open-btn">
         <span class="a-emoji">📝</span>
         <div class="a-body">
@@ -3877,13 +3881,36 @@
        배변: the poo rhythm chart.
        수면: wake windows + sleep numbers.
        The switcher is a text header-tab row (her spec), not the boxed seg. -->
+  <!-- ============ TAB: 이유식 ============
+       기록 탭 맨 위 띠에서 › 로 들어가던 전체 화면(#fp-wean)을 탭 하나로
+       올렸다(2026-12-10 "이유식은 네비게이션 메뉴로 들어갈거야"). 식단은
+       기록 줄에서 보이니 띠는 걷었다. 서브탭 넷 — 통계 탭에 있던 '지난 7일'도
+       여기로 왔다(이유식 얘기는 한 탭에). -->
+  <section class="panel" id="tab-wean" data-tab-panel hidden>
+    <div class="htabs wn-tabs" id="wn-tabs">
+      <button type="button" data-wn="plan" aria-pressed="true" data-i18n="wnPlan">식단표</button>
+      <button type="button" data-wn="cubes" aria-pressed="false" data-i18n="wnCubes">재고</button>
+      <button type="button" data-wn="ings" aria-pressed="false" data-i18n="wnIngs">재료</button>
+      <button type="button" data-wn="stats" aria-pressed="false" data-i18n="tabStats">통계</button>
+    </div>
+    <div id="wn-body"></div>
+    <!-- 떠 있는 + — 다른 탭의 +(.memo-fab-wrap)와 같은 자리, 탭 줄 위 -->
+    <div class="memo-fab-wrap">
+      <button type="button" class="wn-fab" id="wn-add" aria-label="+">
+        <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </section>
+
   <section class="panel stats-panel" id="tab-stats" data-tab-panel hidden>
     <div class="htabs" id="insight-tabs">
       <button type="button" data-ins="all" aria-pressed="true" data-i18n="insAll">일과</button>
       <button type="button" data-ins="feed" aria-pressed="false" data-i18n="statsFeedTitle">수유</button>
       <button type="button" data-ins="poop" aria-pressed="false" data-i18n="poopTitle">배변</button>
       <button type="button" data-ins="sleep" aria-pressed="false" data-i18n="statsSleepTitle">수면</button>
-      <button type="button" data-ins="wean" aria-pressed="false" data-i18n="wnTitle">이유식</button>
+      <button type="button" data-ins="gcal" aria-pressed="false" data-i18n="gCal">캘린더</button>
+      <button type="button" data-ins="galbum" aria-pressed="false" data-i18n="gAlbum">모아보기</button>
+      <button type="button" data-ins="ggraph" aria-pressed="false" data-i18n="gGraph">그래프</button>
     </div>
 
     <div class="ins-panel" data-ins-panel="all">
@@ -3963,14 +3990,6 @@
 
     <!-- 이유식 — '지난 7일'이 있던 자리. 요즘 잘 먹나는 하루를 보는 질문이
          아니라 통계의 질문이라 이쪽으로 옮겼다. -->
-    <div class="ins-panel" data-ins-panel="wean" hidden>
-      <div class="card stat-card">
-        <div class="stat-head"><div class="stat-h" data-i18n="wnLast7">지난 7일</div></div>
-        <div class="stat-lede" data-i18n="wnLast7Sub">막대 하나가 하루예요. 기록이 없는 날은 비어 있어요.</div>
-        <div id="wean-week7"></div>
-      </div>
-    </div>
-
     <div class="ins-panel" data-ins-panel="sleep" hidden>
       <div class="chips-nav" id="sleep-sub">
         <button type="button" data-ss="term" aria-pressed="true" data-i18n="pvSleepTerm">잠텀</button>
@@ -4010,20 +4029,8 @@
       <div class="card term-card" id="term-card" hidden><div id="term-list"></div></div>
       <div class="empty-note" id="term-empty" hidden data-i18n="patternEmpty">이 기간엔 기록이 없어요</div>
     </div>
-  </section>
-
-  <!-- ============ TAB: GROWTH — 성장 기록 ============
-       Weight, height and the firsts (뒤집기, 첫 웃음) on a calendar: days
-       with a record are dark, the rest grey; the graph view holds the
-       curves. -->
-  <section class="panel" id="tab-growth" data-tab-panel hidden>
-    <div class="htabs" id="growth-tabs">
-      <button type="button" data-gv="cal" aria-pressed="true" data-i18n="gCal">캘린더</button>
-      <button type="button" data-gv="album" aria-pressed="false" data-i18n="gAlbum">모아보기</button>
-      <button type="button" data-gv="graph" aria-pressed="false" data-i18n="gGraph">그래프</button>
-    </div>
-
-    <div class="ins-panel" data-gv-panel="cal">
+    <!-- 성장(옛 새싹 탭) — 통계와 한 탭, 한 줄의 서브탭으로 합쳤다(2026-12-10) -->
+    <div class="ins-panel" data-gv-panel="cal" hidden>
       <!-- month for the overview (schedules as small pills right on the
            grid), week for reading: full schedule text, day by day -->
       <div class="chips-nav" id="gcal-sub">
@@ -4101,6 +4108,10 @@
     </div>
   </section>
 
+  <!-- ============ TAB: GROWTH — 성장 기록 ============
+       Weight, height and the firsts (뒤집기, 첫 웃음) on a calendar: days
+       with a record are dark, the rest grey; the graph view holds the
+       curves. -->
   <!-- ============ TAB: SETTINGS ============ -->
   <section class="panel" id="tab-settings" data-tab-panel hidden>
     <!-- 설정은 한 화면에 전부 쌓여 있었다 — 급여 설정에 닿으려면 5,200px를
@@ -4305,13 +4316,14 @@
       <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h12a1.5 1.5 0 0 0 1.5-1.5v-6.5"/><path d="M17.1 3.6l3.3 3.3-7.6 7.6-4 .7.7-4z"/></svg>
       <span data-i18n="tabMemo">메모</span>
     </button>
+    <!-- 이유식 — 그릇과 숟가락. 다른 탭과 같은 24 격자·같은 획 -->
+    <button type="button" class="tab-btn" data-tab="wean" aria-current="false">
+      <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 12.2h13.4a6.7 6.7 0 0 1-13.4 0z"/><path d="M8 19.2h5"/><path d="M15.2 9.6l4.6-5.4"/><path d="M6.6 9.4c.4-1.3 1.7-2.2 3.4-2.2"/></svg>
+      <span data-i18n="tabWean">이유식</span>
+    </button>
     <button type="button" class="tab-btn" data-tab="stats" aria-current="false">
       <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7.5 20v-5.5M12 20V7.5M16.5 20v-9"/></svg>
       <span data-i18n="tabStats">통계</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="growth" aria-current="false">
-      <svg class="tb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8.2"/><path d="M12 12.8C12 8.9 9.2 6.2 5.2 6.2c0 3.9 2.8 6.6 6.8 6.6z"/><path d="M12 10.9c0-3.3 2.4-5.6 5.9-5.6 0 3.3-2.4 5.6-5.9 5.6z"/></svg>
-      <span data-i18n="tabGrowth">성장</span>
     </button>
     <!-- 돼지저금통. 다른 탭 아이콘과 같은 24 격자·같은 획 굵기로 그리되,
          몸통은 채워서 아래 줄에서 이것만 확실히 눈에 띄게. -->
@@ -4558,30 +4570,6 @@
     </div>
   </div>
 
-
-  <!-- ============ FULL PAGE: 이유식 ============ -->
-  <!-- 기록 탭의 이유식 띠에서 › 를 누르면 열린다. 급여 탭의 "날짜별로 보기"와
-       같은 전체 화면 구조. 서브탭 다섯은 급여 탭과 같은 .htabs다. -->
-  <div class="fullpage" id="fp-wean">
-    <div class="fp-head">
-      <button type="button" class="fp-back" id="fp-wean-back">‹</button>
-      <h1 data-i18n="wnTitle">이유식</h1>
-      <span style="width:30px"></span>
-    </div>
-    <!-- 오른쪽 아래에 늘 떠 있는 + (목업의 .fab). 머리말 오른쪽 모서리는
-         한 손으로 쥔 폰에서 가장 먼 자리라 거기 있던 + 를 내려왔다. -->
-    <button type="button" class="wn-fab" id="wn-add" aria-label="+">
-      <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-    <div class="fp-body">
-      <div class="htabs wn-tabs" id="wn-tabs">
-        <button type="button" data-wn="plan" aria-pressed="true" data-i18n="wnPlan">식단표</button>
-        <button type="button" data-wn="cubes" aria-pressed="false" data-i18n="wnCubes">재고</button>
-        <button type="button" data-wn="ings" aria-pressed="false" data-i18n="wnIngs">재료</button>
-      </div>
-      <div id="wn-body"></div>
-    </div>
-  </div>
 
   <!-- ============ FULL PAGE: 식단표 하루 고치기 ============ -->
   <div class="fullpage" id="fp-weanday">
@@ -5274,7 +5262,7 @@ ko: {
   hourMinTpl:"{h}시간 {m}분", minOnlyTpl:"{m}분", hourOnlyTpl:"{h}시간",
   paydayMemoTpl:"{payday} 급여일 · {from}–{to} 근무 {days}일, 오버타임 {ot} → {amount}",
   paydayMemoNoOt:"{payday} 급여일 · {from}–{to} 근무 {days}일 → {amount}",
-  insAll:"일과", tabGrowth:"성장", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
+  insAll:"일과", tabGrowth:"성장", tabWean:"이유식", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
   albumAll:"전체", albumMile:"발달", albumDiary:"일기",
   albumEmpty:"발달 기록과 육아일기가 여기 모여요",
   heightTitle:"키", milestoneTitle:"발달 기록", milestonePh:"뒤집기, 첫 웃음…",
@@ -5605,7 +5593,7 @@ vi: {
   hourMinTpl:"{h} giờ {m} phút", minOnlyTpl:"{m} phút", hourOnlyTpl:"{h} giờ",
   paydayMemoTpl:"Ngày lương {payday} · {from}–{to}: {days} ngày công, tăng ca {ot} → {amount}",
   paydayMemoNoOt:"Ngày lương {payday} · {from}–{to}: {days} ngày công → {amount}",
-  insAll:"Sinh hoạt", tabGrowth:"Phát triển", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
+  insAll:"Sinh hoạt", tabGrowth:"Phát triển", tabWean:"Ăn dặm", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
   albumAll:"Tất cả", albumMile:"Cột mốc", albumDiary:"Nhật ký",
   albumEmpty:"Cột mốc và nhật ký của bé sẽ hiện ở đây",
   heightTitle:"Chiều cao", milestoneTitle:"Cột mốc phát triển", milestonePh:"Lật người, nụ cười đầu…",
@@ -9240,6 +9228,10 @@ function entryRowHtml(e, isCont){
      장을 눌렀는지는 data-epic 이 들고 있다. 누르면 그 장부터 전체 화면.
      칸은 셋까지다 — 넷 이상이면 둘만 보이고 셋째 자리는 '+N' 칩이 쓴다.
      그 칩은 '셋째 장부터 보라'는 뜻이니 index 2. */
+  /* 이유식은 뭘 먹었는지가 줄에서 보여야 한다 — 식단은 상세에 들어가야만
+     보였다("리스트에서도 카드로 보고 싶거든", 2026-12-10, 디자인은 그녀가
+     받아 온 시안의 .e-meal-summary 그대로). */
+  var mealHtml = e.type === 'wean' ? weanEntryMenuHtml(e) : '';
   var pics = (e.photos || []).filter(function(p){ return p && p.id; });
   var shown = pics.length > 3 ? 2 : 3;
   var picHtml = pics.length
@@ -9279,8 +9271,8 @@ function entryRowHtml(e, isCont){
         '<div class="e-title-line"><span class="e-title"'+colorAttr(meta.color)+'>'+esc(title)+'</span>' +
         (subParts.length ? '<span class="e-sub">'+esc(subParts.join(' · '))+'</span>' : '') + '</div>' +
       '</div>' +
-      ((wakeChip || noteHtml || picHtml || rxHtml)
-        ? '<div class="e-under">' + wakeChip + noteHtml + picHtml + rxHtml + '</div>' : '') +
+      ((mealHtml || wakeChip || noteHtml || picHtml || rxHtml)
+        ? '<div class="e-under">' + mealHtml + wakeChip + noteHtml + picHtml + rxHtml + '</div>' : '') +
       '</div>' +
     '</button>' +
   '</div>';
@@ -10063,7 +10055,12 @@ function renderTermView(kind){
    수유/수면 point the term block at their own records (it is MOVED into the
    open section, since one DOM node cannot be in two), 배변 is all
    renderStats(). */
+/* 통계 탭의 성장 서브탭 셋(캘린더·모아보기·그래프) — 옛 새싹 탭의 보기 이름으로 */
+var GROWTH_INS = { gcal: 'cal', galbum: 'album', ggraph: 'graph' };
+function growthInsOn(){ return !!GROWTH_INS[state.insTab]; }
 function syncInsight(){
+  /* 예전 '이유식' 서브탭에 머물러 있던 폰은 일과로 (그건 이유식 탭으로 갔다) */
+  if (!document.querySelector('#insight-tabs button[data-ins="' + state.insTab + '"]')) state.insTab = 'all';
   var ins = state.insTab || 'all';
   $$('#insight-tabs button').forEach(function(b){
     b.setAttribute('aria-pressed', String(b.dataset.ins === ins));
@@ -10107,9 +10104,16 @@ function syncInsight(){
     block.hidden = true;
   }
   if (ins === 'all') renderPattern();
-  if (ins === 'wean'){
-    var w7 = document.getElementById('wean-week7');
-    if (w7) w7.innerHTML = weanWeek7Html(toDateValue());
+  var statsPanel = document.getElementById('tab-stats');
+  if (statsPanel) statsPanel.classList.toggle('is-growth', !!GROWTH_INS[ins]);
+  if (GROWTH_INS[ins]){ state.gTab = GROWTH_INS[ins]; renderGrowth(); }
+  else $$('[data-gv-panel]').forEach(function(pnl){ pnl.hidden = true; });
+  /* 고른 서브탭이 줄 밖으로 밀려 있으면 보이게 */
+  var on = document.querySelector('#insight-tabs button[aria-pressed="true"]');
+  if (on && on.parentNode && on.parentNode.scrollWidth > on.parentNode.clientWidth){
+    var row = on.parentNode;
+    if (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = Math.max(0, on.offsetLeft - 16);
   }
 }
 /* 마지막으로 일과표를 그린 언어. 일과표는 폴링에서 다시 그리지 않으므로
@@ -11386,7 +11390,7 @@ function attachDiaryPhotos(diaryId, pending){
     var d = (appState.diaries || []).filter(function(x){ return x.id === diaryId; })[0];
     if (d){
       if (landed.length) d.photos = landed; else delete d.photos;
-      if (state.tab === 'growth') renderGrowth();
+      if (state.tab === 'stats' && growthInsOn()) renderGrowth();
       if (state.gMode === 'edit') renderGrowthDay();
     }
     if (failed) toast(full ? t('photoStorageFull') : t('photoFailed'));
@@ -11500,7 +11504,7 @@ function backfillScheduleTranslations(){
     var cur = (appState.schedules || []).filter(function(x){ return x.id === s.id; })[0];
     if (cur && !cur.translation){
       cur.translation = tr;
-      if (state.tab === 'growth') renderGrowth();
+      if (state.tab === 'stats' && growthInsOn()) renderGrowth();
     }
     return apiMutate('updateSchedule', { id: s.id, translation: tr });
   }).catch(function(){ /* the next session tries again */ });
@@ -12860,10 +12864,14 @@ function renderPaySettings(){
 function renderGrowth(){
   var gv = state.gTab || 'cal';
   backfillScheduleTranslations();
-  $$('#growth-tabs button').forEach(function(b){
-    b.setAttribute('aria-pressed', String(b.dataset.gv === gv));
-  });
-  $$('[data-gv-panel]').forEach(function(pnl){ pnl.hidden = pnl.dataset.gvPanel !== gv; });
+  /* 통계 탭에서 성장 서브탭이 아닐 때는 성장 패널을 펴지 않는다 */
+  var on = growthInsOn();
+  $$('[data-gv-panel]').forEach(function(pnl){ pnl.hidden = !on || pnl.dataset.gvPanel !== gv; });
+  if (!on){
+    /* 그날 화면은 제 깊이라 열려 있으면 따라 갱신 */
+    if (document.getElementById('fp-gday').classList.contains('show') && state.gMode !== 'edit') renderGrowthDay();
+    return;
+  }
   if (gv === 'cal'){
     renderGrowthCalendar();
   } else if (gv === 'album'){
@@ -13112,7 +13120,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261210d';
+var BUILD = '20261210e';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15154,7 +15162,7 @@ function drainPhotoQueue(){
    성장(육아일기) 두 군데뿐이라 그 둘만 다시 그린다. */
 function repaintLocalPhotos(){
   try { if (typeof renderMemoList === 'function') renderMemoList(); } catch (e) {}
-  try { if (typeof renderGrowth === 'function' && state && state.tab === 'growth') renderGrowth(); } catch (e) {}
+  try { if (typeof renderGrowth === 'function' && state && state.tab === 'stats' && growthInsOn()) renderGrowth(); } catch (e) {}
   try { if (typeof renderGrowthDay === 'function' && state && state.gMode === 'edit') renderGrowthDay(); } catch (e) {}
 }
 window.addEventListener('online', function(){ drainPhotoQueue(); });
@@ -16059,8 +16067,7 @@ function renderAll(){
 
   /* 열려 있는 이유식 화면은 따라 갱신한다 — 다른 폰이 쓴 기록이 보여야 한다.
      식단표 하루 고치기는 편집 중이라 손대지 않는다. */
-  var wnPage = document.getElementById('fp-wean');
-  if (wnPage && wnPage.classList.contains('show')) renderWean();
+  if (state.tab === 'wean') renderWean();
   renderQuickActions();
   renderTimeline();   /* slides #active-bar-slot under the first date band */
   renderLogNav();     /* the date button's label follows the language */
@@ -16082,7 +16089,7 @@ function renderAll(){
   /* the growth tab IS here: a schedule or weigh-in another phone writes must
      appear on an open calendar. The form inputs are static elements, so a
      re-render never eats what someone is typing into them. */
-  if (state.tab === 'growth') renderGrowth();
+  if (state.tab === 'stats' && growthInsOn()) renderGrowth();
   /* 급여도 여기: 내니가 다른 폰에서 찍은 도장이 열려 있는 화면에 나타나야 하고,
      승인 대기 배지는 어느 탭에 있든 따라와야 한다 */
   if (state.tab === 'pay') renderPay();
@@ -16102,6 +16109,8 @@ function renderAll(){
 function switchTab(name){
   /* 가려진 탭으로는 들어갈 수 없다 — 링크든 복구된 상태든 */
   if (name === 'pay' && !canSeeSettle()) name = 'record';
+  /* 새싹(성장) 탭은 통계 탭의 서브탭이 됐다 — 옛 이름으로 오면 그 자리로 */
+  if (name === 'growth'){ name = 'stats'; state.insTab = 'g' + (state.gTab || 'cal'); }
   /* leaving the memo tab is what marks its memos read: she has had them in
      front of her, and nothing disappeared while she was looking */
   if (state.tab === 'memo' && name !== 'memo') markMemosRead();
@@ -16112,7 +16121,7 @@ function switchTab(name){
   if (name === 'stats') renderStats();
   if (name === 'memo') renderMemoList();
   if (name === 'stats') syncInsight();
-  if (name === 'growth') renderGrowth();
+  if (name === 'wean'){ weanEnsureView(); renderWean(); }
   if (name === 'pay') renderPay();
   if (name === 'settings'){ state.setPage = null; renderSettings(); }
   /* 메모탭에 들어가 있는 동안에는 뱃지를 달아두지 않는다 — 눈앞에 있는 걸
@@ -16446,6 +16455,38 @@ function weanBaseText(meal){
 }
 function weanTopsText(meal){
   return ((meal && meal.tops) || []).map(function(x){ return weanIngName(x.ing); }).join(' · ');
+}
+/* 기록 줄의 식단 상자 — 첫 줄 베이스죽, 둘째 줄 토핑.
+   저장된 재료(e.ings)에서 만든다: 이름이 지금 언어로 나오고, 식단표가 나중에
+   바뀌어도 그날 먹인 것은 그대로다. 재료가 없는 옛 기록만 글(e.menu)을 쪼갠다. */
+function weanEntryMenuHtml(e){
+  var items = (e.ings || []).filter(function(x){ return x && x.ing; });
+  var title = '', names = [], sep = ' \u00b7 ';
+  if (items.length){
+    var bases = [];
+    items.forEach(function(x){
+      var g = weanIng(x.ing);
+      (g && g.isBase ? bases : names).push(weanIngName(x.ing));
+    });
+    title = bases.join(' + ');
+  } else {
+    var stored = String(e.menu || '').trim();
+    if (!stored) return '';
+    if (stored.indexOf(' / ') >= 0){
+      names = stored.split(' / '); sep = ' / ';
+    } else {
+      names = stored.split(/\s*\u00b7\s*/);
+      if (/\s\d+(?:\.\d+)?g$/i.test(names[0]) || /\uC8FD$|^ch\u00e1o\s/i.test(names[0]))
+        title = names.shift().replace(/\s+\d+(?:\.\d+)?g$/i, '');
+    }
+  }
+  names = names.map(function(n){ return String(n).trim(); }).filter(Boolean);
+  if (!title && !names.length) return '';
+  return '<div class="e-meal-summary">' +
+    (title ? '<div class="e-meal-main">' + esc(title) + '</div>' : '') +
+    (names.length ? '<div class="e-meal-items">' + names.map(function(n){
+      return '<span>' + esc(n) + '</span>'; }).join(sep) + '</div>' : '') +
+    '</div>';
 }
 function weanMealText(meal){
   return [weanBaseText(meal), weanTopsText(meal)].filter(Boolean).join(' · ');
@@ -16963,6 +17004,15 @@ function weanQuickToast(nowIso){
 /* ================================================================
    전체 화면
    ================================================================ */
+/* 이유식 탭에 처음 들어올 때 — 식단표, 오늘 */
+function weanEnsureView(){
+  if (state.weanView) return;
+  state.weanView = 'plan';
+  state.weanPick = toDateValue();
+  state.weanMonth = weanMonthOf(state.weanPick);
+  state.weanPlanMode = 'day';
+  if (!state.weanWeek) state.weanWeek = weanWeekOf(toDateValue());
+}
 function openWean(view){
   /* 장보기 탭은 뺐다(2026-12-02 "잘 안 쓰게 되더라고") — 계산 코드는 남겨 두지만 들어갈 길은 없다 */
   state.weanView = (!view || view === 'today' || view === 'shop') ? 'plan' : view;
@@ -16972,9 +17022,9 @@ function openWean(view){
     state.weanPlanMode = 'day';
   }
   if (!state.weanWeek) state.weanWeek = weanWeekOf(toDateValue());
-  syncWeanTabs();
-  renderWean();
-  openFullpage('fp-wean');
+  /* 이유식은 이제 탭이다(2026-12-10). 위에 열린 전체 화면이 있으면 걷고 탭으로. */
+  $$('.fullpage.show').forEach(function(fp){ if (fp.id) closeFullpage(fp.id); });
+  switchTab('wean');
 }
 function syncWeanTabs(){
   $$('#wn-tabs button').forEach(function(b){
@@ -16982,7 +17032,7 @@ function syncWeanTabs(){
   });
   /* + 는 엄마 폰에서만. 내니 폰은 읽고 기록만 남긴다. */
   var plus = document.getElementById('wn-add');
-  if (plus) plus.hidden = !isMasterUser();
+  if (plus) plus.hidden = !isMasterUser() || state.weanView === 'stats';
 }
 function renderWean(){
   var box = document.getElementById('wn-body');
@@ -16996,6 +17046,16 @@ function renderWean(){
   /* 재고 숫자를 고치는 중이면 다시 그리지 않는다 — 치던 칸이 사라진다.
      끝나면 editCubeN 이 그린다. */
   if (v === 'cubes' && state.wnCubeEditing) return;
+  if (v === 'stats'){
+    /* 지난 7일 — 통계 탭에 있던 카드 그대로 */
+    var sh = '<div class="card stat-card"><div class="stat-head"><div class="stat-h">' + esc(t('wnLast7')) +
+      '</div></div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
+      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>';
+    if (box.__wnHtml === v + sh && box.firstElementChild) return;
+    box.__wnHtml = v + sh;
+    box.innerHTML = sh;
+    return;
+  }
   if (v === 'shop' || v === 'cubes' || v === 'ings'){
     var html = v === 'shop' ? weanShopHtml() : v === 'cubes' ? weanCubesHtml() : weanIngsHtml();
     if (box.__wnHtml === v + html && box.firstElementChild) return;
@@ -17059,7 +17119,7 @@ function scrollWeanRowIntoView(ds){
       ? document.querySelector('#wn-body .wt .wt-date[data-wn-trow="' + ds + '"]')
       : document.querySelector('#wn-body .wt .wt-today');
     if (!row) return;
-    var head = document.querySelector('#fp-wean .fp-head');
+    var head = document.querySelector('header.top');
     var pad = (head ? head.getBoundingClientRect().height : 0) + 8;
     var want = (window.scrollY || 0) + row.getBoundingClientRect().top - pad;
     var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -17572,7 +17632,7 @@ function weanReaderListScroll() {
     var el = document.querySelector('#wn-body .wr-list-day[data-wr-lday="' + want + '"]') ||
       document.querySelector('#wn-body .wr-list-day[data-wr-lday="' + toDateValue() + '"]');
     if (!el) { window.scrollTo(0, 0); return; }
-    var head = document.querySelector('#fp-wean .fp-head');
+    var head = document.querySelector('header.top');
     var pad = (head ? head.getBoundingClientRect().height : 0) + 8;
     window.scrollTo(0, Math.max(0, (window.scrollY || 0) + el.getBoundingClientRect().top - pad));
   });
@@ -19242,10 +19302,6 @@ function seedWeanIfEmpty(){
    배선
    ================================================================ */
 function wireWean(){
-  var band = document.getElementById('wean-row');
-  if (band) band.addEventListener('click', function(){ openWean(); });
-  var back = document.getElementById('fp-wean-back');
-  if (back) back.addEventListener('click', function(){ closeFullpage('fp-wean'); });
 
   $$('#wn-tabs button').forEach(function(b){
     b.addEventListener('click', function(){ state.weanView = b.dataset.wn; renderWean(); });
@@ -19369,7 +19425,7 @@ function wireWean(){
     }
     if ((el = ev.target.closest('[data-wn-ing]'))){ openWeanIng(el.dataset.wnIng); return; }
     if ((el = ev.target.closest('[data-wn-entry]'))){
-      closeFullpage('fp-wean'); openEntryDetail(el.dataset.wnEntry); return;
+      openEntryDetail(el.dataset.wnEntry); return;
     }
   });
 
@@ -19866,14 +19922,7 @@ function wireEvents(){
   });
 
   // growth tab: calendar/graph switch, month nav, day inputs
-  $$('#growth-tabs button').forEach(function(b){
-    b.addEventListener('click', function(){
-      state.gTab = b.dataset.gv;
-      /* coming back to 모아보기 starts at the top again */
-      if (b.dataset.gv === 'album') state.gAlbumLimit = GALBUM_PAGE;
-      renderGrowth();
-    });
-  });
+  /* 성장 서브탭은 통계 탭 줄(#insight-tabs)로 옮겨 갔다 — 아래 그 줄의 클릭이 받는다 */
   $$('#galbum-sub button').forEach(function(b){
     b.addEventListener('click', function(){
       state.gAlbumFilter = b.dataset.galb;
@@ -19992,6 +20041,8 @@ function wireEvents(){
   $$('#insight-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       state.insTab = b.dataset.ins;
+      /* coming back to 모아보기 starts at the top again */
+      if (b.dataset.ins === 'galbum') state.gAlbumLimit = GALBUM_PAGE;
       syncInsight();
     });
   });

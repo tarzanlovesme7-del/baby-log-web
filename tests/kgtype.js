@@ -96,9 +96,9 @@ const wOn = async (ds) => ((await st()).weights.filter(w => w.date === ds)[0] ||
     return sub ? sub.textContent.trim() : null; }), '8.9kg');
 
   /* ── 새싹 탭에서 읽힌다 ── */
-  await p.evaluate(()=>document.querySelector('.tab-btn[data-tab="growth"]').click());
+  await p.evaluate(()=>document.querySelector('.tab-btn[data-tab="stats"]').click());
   await p.waitForTimeout(1000);
-  await p.evaluate(()=>document.querySelector('[data-gv="graph"]').click());
+  await p.evaluate(()=>document.querySelector('#insight-tabs [data-ins="ggraph"]').click());
   await p.waitForTimeout(1000);
   check('새싹 탭 몸무게 카드에 8.9 가 있다', await p.evaluate(()=>
     /8\.9/.test(document.getElementById('weight-card').innerText)), true);

@@ -38,8 +38,10 @@ const now = new Date(), today = now.getFullYear() + '-' + p2(now.getMonth()+1) +
     base:[{ ing:'pgbeef', g:50 }], tops:[{ ing:'zucchini', g:10 }, { ing:'k_wheat', g:12 }] }] });
 
   await p.goto(BASE + '/'); await p.waitForTimeout(2400);
-  check('첫 화면 띠에 키트가 이름으로 선다', await p.evaluate(() =>
-    /밀 \(키트\)/.test((document.getElementById('wn-band') || document.body).textContent)), true);
+  /* 첫 화면 띠는 2026-12-10에 걷혔다 — 이유식 탭 식단표에서 이름을 본다 */
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(800);
+  check('이유식 탭 식단표에 키트가 이름으로 선다', await p.evaluate(() =>
+    /밀 \(키트\)/.test(document.getElementById('wn-body').textContent)), true);
   await p.click('#btn-settings'); await p.waitForTimeout(600);
   await p.click('#set-wean'); await p.waitForTimeout(800);
   check('식단표에 키트 그림(밀가루)이 붙는다', await p.evaluate(() =>

@@ -57,7 +57,8 @@ const LONG = '내니 쉬는 날 — 오전에 소아과 다녀오기';
     localStorage.setItem('bbl_author', '엄마'); localStorage.setItem('bbl_lang', 'ko');
   });
   await p.goto(BASE + '/'); await p.waitForTimeout(2200);
-  await p.click('.tab-btn[data-tab="growth"]'); await p.waitForTimeout(900);
+  await p.click('.tab-btn[data-tab="stats"]'); await p.waitForTimeout(500);
+  await p.click('#insight-tabs [data-ins="gcal"]'); await p.waitForTimeout(900);
 
   /* ── 달력 ────────────────────────────────────────────────── */
   check('오늘 칸에 기록 점이 섰다',
@@ -106,7 +107,7 @@ const LONG = '내니 쉬는 날 — 오전에 소아과 다녀오기';
     await p.evaluate(() => document.getElementById('gcal-day').hidden), true);
 
   /* ── 그래프 ──────────────────────────────────────────────── */
-  await p.click('#growth-tabs [data-gv="graph"]'); await p.waitForTimeout(700);
+  await p.click('#insight-tabs [data-ins="ggraph"]'); await p.waitForTimeout(700);
   check('그래프 화면 한가운데에 입력 폼이 없다',
     await p.evaluate(() => document.getElementById('weight-form').hidden), true);
   check('...+ 를 누르면 펴진다', await (async () => {
@@ -123,7 +124,7 @@ const LONG = '내니 쉬는 날 — 오전에 소아과 다녀오기';
   })(), 5);
 
   /* ── 모아보기 ────────────────────────────────────────────── */
-  await p.click('#growth-tabs [data-gv="album"]'); await p.waitForTimeout(700);
+  await p.click('#insight-tabs [data-ins="galbum"]'); await p.waitForTimeout(700);
   check('모아보기는 날짜 묶음에만 선을 긋는다',
     await p.evaluate(() => {
       const g = document.querySelector('.galb-group');

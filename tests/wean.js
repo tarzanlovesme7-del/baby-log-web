@@ -120,18 +120,19 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   const todayInSeed = seeded.indexOf(TODAY) >= 0;
   /* 띠는 식단이 없는 날에도 떠 있다 — 시작 전이면 D-N을 센다.
      그림이 서는 건 그날 식단이 있을 때뿐이다. */
-  check('오늘 식단이 없으면 띠에 재료가 없다',
-    await p.evaluate(()=>document.querySelectorAll('#wean-row .wn-first, #wean-row .wn-ingredient').length > 0),
-    todayInSeed);
+  /* 띠는 2026-12-10에 걷혔다 — 이유식은 아래 탭 줄에서 연다 */
+  void todayInSeed;
+  check('기록 화면에 이유식 띠가 없다', await p.evaluate(()=>!document.getElementById('wean-row')), true);
   /* 그 동안의 입구: 설정 목차의 이유식 줄 */
   await p.click('#btn-settings'); await p.waitForTimeout(700);
   check('설정 목차에 이유식 줄이 있다', await p.evaluate(()=>!!document.getElementById('set-wean')), true);
   await p.click('#set-wean'); await p.waitForTimeout(700);
-  check('...누르면 이유식 화면이 열린다',
-    await p.evaluate(()=>document.getElementById('fp-wean').classList.contains('show')), true);
+  check('...누르면 이유식 탭이 열린다',
+    await p.evaluate(()=>!document.getElementById('tab-wean').hidden), true);
   /* '오늘' 탭은 없앴다 — 식단표에서 날짜를 고르면 그날의 식단·먹은 양·
      지켜보는 중이 한자리에 펴지므로 같은 날을 두 화면에서 찾을 이유가 없다. */
-  check('...서브탭이 셋이다(장보기 뺌)', await p.evaluate(()=>document.querySelectorAll('#wn-tabs button').length), 3);
+  /* 장보기는 뺐고(2026-12-02), 통계 탭에 있던 '지난 7일'이 넷째로 왔다(2026-12-10) */
+  check('...서브탭이 넷이다(식단표·재고·재료·통계)', await p.evaluate(()=>[...document.querySelectorAll('#wn-tabs button')].map(b=>b.dataset.wn)), ['plan','cubes','ings','stats']);
   check('...열면 식단표가 켜져 있다',
     await p.evaluate(()=>(document.querySelector('#wn-tabs button[aria-pressed="true"]')||{}).dataset.wn), 'plan');
   /* 켜진 탭이 눈에 보이는가. t-screen 토큰을 달았더니 그 id 규칙이
@@ -171,12 +172,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
      재료 그림이 선다. 메뉴 글자는 이유식 화면 안에서 본다. */
   await mut('setWeanDay', { date: TODAY, meals: MEALS, actor: '엄마' });
   p = await open('엄마');
-  check('오늘 식단이 있으면 띠에 재료가 선다',
-    await p.evaluate(()=>document.querySelectorAll('#wean-row .wn-first, #wean-row .wn-ingredient').length), 4);
-  check('...쓰는 재료만큼 (죽 + 토핑 셋)',
-    (await p.evaluate(()=>[...document.querySelectorAll('#wean-row img.wi')]
-      .map(i=>i.getAttribute('src').replace('icons/','').replace('.svg','')))).sort(),
-    ['beef','egg','oatmeal','zucchini']);
+  check('식단이 있어도 기록 화면에 띠는 없다', await p.evaluate(()=>!document.getElementById('wean-row')), true);
 
   // ═══ 큐브를 채워두고 ═══
   for (const ing of ['pgyo','beef','zucchini','egg'])
@@ -198,14 +194,18 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   check('로그에 이유식 줄이 선다',
     await p.evaluate(()=>[...document.querySelectorAll('.entry-row')]
       .some(x=>/이유식/.test(x.textContent))), true);
+  /* 먹인 식단은 줄 안의 상자에서 — 첫 줄 베이스죽, 둘째 줄 토핑(2026-12-10) */
+  check('...줄 안에 식단 상자가 선다 (죽 / 토핑)',
+    await p.evaluate(()=>{ const r=[...document.querySelectorAll('.entry-row')].find(x=>/이유식/.test(x.textContent));
+      const m = r && r.querySelector('.e-meal-summary');
+      return m ? [m.querySelector('.e-meal-main').textContent.trim(), m.querySelectorAll('.e-meal-items > span').length] : null; }),
+    ['쌀오트밀죽', 3]);
   /* 안 적었으면 그 말을 줄에 적지 않는다 — 양을 안 적은 분유가 그냥 '분유'인 것과 같다 */
   check('...먹은 양을 안 적었으면 줄에 아무 말도 안 붙는다',
     await p.evaluate(()=>{ const r=[...document.querySelectorAll('.entry-row')]
       .find(x=>/이유식/.test(x.textContent)); return /안 적음/.test(r.textContent); }), false);
   /* 먹였는지 여부는 띠가 사라지면서 첫 화면에서 빠졌다 — 이유식 화면의
      '오늘' 탭이 그 말을 맡는다. 칸의 그림은 먹이기 전후로 바뀌지 않는다. */
-  check('먹인 뒤에도 띠의 재료는 그대로다',
-    await p.evaluate(()=>document.querySelectorAll('#wean-row .wn-first, #wean-row .wn-ingredient').length), 4);
 
   // ═══ 기록 상세에서 먹은 양을 채운다 ═══
   /* .entry-row는 포인터 이벤트로 열린다(스와이프 삭제와 한 몸이다) —
@@ -333,7 +333,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   await p.click('[data-wn-mo="' + startMonth + '"]'); await p.waitForTimeout(600);
   check('...이유식 화면 바탕이 흰 종이다',
     await p.evaluate(()=>{
-      const m = getComputedStyle(document.getElementById('fp-wean')).backgroundColor.match(/\d+/g).map(Number);
+      const m = getComputedStyle(document.getElementById('tab-wean')).backgroundColor.match(/\d+/g).map(Number);
       return m[0] > 240 && m[1] > 240 && m[2] > 240;
     }), true);
   check('...상단 탭 밑줄이 이유식 초록이다',
@@ -397,7 +397,7 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   /* 식단표를 처음부터 다시 — 첫 화면 이유식 띠가 입구다 */
   const reopenPlan = async () => {
     await p.reload(); await p.waitForTimeout(1800);
-    await p.click('#wean-row'); await p.waitForTimeout(800);
+    await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(800);
   };
   /* 오늘 알약을 눌러 그날을 펼친다 */
   const pickToday = async () => { await gotoDay(p, TODAY); };
@@ -724,26 +724,15 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
 
   // ═══ 내니 폰 ═══
   p = await open('내니', 'vi');
-  check('내니 폰에도 띠에 재료가 선다',
-    await p.evaluate(()=>document.querySelectorAll('#wean-row .wn-first, #wean-row .wn-ingredient').length), 4);
-  /* 식단이 서 있는 날에도 제목 줄은 선다 — 단계와 며칠차(2026-11-10).
-     그림(🍽️)만 빠진다: 아래 재료 그림이 이미 이유식이라고 말한다.
-     자세한 것은 tests/wnstage.js. */
-  check('...띠에 단계 줄이 선다',
-    await p.evaluate(()=>!document.getElementById('wn-dn-line').hidden), true);
-  check('...그림은 빠진다',
-    await p.evaluate(()=>!!document.getElementById('wn-emoji').hidden), true);
-  check('...재료 이름이 베트남어',
-    /thịt bò/.test(await p.evaluate(()=>document.getElementById('wn-meals').textContent)), true);
+  check('내니 폰에도 기록 화면에 띠가 없다', await p.evaluate(()=>!document.getElementById('wean-row')), true);
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(700);
   /* '보인다'는 건 hidden이 아니라는 것만으로는 모자라다 — 조상이 숨으면
-     글자는 남고 상자는 사라진다. 실제로 그런 적이 있다(.announce-stack).
-     눌러서 열리는지까지가 '보인다'이다. */
-  check('...띠가 실제로 화면에 자리를 차지한다',
-    await p.evaluate(()=>{ const r=document.getElementById('wean-row')
-      .getBoundingClientRect(); return r.width > 0 && r.height > 0; }), true);
-  await p.click('#wean-row'); await p.waitForTimeout(700);
-  check('내니도 이유식 화면을 연다',
-    await p.evaluate(()=>document.getElementById('fp-wean').classList.contains('show')), true);
+     글자는 남고 상자는 사라진다. 자리를 차지하는지까지 본다. */
+  check('내니도 이유식 탭을 연다',
+    await p.evaluate(()=>{ const t=document.getElementById('tab-wean'); const r=t.getBoundingClientRect();
+      return !t.hidden && r.width > 0 && r.height > 0; }), true);
+  check('...재료 이름이 베트남어',
+    /thịt bò/.test(await p.evaluate(()=>document.getElementById('wn-body').textContent)), true);
   check('...내니 폰에는 + 가 없다',
     await p.evaluate(()=>document.getElementById('wn-add').hidden), true);
   await p.click('#wn-tabs button[data-wn="plan"]'); await p.waitForTimeout(700);
@@ -776,8 +765,10 @@ const MEALS = [{ name:'아침', base:[{ing:'pgyo',g:40}],
   await mut('setWeanDay', { date: TODAY, actor:'엄마', meals: [
     { name:'아침', base:[{ing:'pgyo',g:40}], tops:[{ing:'beef',g:10}] },
     { name:'점심', base:[{ing:'pgyo',g:40}], tops:[{ing:'carrot',g:10}] } ] });
-  const mealLabels = pg => pg.evaluate(() =>
-    [...document.querySelectorAll('#wn-meals .wn-meal')].map(x => x.textContent.trim()));
+  const mealLabels = async pg => {
+    await pg.click('.tab-btn[data-tab="wean"]'); await pg.waitForTimeout(700);
+    return pg.evaluate(() => [...document.querySelectorAll('#wn-body .wr-meal header h3')].map(x => x.textContent.trim()));
+  };
   const pvi = await open('내니', 'vi');
   check('베트남어에서는 끼니 이름도 베트남어다', await mealLabels(pvi), ['Sáng', 'Trưa']);
   await pvi.close();

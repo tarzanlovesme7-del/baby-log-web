@@ -115,9 +115,9 @@ const st = async () => { const j = await (await fetch(BASE+'/api/state')).json()
     (await st()).entries.filter(e=>e.type==='temp')[0].temp, 37.8);
 
   // ═══ 몸무게 칸 ═══
-  await p.evaluate(()=>document.querySelector('.tab-btn[data-tab="growth"]').click());
+  await p.evaluate(()=>document.querySelector('.tab-btn[data-tab="stats"]').click());
   await p.waitForTimeout(900);
-  await p.evaluate(()=>document.querySelector('[data-gv="graph"]').click());
+  await p.evaluate(()=>document.querySelector('#insight-tabs [data-ins="ggraph"]').click());
   await p.waitForTimeout(900);
   check('몸무게 칸도 text + decimal 이다', await p.evaluate(()=>{
     const i = document.getElementById('weight-kg');

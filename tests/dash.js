@@ -1,4 +1,4 @@
-/* 첫 화면 — 오늘 이유식 띠 + 세 칸(다음 수유 · 마지막 잠 · 마지막 똥).
+/* 첫 화면 — 세 칸(다음 수유 · 마지막 잠 · 마지막 똥). 이유식 띠는 2026-12-10에 걷혔다.
 
    이 화면은 1초에 한 번 다시 그려지고, 집 안의 세 사람이 하루에 수십 번
    들여다보는 유일한 요약이다. 그래서 묻는 것은 "그려지는가"가 아니라
@@ -193,75 +193,21 @@ const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
   check('...그리고 15px보다 작지 않다', parseFloat(bigSizes[0]) >= 15, true);
   await p.close();
 
-  // ═══ 6. 이유식 띠 ═══
-  /* 식단이 하나도 없으면 엄마 폰이 열릴 때 90일치를 심는다(seedWeanIfEmpty).
-     씨앗 식단은 이유식 시작일부터 깔리는데 그 날이 지나 버리면 '시작 전'이
-     사라져서, 날짜만 흘러도 이 검사가 깨졌다(2026-11-08). 그래서 **아직
-     오지 않은 날** 하루를 먼저 깔아 둔다 — 식단이 비어 있지 않으니 씨앗도
-     안 심기고, 띠가 세어야 할 D-N 도 분명해진다. */
+  // ═══ 6. 이유식 띠는 걷혔다 (2026-12-10) ═══
+  /* 먹인 식단은 기록 줄의 상자에서 보이고(.e-meal-summary), 이유식 화면은
+     아래 탭 줄의 '이유식'으로 들어간다. 띠가 다시 살아나면 안 된다. */
   for (const k of Object.keys((await st()).weanPlan || {}))
     await mut('deleteWeanDay', { date: k, actor: '엄마' });
-  await mut('setWeanDay', { actor: '엄마', date: D(30), meals: [
-    { name: '아침', base: [{ ing: 'pgyo', g: 40 }], tops: [{ ing: 'beef', g: 10 }] }] });
-  p = await open();
-  let w = await band(p);
-  check('식단 시작 전에는 띠가 D-N을 센다', /^D-\d+$/.test(w.dn), true);
-  check('...재료는 없다', w.icons, 0);
-  await p.close();
-
-  await mut('setWeanDay', { actor: '엄마', date: D(-1), meals: [
-    { name: '아침', base: [{ ing: 'pgyo', g: 40 }], tops: [{ ing: 'beef', g: 10 }] }] });
-  await mut('setWeanDay', { actor: '엄마', date: D(0), meals: [
-    { name: '아침', base: [{ ing: 'pgyo', g: 40 }],
-      tops: [{ ing: 'beef', g: 10 }, { ing: 'zucchini', g: 10 }] }] });
-  p = await open();
-  w = await band(p);
-  check('오늘 식단이 있으면 띠가 뜬다', w.hidden, false);
-  check('...재료가 이름으로 선다', w.icons, 3);
-  check('...그림은 오늘 처음 먹는 재료에만, 파일에서 온다', w.files, ['zucchini']);
-  check('...오늘 처음 먹는 재료에만 \'첫 재료\'', w.news, 1);
-  check('...그 재료가 맨 앞에 선다', w.firstIsNew, true);
-  check('한 끼뿐인 날엔 끼니 이름을 적지 않는다', w.meals, []);
-  /* 🍽️ 는 세우지 않는다 — 재료 그림이 이미 무엇인지 말하고 있어서 자리만
-     먹었다. 제목 줄은 단계와 며칠차를 적으러 남았다(2026-11-10). */
-  check('...이모지는 안 뜬다', w.emoji, false);
-  check('...제목 줄은 단계와 며칠차를 적는다', [w.title, !!w.stage], [true, true]);
-  await p.click('#wean-row'); await p.waitForTimeout(900);
-  check('띠를 누르면 이유식 화면이 열린다',
-    await p.evaluate(() => { const f = document.getElementById('fp-wean'); return !!f && !f.hidden; }), true);
-  await p.close();
-
-  // ═══ 7. 두 끼인 날 — 하루를 통째로, 끼니마다 한 줄 ═══
-  /* 예전에는 '다음 안 먹인 끼니' 하나만 보여줬는데, 아침을 먹이면 점심으로
-     바뀌면서 아침에 뭘 줬는지 띠에서 사라졌다. 하루 식단은 하루 종일 같은
-     자리에 있어야 한다. */
   await mut('setWeanDay', { actor: '엄마', date: D(0), meals: [
     { name: '아침', base: [{ ing: 'pgyo', g: 40 }], tops: [{ ing: 'beef', g: 10 }] },
     { name: '점심', base: [{ ing: 'pgl', g: 60 }],
       tops: [{ ing: 'chicken', g: 15 }, { ing: 'broccoli', g: 15 }] }] });
   p = await open();
-  w = await band(p);
-  check('두 끼인 날엔 두 줄이 선다', w.rows, 2);
-  check('...앞에 끼니 이름이 붙는다', w.meals, ['아침', '점심']);
-  check('...줄마다 그 끼니 재료만', w.rowIcons, [2, 3]);
-  await p.click('.qa-btn[data-type="wean"]');
-  await p.waitForTimeout(1800);
-  w = await band(p);
-  check('아침을 먹여도 두 줄 그대로다', w.rowIcons, [2, 3]);
-  await p.close();
-
-  // ═══ 8. 시작 전 — 한 줄, 그때만 🍽️ 과 제목이 선다 ═══
-  /* 식단표를 통째로 비운다 — weanFirstDay()가 '식단표의 첫날'이라,
-     지난 날이 하나라도 남아 있으면 '시작 전'이 되지 않는다 */
-  for (const k of Object.keys((await st()).weanPlan || {}))
-    await mut('deleteWeanDay', { actor: '엄마', date: k });
-  await mut('setWeanDay', { actor: '엄마', date: D(20), meals: [
-    { name: '아침', base: [{ ing: 'pgyo', g: 40 }], tops: [] }] });
-  p = await open();
-  w = await band(p);
-  check('시작 전에는 한 줄만 뜬다', [w.hidden, w.rows], [false, 0]);
-  check('...🍽️ 과 제목이 그때만 선다', [w.emoji, w.title], [true, true]);
-  check('...D-N 을 센다', w.dn, 'D-20');
+  check('식단이 있어도 기록 화면 맨 위에 이유식 띠가 없다',
+    await p.evaluate(() => !document.getElementById('wean-row')), true);
+  await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(900);
+  check('이유식은 아래 탭 줄에서 열린다',
+    await p.evaluate(() => !document.getElementById('tab-wean').hidden), true);
   await p.close();
 
   check('콘솔 에러 없음', errs, []);

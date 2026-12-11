@@ -53,7 +53,7 @@ const D=d=>{const x=new Date();x.setDate(x.getDate()+d);
       const b = document.querySelector('.tab-btn[data-tab="pay"]');
       return !!(b && !b.hidden); });
     const tabs = [['record','#qa-grid'], ['memo','#tab-memo'],
-                  ['stats','#tab-stats'], ['growth','#tab-growth']];
+                  ['wean','#wn-body'], ['stats','#tab-stats']];
     if (payVisible) tabs.push(['pay','#pay-today']);
     for (const [tab, sel] of tabs){
       await p.click('.tab-btn[data-tab="'+tab+'"]'); await p.waitForTimeout(900);
