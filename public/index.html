@@ -3264,6 +3264,21 @@
   .wn-bar i.little{ background:color-mix(in srgb, var(--c-wean) 30%, var(--surface-2)); }
   .wn-bar i.refused{ background:color-mix(in srgb, var(--danger) 35%, var(--surface-2)); }
   .wn-bar i.none{ background:var(--border); }
+  /* g 막대 — 끼니별로 쌓는다(아래부터 아침·점심·저녁·간식). 칸 사이 1px 틈 */
+  .wn-bar{ flex-direction:column-reverse; justify-content:flex-start; }
+  .wn-bar i.m0, .wn-bar i.m1, .wn-bar i.m2, .wn-bar i.m3{ border-radius:0; box-shadow:inset 0 1px 0 var(--surface); }
+  .wn-bar i.m0{ background:var(--c-wean); }
+  .wn-bar i.m1{ background:color-mix(in srgb, var(--c-wean) 65%, var(--surface-2)); }
+  .wn-bar i.m2{ background:color-mix(in srgb, var(--c-wean) 40%, var(--surface-2)); }
+  .wn-bar i.m3{ background:color-mix(in srgb, var(--c-wean) 22%, var(--surface-2)); }
+  .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
+    font-size:var(--fs-micro); color:var(--muted); }
+  .wn-w7-legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .wn-w7-legend i{ width:9px; height:9px; border-radius:3px; display:inline-block; }
+  .wn-w7-legend i.m0{ background:var(--c-wean); }
+  .wn-w7-legend i.m1{ background:color-mix(in srgb, var(--c-wean) 65%, var(--surface-2)); }
+  .wn-w7-legend i.m2{ background:color-mix(in srgb, var(--c-wean) 40%, var(--surface-2)); }
+  .wn-w7-legend i.m3{ background:color-mix(in srgb, var(--c-wean) 22%, var(--surface-2)); }
   .wn-mini b{ font-size:var(--fs-micro); font-weight:var(--fw-medium); color:var(--muted);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .wn-mini .wn-dd{ font-size:var(--fs-micro); color:var(--muted-2); }
@@ -5079,7 +5094,7 @@ ko: {
   wnCalOpen:"달력 펴기", wnCalClose:"달력 접기",
   wnNoPlanToday:"오늘 식단이 없어요",
   wnAteRemove:"이 기록 지우기",
-  wnLast7Sub:"막대 하나가 하루예요. 기록이 없는 날은 비어 있어요.", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
+  wnLast7Sub:"막대 하나가 하루, 숫자는 그날 먹은 g이에요. 끼니별로 쌓았어요.", wnAvgTpl:"하루 평균 {g}g", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
   wnColorHint:"이 메뉴가 나오는 날은 달력에서 모두 같은 색이에요.",
   wnPickDate:"날짜 골라서 넣기",
   wnNewTpl:"새 재료 · {n}", 
@@ -5409,7 +5424,7 @@ vi: {
   wnCalOpen:"Mở lịch", wnCalClose:"Thu lịch",
   wnNoPlanToday:"Hôm nay chưa có thực đơn",
   wnAteRemove:"Xoá ghi chép này",
-  wnLast7Sub:"Mỗi cột là một ngày. Ngày chưa ghi thì để trống.", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
+  wnLast7Sub:"Mỗi cột là một ngày, số là gam bé đã ăn. Xếp chồng theo từng bữa.", wnAvgTpl:"TB {g}g/ngày", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
   wnColorHint:"Những ngày có thực đơn này đều cùng một màu trên lịch.",
   wnPickDate:"Chọn ngày để thêm",
   wnNewTpl:"Nguyên liệu mới · {n}", 
@@ -13120,7 +13135,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261210e';
+var BUILD = '20261211a';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17048,8 +17063,10 @@ function renderWean(){
   if (v === 'cubes' && state.wnCubeEditing) return;
   if (v === 'stats'){
     /* 지난 7일 — 통계 탭에 있던 카드 그대로 */
+    var avg = weanWeek7Avg(toDateValue());
     var sh = '<div class="card stat-card"><div class="stat-head"><div class="stat-h">' + esc(t('wnLast7')) +
-      '</div></div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
+      '</div>' + (avg ? '<span class="stat-badge">' + esc(t('wnAvgTpl').replace('{g}', avg)) + '</span>' : '') +
+      '</div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
       '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>';
     if (box.__wnHtml === v + sh && box.firstElementChild) return;
     box.__wnHtml = v + sh;
@@ -17080,20 +17097,70 @@ function renderWean(){
 /* 지난 7일 — 막대 하나가 하루. 이유식 화면의 '오늘' 탭에 있던 것을
    통계 탭으로 옮겼다. 이 그림이 답하는 질문("요즘 잘 먹나")은 오늘 하루를
    보는 질문이 아니라 통계 탭의 질문이다. */
-function weanWeek7Html(ds){
-  var html = '<div class="wn-week7">';
-  var H = { full: 100, half: 50, little: 25, refused: 12 };
-  for (var i = 6; i >= 0; i--){
-    var d = weanDateAdd(ds, -i);
-    var recs = weanEntriesOn(d);
-    var kind = recs.length ? (recs[0].ate || 'none') : 'none';
-    var h = recs.length ? (H[kind] || 18) : 4;
-    html += '<div class="wn-mini' + (i === 0 ? ' today' : '') + '">' +
-      '<span class="wn-bar"><i class="' + esc(kind) + '" style="height:' + h + '%"></i></span>' +
-      '<b>' + esc(recs.length ? (recs[0].ate ? weanAteLabel(recs[0].ate) : '\u2713') : '\u2014') + '</b>' +
-      '<span class="wn-dd">' + esc(Number(d.slice(8))) + '</span></div>';
+/* 끼니 → 0 아침 · 1 점심 · 2 저녁 · 3 간식. 이름이 없으면 -1 */
+function weanMealIdx(name){
+  var n = String(name || '').trim();
+  for (var i = 0; i < WEAN_MEAL_NAMES.length; i++){
+    var k = WEAN_MEAL_NAMES[i];
+    if (n && (n === I18N.ko[k] || n === I18N.vi[k])) return i;
   }
-  return html + '</div>';
+  return -1;
+}
+/* 막대는 그날 먹은 g을 끼니별로 쌓는다. 예전에는 '먹은 정도'(다 먹음·반…)로
+   그렸는데, 집에서는 그 칸을 안 쓰고 g만 적는다 — 그래서 막대가 늘 바닥에
+   붙은 회색이었다("이유식 통계는 왜 맨날 빈 그래프여?", 2026-12-11).
+   g이 없는 기록만 옛 방식(먹은 정도)으로 작게 선다. */
+function weanWeek7Data(ds){
+  var days = [];
+  for (var i = 6; i >= 0; i--){
+    var d = weanDateAdd(ds, -i), recs = weanEntriesOn(d), segs = [], tot = 0;
+    recs.forEach(function(e, j){
+      var g = Number(e.amount) || 0;
+      var mi = weanMealIdx(e.mealName);
+      segs.push({ g: g, k: mi >= 0 ? mi : Math.min(j, 3), ate: e.ate || '' });
+      tot += g;
+    });
+    days.push({ d: d, recs: recs.length, segs: segs, tot: tot, today: i === 0 });
+  }
+  return days;
+}
+function weanWeek7Html(ds){
+  var days = weanWeek7Data(ds);
+  var max = days.reduce(function(m, x){ return Math.max(m, x.tot); }, 0);
+  var html = '<div class="wn-week7">';
+  days.forEach(function(x){
+    var bar = '';
+    if (x.tot > 0){
+      /* 아래부터 아침·점심·저녁 순으로 쌓는다 */
+      x.segs.slice().sort(function(a, b){ return a.k - b.k; }).forEach(function(sg){
+        if (!sg.g) return;
+        bar += '<i class="m' + sg.k + '" style="height:' + (sg.g / max * 100).toFixed(1) + '%"></i>';
+      });
+    } else if (x.recs){
+      var H = { full: 100, half: 50, little: 25, refused: 12 };
+      var a = x.segs[0].ate;
+      bar = '<i class="' + esc(a || 'none') + '" style="height:' + (H[a] || 18) + '%"></i>';
+    }
+    var lab = x.tot > 0 ? String(Math.round(x.tot)) : (x.recs ? (x.segs[0].ate ? weanAteLabel(x.segs[0].ate) : '\u2713') : '\u2014');
+    html += '<div class="wn-mini' + (x.today ? ' today' : '') + '">' +
+      '<span class="wn-bar">' + bar + '</span>' +
+      '<b>' + esc(lab) + '</b>' +
+      '<span class="wn-dd">' + esc(Number(x.d.slice(8))) + '</span></div>';
+  });
+  html += '</div>';
+  /* 범례 — 실제로 쌓인 끼니만 */
+  var used = {};
+  days.forEach(function(x){ x.segs.forEach(function(sg){ if (sg.g) used[sg.k] = 1; }); });
+  var keys = Object.keys(used).map(Number).sort();
+  if (keys.length > 1) html += '<div class="wn-w7-legend">' + keys.map(function(k){
+    return '<span><i class="m' + k + '"></i>' + esc(t(WEAN_MEAL_NAMES[k])) + '</span>'; }).join('') + '</div>';
+  return html;
+}
+/* 하루 평균 g — 기록(g)이 있는 날만 센다. 오늘은 아직 끝나지 않았으니 뺀다. */
+function weanWeek7Avg(ds){
+  var ds6 = weanWeek7Data(ds).filter(function(x){ return !x.today && x.tot > 0; });
+  if (!ds6.length) return 0;
+  return Math.round(ds6.reduce(function(n, x){ return n + x.tot; }, 0) / ds6.length);
 }
 
 /* ---- 식단표 ---- */
