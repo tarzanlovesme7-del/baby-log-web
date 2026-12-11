@@ -50,7 +50,59 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     if (lang === 'ko') await p.screenshot({ path: process.env.SHOT || '/tmp/wn7.png' });
     await p.close();
   }
+  // ═══ 이유식 메모 — 읽기 전용 (2026-12-11) ═══
+  {
+    const p = await b.newPage({ viewport:{ width:390, height:900 } });
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.addInitScript(() => { localStorage.setItem('bbl_author','엄마'); localStorage.setItem('bbl_lang','ko'); });
+    await p.goto(BASE + '/'); await p.waitForTimeout(2000);
+    await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(500);
+    await p.click('#wn-tabs [data-wn="stats"]'); await p.waitForTimeout(500);
+    check('메모가 없으면 빈 안내만', await p.evaluate(() => [
+      document.querySelectorAll('#wn-body .wn-memo').length,
+      !!document.querySelector('#wn-body .wn-memos .stat-lede')]), [0, true]);
+    await p.close();
+  }
   for (const e of ((await st()).entries || []).filter(e => e.type === 'wean')) await mut('deleteEntry', { id:e.id, actor:'엄마' });
+  for (let i = 0; i < 12; i++)
+    await mut('addEntry', { type:'wean', start: at(-i, 9, 30), author:'내니 Vi', mealName:'아침', amount: 120,
+      note: 'Zio rất thích ăn bí đỏ ' + i, noteTranslated: '지오는 단호박을 정말 좋아해요 ' + i });
+  await mut('addEntry', { type:'wean', start: at(0, 14, 0), author:'엄마', mealName:'점심', amount: 130 });       // 메모 없음
+  await mut('addEntry', { type:'feed', start: at(0, 15, 0), author:'엄마', amount: 160, note:'분유 메모' });       // 이유식 아님
+  for (const lang of ['ko', 'vi']){
+    const p = await b.newPage({ viewport:{ width:390, height:900 } });
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.addInitScript(l => { localStorage.setItem('bbl_author','엄마'); localStorage.setItem('bbl_lang', l); }, lang);
+    await p.goto(BASE + '/'); await p.waitForTimeout(2200);
+    await p.click('.tab-btn[data-tab="wean"]'); await p.waitForTimeout(500);
+    await p.click('#wn-tabs [data-wn="stats"]'); await p.waitForTimeout(600);
+    const m = () => p.evaluate(() => [...document.querySelectorAll('#wn-body .wn-memo')].map(x => ({
+      meta: x.querySelector('.wn-memo-meta').textContent.trim(),
+      note: x.querySelector('.e-note').textContent.trim(),
+      tr: (x.querySelector('.e-note-trans') || {}).textContent || '' })));
+    let rows = await m();
+    check(lang + ' · 메모 그래프 밑에 선다', await p.evaluate(() => {
+      const g = document.getElementById('wean-week7'), c = document.querySelector('#wn-body .wn-memos');
+      return !!(g && c && (g.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)); }), true);
+    check(lang + ' · 처음엔 열 개, 최신부터', [rows.length, rows[0].note, rows[9].note], [10, 'Zio rất thích ăn bí đỏ 0', 'Zio rất thích ăn bí đỏ 9']);
+    check(lang + ' · 이유식 메모만 (메모 없는 기록·분유 메모는 빠짐)', await p.evaluate(() =>
+      (document.querySelector('#wn-body .wn-memos .stat-badge') || {}).textContent), '12');
+    check(lang + ' · 원문과 번역이 같이', rows[0].tr, '지오는 단호박을 정말 좋아해요 0');
+    check(lang + ' · 날짜·시각·끼니·누가', lang === 'ko' ? /^\d\d\/\d\d \(.+\) · .+ · 아침 · /.test(rows[0].meta)
+      : /^\d\d\/\d\d \(.+\) · .+ · Sáng · /.test(rows[0].meta), true);
+    check(lang + ' · 읽기 전용 — 메모 줄에 누를 것이 없다', await p.evaluate(() =>
+      document.querySelectorAll('#wn-body .wn-memo button, #wn-body .wn-memo input, #wn-body .wn-memo textarea, #wn-body .wn-memo [contenteditable]').length), 0);
+    await p.evaluate(() => document.querySelector('#wn-body .wn-memo').click()); await p.waitForTimeout(500);
+    check(lang + ' · 눌러도 아무것도 안 열린다', await p.evaluate(() => document.querySelectorAll('.fullpage.show, .sheet.show, .sheet.open').length), 0);
+    await p.click('#wn-body [data-wn-memo-more]'); await p.waitForTimeout(500);
+    rows = await m();
+    check(lang + ' · 더 보기 → 열두 개 다', rows.length, 12);
+    check(lang + ' · 다 보이면 더 보기 단추가 없다', await p.evaluate(() => !!document.querySelector('#wn-body [data-wn-memo-more]')), false);
+    if (lang === 'ko') await p.screenshot({ path: (process.env.SHOT || '/tmp/wn7.png').replace('.png', '_memo.png'), fullPage: true });
+    await p.close();
+  }
+  for (const e of ((await st()).entries || []).filter(e => e.type === 'wean' || (e.type === 'feed' && e.note === '분유 메모')))
+    await mut('deleteEntry', { id:e.id, actor:'엄마' });
   check('화면 오류 없음', errs, []);
   await b.close();
   const f = R.filter(r => !r.ok).length; console.log('\n' + (R.length - f) + '/' + R.length + ' passed');

@@ -3271,6 +3271,13 @@
   .wn-bar i.m1{ background:color-mix(in srgb, var(--c-wean) 65%, var(--surface-2)); }
   .wn-bar i.m2{ background:color-mix(in srgb, var(--c-wean) 40%, var(--surface-2)); }
   .wn-bar i.m3{ background:color-mix(in srgb, var(--c-wean) 22%, var(--surface-2)); }
+  /* 이유식 메모 — 읽기 전용 목록 */
+  .wn-memos{ margin-top:4px; }
+  .wn-memo{ padding:12px 0; border-top:1px solid var(--border); }
+  .wn-memo:first-of-type{ margin-top:10px; }
+  .wn-memo-meta{ font-size:var(--fs-micro); color:var(--muted-2); font-variant-numeric:tabular-nums; }
+  .wn-memo .e-note{ margin-top:5px; }
+  .wn-memo .e-note-trans{ color:var(--wn-ink, var(--muted)); }
   .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
     font-size:var(--fs-micro); color:var(--muted); }
   .wn-w7-legend span{ display:inline-flex; align-items:center; gap:5px; }
@@ -5094,7 +5101,7 @@ ko: {
   wnCalOpen:"달력 펴기", wnCalClose:"달력 접기",
   wnNoPlanToday:"오늘 식단이 없어요",
   wnAteRemove:"이 기록 지우기",
-  wnLast7Sub:"막대 하나가 하루, 숫자는 그날 먹은 g이에요. 끼니별로 쌓았어요.", wnAvgTpl:"하루 평균 {g}g", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
+  wnLast7Sub:"막대 하나가 하루, 숫자는 그날 먹은 g이에요. 끼니별로 쌓았어요.", wnAvgTpl:"하루 평균 {g}g", wnMemos:"이유식 메모", wnMemosEmpty:"이유식 기록에 남긴 메모가 여기 모여요.", wnMemosMore:"이전 메모 더 보기", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
   wnColorHint:"이 메뉴가 나오는 날은 달력에서 모두 같은 색이에요.",
   wnPickDate:"날짜 골라서 넣기",
   wnNewTpl:"새 재료 · {n}", 
@@ -5424,7 +5431,7 @@ vi: {
   wnCalOpen:"Mở lịch", wnCalClose:"Thu lịch",
   wnNoPlanToday:"Hôm nay chưa có thực đơn",
   wnAteRemove:"Xoá ghi chép này",
-  wnLast7Sub:"Mỗi cột là một ngày, số là gam bé đã ăn. Xếp chồng theo từng bữa.", wnAvgTpl:"TB {g}g/ngày", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
+  wnLast7Sub:"Mỗi cột là một ngày, số là gam bé đã ăn. Xếp chồng theo từng bữa.", wnAvgTpl:"TB {g}g/ngày", wnMemos:"Ghi chú ăn dặm", wnMemosEmpty:"Ghi chú trong nhật ký ăn dặm sẽ hiện ở đây.", wnMemosMore:"Xem ghi chú trước đó", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
   wnColorHint:"Những ngày có thực đơn này đều cùng một màu trên lịch.",
   wnPickDate:"Chọn ngày để thêm",
   wnNewTpl:"Nguyên liệu mới · {n}", 
@@ -13135,7 +13142,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261211a';
+var BUILD = '20261211b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17067,7 +17074,7 @@ function renderWean(){
     var sh = '<div class="card stat-card"><div class="stat-head"><div class="stat-h">' + esc(t('wnLast7')) +
       '</div>' + (avg ? '<span class="stat-badge">' + esc(t('wnAvgTpl').replace('{g}', avg)) + '</span>' : '') +
       '</div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
-      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>';
+      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>' + weanMemosHtml();
     if (box.__wnHtml === v + sh && box.firstElementChild) return;
     box.__wnHtml = v + sh;
     box.innerHTML = sh;
@@ -17155,6 +17162,36 @@ function weanWeek7Html(ds){
   if (keys.length > 1) html += '<div class="wn-w7-legend">' + keys.map(function(k){
     return '<span><i class="m' + k + '"></i>' + esc(t(WEAN_MEAL_NAMES[k])) + '</span>'; }).join('') + '</div>';
   return html;
+}
+/* 이유식 메모 — 이유식 기록에 남긴 메모만 모아 최신순으로(2026-12-11
+   "이유식 최근 메모들만 묶어서 보여줄래? 수정은 불가하고 view만").
+   내니가 매 끼니 "뭘 잘 먹고 뭘 싫어했는지"를 적는다 — 식단을 짤 때 그걸
+   한자리에서 읽으려는 것. 읽기 전용: 줄은 버튼이 아니고 눌러도 아무 일도
+   없다. 원문과 번역은 기록 줄과 같은 모양(.e-note / .e-note-trans). */
+var WEAN_MEMO_PAGE = 10;
+function weanMemoEntries(){
+  return (appState.entries || []).filter(function(e){
+    return e.type === 'wean' && String(e.note || '').trim();
+  }).sort(function(a, b){ return a.start < b.start ? 1 : -1; });
+}
+function weanMemosHtml(){
+  var all = weanMemoEntries();
+  var lim = state.wnMemoLimit || WEAN_MEMO_PAGE;
+  var html = '<div class="card stat-card wn-memos"><div class="stat-head"><div class="stat-h">' +
+    esc(t('wnMemos')) + '</div>' + (all.length ? '<span class="stat-badge">' + all.length + '</span>' : '') + '</div>';
+  if (!all.length) return html + '<div class="stat-lede">' + esc(t('wnMemosEmpty')) + '</div></div>';
+  html += all.slice(0, lim).map(function(e){
+    var ds = toDateValue(e.start);
+    var md = state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
+    var meta = [md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', fmtTime(e.start),
+      weanMealName(e.mealName), e.author ? localizeAuthorName(e.author) : ''].filter(Boolean).join(' \u00b7 ');
+    return '<div class="wn-memo"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
+      '<div class="e-note">' + esc(e.note) + '</div>' +
+      (e.noteTranslated ? '<div class="e-note-trans">' + esc(e.noteTranslated) + '</div>' : '') + '</div>';
+  }).join('');
+  if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
+    esc(t('wnMemosMore')) + ' (' + (all.length - lim) + ')</button>';
+  return html + '</div>';
 }
 /* 하루 평균 g — 기록(g)이 있는 날만 센다. 오늘은 아직 끝나지 않았으니 뺀다. */
 function weanWeek7Avg(ds){
@@ -19386,6 +19423,10 @@ function wireWean(){
   var body = document.getElementById('wn-body');
   if (body) body.addEventListener('click', function(ev){
     var el;
+    if (ev.target.closest('[data-wn-memo-more]')){
+      state.wnMemoLimit = (state.wnMemoLimit || WEAN_MEMO_PAGE) + WEAN_MEMO_PAGE;
+      renderWean(); return;
+    }
     if ((el = ev.target.closest('[data-wr-day],[data-wr-mode],[data-wr-step]'))){
       weanReaderClick(el); return;
     }
