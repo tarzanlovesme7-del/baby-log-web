@@ -902,7 +902,7 @@
   }
   .day-head .d-sep{ opacity:.5; }
   .day-head .d-total.right{ text-align:right; }
-  /* 수면 합은 보통 윗줄 끝에 붙어 있다. 윗줄이 넘치면(.dh-3) 둘째 줄로 */
+  /* 수면 합은 보통 아랫줄 맨 앞(수면 · 낮잠 · 밤잠). 넘치면(.dh-3) 제 줄로 */
   .day-head .d-sleeptot{ display:none; grid-column:1 / -1; }
   .dh-3 .day-head .d-sleepsum{ display:none; }
   .dh-3 .day-head .d-sleeptot{ display:block; }
@@ -8971,15 +8971,24 @@ function measureDayBand(){
     if (bh > 0) r.style.setProperty('--aw-h', bh + 'px');
   }
 }
-/* 날짜 띠 윗줄(수유 · 이유식 · 수면)이 칸을 넘으면 — 베트남어이거나 좁은
-   폰이거나 — 목록 전체를 세 줄로: 수면 합이 둘째 줄로 내려간다. 넘침은
+/* 날짜 띠의 칸 하나라도 넘치면 — 베트남어이거나 좁은 폰이거나 — 목록
+   전체를 세 줄로: 수면 합이 아랫줄에서 빠져 제 줄을 갖는다. 넘침은
    보이지 않는다(nowrap + 말줄임이라 숫자가 조용히 잘린다) — 그래서 잰다. */
 function fitDayHeads(container){
   container = container || document.getElementById('timeline');
   if (!container) return;
   container.classList.remove('dh-3');
-  var over = $$('.day-head .d-top', container).some(function(el){
-    return el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
+  /* 아랫줄(.d-sleeps)은 칸들이 줄 밖으로 밀려나는 식으로 넘친다 — 줄 자체도 잰다 */
+  var over = $$('.day-head .d-total, .day-head .d-sleeps', container).some(function(el){
+    if (!(el.clientWidth > 0)) return false;
+    if (el.scrollWidth > el.clientWidth + 1) return true;
+    /* 오른쪽 정렬(flex-end) 줄은 왼쪽으로 넘친다 — scrollWidth 는 그걸 못 센다 */
+    var r = el.getBoundingClientRect(), kids = el.children;
+    for (var i = 0; i < kids.length; i++){
+      var k = kids[i].getBoundingClientRect();
+      if (k.width && (k.left < r.left - 1 || k.right > r.right + 1)) return true;
+    }
+    return false;
   });
   container.classList.toggle('dh-3', over);
 }
@@ -9041,15 +9050,18 @@ function renderTimeline(){
        있는 날만. 윗줄에 셋이 다 안 들어가면 fitDayHeads 가 수면 합을 둘째
        줄로 내려 세 줄로 만든다 — 목록 전체가 한꺼번에, 날마다 띠 높이가
        달라지지 않게. */
-    var weanG = 0, weanN = 0;
+    var weanG = 0, weanN = 0;   /* 이유식 g — 이유식 기록이 있는 날만 */
     day.entries.forEach(function(e){ if (e.type === 'wean'){ weanN++; weanG += Number(e.amount) || 0; } });
     var weanHtml = (weanN && weanG > 0)
       ? ' <span class="d-sep">·</span> '+esc(t('totalWean'))+' <b>'+Math.round(weanG)+'g</b>' : '';
     var sleepSum = esc(t('totalSleep'))+' <b>'+fmtDur(day.nap + day.night)+'</b>';
-    html += '<div class="d-total right d-top">'+esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml +
-      '<span class="d-sleepsum"> <span class="d-sep">·</span> '+sleepSum+'</span></div>';
+    /* 윗줄은 먹은 것(수유 · 이유식), 아랫줄은 잔 것(수면 · 낮잠 · 밤잠) —
+       "수유 이유식 / 수면 낮잠 밤잠 이렇게 두줄 나누는게 낫지 않아?"
+       (2026-12-11). 아랫줄이 넘치면(베트남어) 수면 합만 따로 한 줄. */
+    html += '<div class="d-total right d-top">'+esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml + '</div>';
     html += '<div class="d-total right d-sleeptot">'+sleepSum+'</div>';
     html += '<div class="d-sleeps">';
+    html += '<div class="d-total d-sleepsum">'+sleepSum+'</div>';
     html += '<div class="d-total">'+esc(t('totalNap'))+' <b>'+fmtDur(day.nap)+'</b></div>';
     html += '<div class="d-total">'+esc(t('totalNight'))+' <b>'+fmtDur(day.night)+'</b></div>';
     html += '</div>';
@@ -13174,7 +13186,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261211d';
+var BUILD = '20261211e';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;

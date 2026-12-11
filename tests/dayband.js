@@ -42,7 +42,15 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
           return {
             lines: tops.length,
             text: vis.filter(c => c.classList.contains('d-total') || c.classList.contains('d-sleeps')).map(c => c.innerText.replace(/\s+/g, ' ').trim()),
-            clipped: [...h.querySelectorAll('.d-total')].filter(c => getComputedStyle(c).display !== 'none' && c.offsetParent !== null && c.scrollWidth > c.clientWidth + 1).length,
+            clipped: [...h.querySelectorAll('.d-total, .d-sleeps')].filter(c => {
+              if (getComputedStyle(c).display === 'none' || c.offsetParent === null) return false;
+              if (c.scrollWidth > c.clientWidth + 1) return true;
+              /* 오른쪽 정렬 줄은 왼쪽으로 넘친다 — 칸이 띠 밖으로 나갔는지도 */
+              const hr = h.getBoundingClientRect();
+              const r = c.getBoundingClientRect();
+              return r.left < hr.left - 1 || r.right > hr.right + 1 ||
+                [...c.children].some(k => { const kr = k.getBoundingClientRect(); return kr.width && (kr.left < r.left - 1 || kr.right > r.right + 1); });
+            }).length,
             h: Math.round(h.getBoundingClientRect().height) };
         }) };
     });
@@ -61,7 +69,10 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     check(tag + ' · 수면 합은 한 번만 보인다', (heavy.text.join(' ').match(/(수면|Ngủ) \d/g) || []).length, 1);
     check(tag + ' · 띠 높이가 날마다 같다', new Set(r.bands.map(x => x.h)).size, 1);
     check(tag + ' · 줄 수 ' + (r.three ? '3 (넘쳐서 내림)' : '2'), heavy.lines, r.three ? 3 : 2);
-    if (lang === 'ko' && width === 390) check('한국어 390px 은 두 줄 그대로', r.three, false);
+    if (lang === 'ko' && width === 390){
+      check('한국어 390px 은 두 줄 그대로', r.three, false);
+      check('...윗줄은 먹은 것, 아랫줄은 잔 것', [/^수유 .* · 이유식 /.test(heavy.text[0]), /^수면 .*낮잠 .*밤잠 /.test(heavy.text[1])], [true, true]);
+    }
     if (lang === 'vi' && width === 390) check('베트남어 390px 은 세 줄', r.three, true);
   }
   for (const e of ((await st()).entries || [])) await mut('deleteEntry', { id:e.id, actor:'엄마' });
