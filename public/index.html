@@ -1014,6 +1014,9 @@
   .e-meal-main + .e-meal-items{ margin-top:2px; }
   .e-meal-items > span{ display:inline-block; max-width:100%; vertical-align:top; }
   .e-meal-summary + .e-note{ margin-top:10px; }
+  /* 첫 재료 점 — 식단표 .wr-mark 와 같은 토마토색 6px, 글자 옆에 */
+  .e-meal-summary .e-new-dot{ display:inline-block; vertical-align:middle;
+    margin:0 0 3px 4px; background:var(--wn-newtag, #e04b2d); }
   .e-title-line{ display:flex; align-items:baseline; flex-wrap:wrap; column-gap:6px; row-gap:0; }
   /* the name of the thing is what the eye lands on first, so it is the
      largest text in the row — there was room going spare next to a
@@ -13186,7 +13189,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261211e';
+var BUILD = '20261211f';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16529,11 +16532,18 @@ function weanTopsText(meal){
 function weanEntryMenuHtml(e){
   var items = (e.ings || []).filter(function(x){ return x && x.ing; });
   var title = '', names = [], sep = ' \u00b7 ';
+  /* 그날 처음 먹는 재료가 든 것엔 빨간 점 — 식단표의 '첫 재료' 점(.wr-mark)과
+     같은 표시(2026-12-11 "빨점으로"). 죽 안에 든 새 재료면 죽 이름 끝에. */
+  var news = e.start ? weanNewOn(toDateValue(e.start)) : [];
+  var dotHtml = '<i class="wr-mark e-new-dot" role="img" aria-label="' + esc(t('wrFirst')) + '"></i>';
+  var isNew = function(id){ return news.length && weanRawsOf(id).some(function(r){ return news.indexOf(r) >= 0; }); };
+  var titleNew = false, newIdx = {};
   if (items.length){
     var bases = [];
     items.forEach(function(x){
       var g = weanIng(x.ing);
-      (g && g.isBase ? bases : names).push(weanIngName(x.ing));
+      if (g && g.isBase){ bases.push(weanIngName(x.ing)); if (isNew(x.ing)) titleNew = true; }
+      else { if (isNew(x.ing)) newIdx[names.length] = 1; names.push(weanIngName(x.ing)); }
     });
     title = bases.join(' + ');
   } else {
@@ -16547,12 +16557,13 @@ function weanEntryMenuHtml(e){
         title = names.shift().replace(/\s+\d+(?:\.\d+)?g$/i, '');
     }
   }
-  names = names.map(function(n){ return String(n).trim(); }).filter(Boolean);
+  names = names.map(function(n, i){ return { n: String(n).trim(), dot: !!newIdx[i] }; })
+    .filter(function(x){ return x.n; });
   if (!title && !names.length) return '';
   return '<div class="e-meal-summary">' +
-    (title ? '<div class="e-meal-main">' + esc(title) + '</div>' : '') +
-    (names.length ? '<div class="e-meal-items">' + names.map(function(n){
-      return '<span>' + esc(n) + '</span>'; }).join(sep) + '</div>' : '') +
+    (title ? '<div class="e-meal-main">' + esc(title) + (titleNew ? dotHtml : '') + '</div>' : '') +
+    (names.length ? '<div class="e-meal-items">' + names.map(function(x){
+      return '<span>' + esc(x.n) + (x.dot ? dotHtml : '') + '</span>'; }).join(sep) + '</div>' : '') +
     '</div>';
 }
 function weanMealText(meal){
