@@ -64,9 +64,15 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     await p.close();
   }
   for (const e of ((await st()).entries || []).filter(e => e.type === 'wean')) await mut('deleteEntry', { id:e.id, actor:'엄마' });
+  /* 사진 넷 — 1x1 PNG를 목업 서버에 올려 둔다 */
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const pids = ['p_' + 'a'.repeat(24), 'p_' + 'b'.repeat(24), 'p_' + 'c'.repeat(24), 'p_' + 'd'.repeat(24)];
+  for (const id of pids) await fetch(BASE + '/api/photo', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ id, mime:'image/png', w:1, h:1, data:PNG, thumb:PNG }) });
   for (let i = 0; i < 12; i++)
     await mut('addEntry', { type:'wean', start: at(-i, 9, 30), author:'내니 Vi', mealName:'아침', amount: 120,
-      note: 'Zio rất thích ăn bí đỏ ' + i, noteTranslated: '지오는 단호박을 정말 좋아해요 ' + i });
+      note: 'Zio rất thích ăn bí đỏ ' + i, noteTranslated: '지오는 단호박을 정말 좋아해요 ' + i,
+      photos: i === 0 ? pids.map(id => ({ id, w:1, h:1 })) : (i === 1 ? [{ id: pids[0], w:1, h:1 }] : []) });
   await mut('addEntry', { type:'wean', start: at(0, 14, 0), author:'엄마', mealName:'점심', amount: 130 });       // 메모 없음
   await mut('addEntry', { type:'feed', start: at(0, 15, 0), author:'엄마', amount: 160, note:'분유 메모' });       // 이유식 아님
   for (const lang of ['ko', 'vi']){
@@ -94,6 +100,21 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
       document.querySelectorAll('#wn-body .wn-memo button, #wn-body .wn-memo input, #wn-body .wn-memo textarea, #wn-body .wn-memo [contenteditable]').length), 0);
     await p.evaluate(() => document.querySelector('#wn-body .wn-memo').click()); await p.waitForTimeout(500);
     check(lang + ' · 눌러도 아무것도 안 열린다', await p.evaluate(() => document.querySelectorAll('.fullpage.show, .sheet.show, .sheet.open').length), 0);
+    /* 붙은 사진도 보인다 — 넷이면 둘 + '+2', 하나면 하나, 없으면 없음 */
+    check(lang + ' · 사진 섬네일 (넷→둘+2, 하나→하나, 없음→없음)', await p.evaluate(() =>
+      [...document.querySelectorAll('#wn-body .wn-memo')].slice(0, 3).map(m =>
+        [...m.querySelectorAll('.e-pic')].map(x => x.classList.contains('more') ? x.textContent.trim() : 'img'))),
+      [['img','img','+2'], ['img'], []]);
+    check(lang + ' · 섬네일 그림이 실제로 뜬다', await p.evaluate(() =>
+      [...document.querySelectorAll('#wn-body .wn-memo .e-pic img')].every(i => i.complete && i.naturalWidth > 0)), true);
+    await p.click('#wn-body .wn-memo .e-pic.more'); await p.waitForTimeout(700);
+    check(lang + ' · 사진을 누르면 그 장부터 전체 화면 (넷 중 셋째)', await p.evaluate(() => {
+      const fp = document.getElementById('fp-photo'); return [!!fp && fp.classList.contains('show'),
+        document.querySelectorAll('#fp-photo-track .photo-slide').length]; }), [true, 4]);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    await p.evaluate(() => { if (typeof closeFullpage === 'function') closeFullpage('fp-photo');
+      else { const b = document.querySelector('#fp-photo .fp-back, #fp-photo [data-close]'); if (b) b.click(); } });
+    await p.waitForTimeout(500);
     await p.click('#wn-body [data-wn-memo-more]'); await p.waitForTimeout(500);
     rows = await m();
     check(lang + ' · 더 보기 → 열두 개 다', rows.length, 12);

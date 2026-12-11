@@ -902,6 +902,10 @@
   }
   .day-head .d-sep{ opacity:.5; }
   .day-head .d-total.right{ text-align:right; }
+  /* 수면 합은 보통 윗줄 끝에 붙어 있다. 윗줄이 넘치면(.dh-3) 둘째 줄로 */
+  .day-head .d-sleeptot{ display:none; grid-column:1 / -1; }
+  .dh-3 .day-head .d-sleepsum{ display:none; }
+  .dh-3 .day-head .d-sleeptot{ display:block; }
   /* the two sleep totals share the second line, both pushed right */
   .day-head .d-sleeps{
     grid-column:1 / -1; display:flex; justify-content:flex-end; gap:12px;
@@ -5362,7 +5366,7 @@ ko: {
   trashEmpty:"지운 기록이 없어요", restoreBtn:"되돌리기", restoredToast:"기록을 되돌렸어요",
   deletedAtTpl:"{when}에 지움", notMine:"내가 적은 기록이 아니에요",
   avgNap:"하루 평균 낮잠", avgNight:"하루 평균 밤잠",
-  totalFeedDay:"수유", totalSleep:"수면", totalNap:"낮잠", totalNight:"밤잠",
+  totalFeedDay:"수유", totalWean:"이유식", totalSleep:"수면", totalNap:"낮잠", totalNight:"밤잠",
   emptyTimeline:"아직 기록이 없어요. 위 아이콘을 눌러 첫 기록을 남겨보세요.",
   noCustomTypes:"아직 커스텀 항목이 없어요",
   quickWordsTitle:"메모 퀵버튼 관리", qwAddPh:"자주 쓰는 문구 입력", noQuickWords:"등록된 문구가 없어요",
@@ -5693,7 +5697,7 @@ vi: {
   trashEmpty:"Chưa có mục nào bị xoá", restoreBtn:"Khôi phục", restoredToast:"Đã khôi phục mục này",
   deletedAtTpl:"Xoá lúc {when}", notMine:"Mục này không phải bạn ghi",
   avgNap:"TB ngủ ngày", avgNight:"TB ngủ đêm",
-  totalFeedDay:"Bú", totalSleep:"Ngủ", totalNap:"Ngủ ngày", totalNight:"Ngủ đêm",
+  totalFeedDay:"Bú", totalWean:"Ăn dặm", totalSleep:"Ngủ", totalNap:"Ngủ ngày", totalNight:"Ngủ đêm",
   emptyTimeline:"Chưa có nhật ký nào. Nhấn biểu tượng phía trên để ghi mục đầu tiên.",
   noCustomTypes:"Chưa có mục tùy chỉnh nào",
   quickWordsTitle:"Quản lý nút nhanh ghi chú", qwAddPh:"Nhập cụm từ hay dùng", noQuickWords:"Chưa có cụm từ nào",
@@ -8967,6 +8971,20 @@ function measureDayBand(){
     if (bh > 0) r.style.setProperty('--aw-h', bh + 'px');
   }
 }
+/* 날짜 띠 윗줄(수유 · 이유식 · 수면)이 칸을 넘으면 — 베트남어이거나 좁은
+   폰이거나 — 목록 전체를 세 줄로: 수면 합이 둘째 줄로 내려간다. 넘침은
+   보이지 않는다(nowrap + 말줄임이라 숫자가 조용히 잘린다) — 그래서 잰다. */
+function fitDayHeads(container){
+  container = container || document.getElementById('timeline');
+  if (!container) return;
+  container.classList.remove('dh-3');
+  var over = $$('.day-head .d-top', container).some(function(el){
+    return el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
+  });
+  container.classList.toggle('dh-3', over);
+}
+window.addEventListener('resize', function(){ fitDayHeads(); measureDayBand(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitDayHeads(); });
 function renderTimeline(){
   var container = document.getElementById('timeline');
   _surfaceRgb = null;   /* the theme may have changed since the last render */
@@ -9018,8 +9036,19 @@ function renderTimeline(){
        naps and night for anyone who wants it. */
     html += '<div class="day-head">';
     html += '<div class="d-title">'+esc(dayHeading(day.date))+'</div>';
-    html += '<div class="d-total right">'+esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' +
-      ' <span class="d-sep">·</span> '+esc(t('totalSleep'))+' <b>'+fmtDur(day.nap + day.night)+'</b></div>';
+    /* 이유식도 그날 먹은 g을 띠에(2026-12-11 "여기 이유식양도 추가해야할거
+       같아. 베트남어 때문에 세줄로 넘어가야 하면 그렇게 해"). 이유식 기록이
+       있는 날만. 윗줄에 셋이 다 안 들어가면 fitDayHeads 가 수면 합을 둘째
+       줄로 내려 세 줄로 만든다 — 목록 전체가 한꺼번에, 날마다 띠 높이가
+       달라지지 않게. */
+    var weanG = 0, weanN = 0;
+    day.entries.forEach(function(e){ if (e.type === 'wean'){ weanN++; weanG += Number(e.amount) || 0; } });
+    var weanHtml = (weanN && weanG > 0)
+      ? ' <span class="d-sep">·</span> '+esc(t('totalWean'))+' <b>'+Math.round(weanG)+'g</b>' : '';
+    var sleepSum = esc(t('totalSleep'))+' <b>'+fmtDur(day.nap + day.night)+'</b>';
+    html += '<div class="d-total right d-top">'+esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml +
+      '<span class="d-sleepsum"> <span class="d-sep">·</span> '+sleepSum+'</span></div>';
+    html += '<div class="d-total right d-sleeptot">'+sleepSum+'</div>';
     html += '<div class="d-sleeps">';
     html += '<div class="d-total">'+esc(t('totalNap'))+' <b>'+fmtDur(day.nap)+'</b></div>';
     html += '<div class="d-total">'+esc(t('totalNight'))+' <b>'+fmtDur(day.night)+'</b></div>';
@@ -9032,12 +9061,15 @@ function renderTimeline(){
      목록 전체를 갈아끼우면 누르던 줄이 손가락 밑에서 바뀌어 탭이 씹히고,
      밀어서 열어 둔 줄도 닫혔다. 위에서 잠시 빼 둔 스탑워치 띠만 제자리로. */
   if (container.__tlLast === html && container.querySelector('.day-group')){
+    /* 숨은 탭에서 그려졌으면 잴 수 없었다 — 보일 때 다시 잰다 */
+    if (!container.classList.contains('dh-3')) fitDayHeads(container);
     tuckActiveSlotUnderBand();
     return;
   }
   parkActiveSlot();
   container.innerHTML = html;
   container.__tlLast = html;
+  fitDayHeads(container);
   $$('.entry-swipe', container).forEach(function(wrap){ wireEntrySwipe(wrap); });
   wireReactions(container);
   tuckActiveSlotUnderBand();
@@ -13142,7 +13174,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261211b';
+var BUILD = '20261211d';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16140,6 +16172,7 @@ function switchTab(name){
   $$('.tab-btn').forEach(function(x){ x.setAttribute('aria-current', String(x.dataset.tab===name)); });
   $$('[data-tab-panel]').forEach(function(p){ p.hidden = (p.id !== 'tab-'+name); });
   window.scrollTo(0,0);
+  if (name === 'record') fitDayHeads();
   if (name === 'stats') renderStats();
   if (name === 'memo') renderMemoList();
   if (name === 'stats') syncInsight();
@@ -17185,9 +17218,21 @@ function weanMemosHtml(){
     var md = state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
     var meta = [md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', fmtTime(e.start),
       weanMealName(e.mealName), e.author ? localizeAuthorName(e.author) : ''].filter(Boolean).join(' \u00b7 ');
-    return '<div class="wn-memo"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
+    /* 붙은 사진도 — 기록 줄과 같은 섬네일(셋까지, 넘으면 '+N'). 누르면 그
+       장부터 전체 화면으로 본다. 보는 것뿐이라 '읽기 전용'은 그대로다. */
+    var pics = (e.photos || []).filter(function(ph){ return ph && ph.id; });
+    var shown = pics.length > 3 ? 2 : 3;
+    var picHtml = pics.length
+      ? '<div class="e-pics">' + pics.slice(0, shown).map(function(ph, i){
+          return '<span class="e-pic" data-epic="' + i + '"><img src="' +
+            esc(displayPhotoUrl(ph.id, true)) + '" alt="" loading="lazy" /></span>';
+        }).join('') +
+        (pics.length > shown ? '<span class="e-pic more" data-epic="' + shown + '">+' + (pics.length - shown) + '</span>' : '') +
+        '</div>'
+      : '';
+    return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
       '<div class="e-note">' + esc(e.note) + '</div>' +
-      (e.noteTranslated ? '<div class="e-note-trans">' + esc(e.noteTranslated) + '</div>' : '') + '</div>';
+      (e.noteTranslated ? '<div class="e-note-trans">' + esc(e.noteTranslated) + '</div>' : '') + picHtml + '</div>';
   }).join('');
   if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
     esc(t('wnMemosMore')) + ' (' + (all.length - lim) + ')</button>';
@@ -19423,6 +19468,8 @@ function wireWean(){
   var body = document.getElementById('wn-body');
   if (body) body.addEventListener('click', function(ev){
     var el;
+    var memoRow = ev.target.closest('[data-wn-memo-entry]');
+    if (memoRow){ openRowPhoto(ev.target, memoRow.dataset.wnMemoEntry); return; }
     if (ev.target.closest('[data-wn-memo-more]')){
       state.wnMemoLimit = (state.wnMemoLimit || WEAN_MEMO_PAGE) + WEAN_MEMO_PAGE;
       renderWean(); return;
