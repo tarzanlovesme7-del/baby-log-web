@@ -711,6 +711,18 @@
     padding:14px 18px; min-height:52px; white-space:nowrap;
   }
   .sl-wake-btn:active{ filter:brightness(.92); }
+  /* 버튼 둘(잠깐 깼어요 · 완전 깼어요)은 띠 아래 제 줄에 반씩 — 옆에 나란히
+     두면 320px 폰에서 '자는 중' 글자가 짓눌린다 */
+  .announce-row.sleep-row{ flex-wrap:wrap; }
+  .sl-btns{ flex:1 0 100%; display:flex; gap:8px; }
+  /* 높이는 낮게(2026-12-20 "너무 높아") — 칸이 반씩이라 폭으로 충분히 크다 */
+  .sl-btns .sl-wake-btn{ flex:1 1 0; min-width:0; padding:8px; min-height:40px; border-radius:10px; }
+  .announce-row.sleep-row .sl-line{ flex-wrap:wrap; column-gap:6px; row-gap:0; }
+  .announce-row.sleep-row .sl-line .a-orig{ white-space:nowrap; }
+  .announce-row.sleep-row .sl-line .a-orig::before{ content:'\00b7'; margin-right:6px; opacity:.6; }
+  /* 잠깐 깸은 또 잘 거라 흐린 쪽, 완전 깸이 진한 쪽 */
+  .sl-wake-short{ background:transparent; color:var(--c-sleep);
+    box-shadow:inset 0 0 0 1.5px var(--c-sleep); }
   /* 오늘 총량 + 차례 점. 본문보다 한 단 작고 흐리게 — 시각이 주인공이고
      이 줄은 곁눈으로 확인하는 것이다. */
   /* 시각 칸 옆의 지우기. 빨간 danger-btn을 쓰면 네 개가 나란히 붙어서
@@ -3290,6 +3302,8 @@
   .wn-memo:first-of-type{ margin-top:10px; }
   .wn-memo-meta{ font-size:var(--fs-micro); color:var(--muted-2); font-variant-numeric:tabular-nums; }
   .wn-memo .e-note{ margin-top:5px; }
+  .wn-memo .e-meal-summary{ margin-top:6px; }
+  .wn-memo .e-meal-summary + .e-note{ margin-top:10px; }
   .wn-memo .e-note-trans{ color:var(--wn-ink, var(--muted)); }
   .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
     font-size:var(--fs-micro); color:var(--muted); }
@@ -3845,13 +3859,18 @@
       <div class="announce-row sleep-row" id="sleep-row" hidden>
         <span class="a-emoji">🌙</span>
         <div class="a-body">
-          <div class="a-top">
+          <!-- 한 줄: 자는 중 · 10:12부터 · 2시간 (2026-12-20 "한줄로 해도 되잖아") -->
+          <div class="a-top sl-line">
             <span class="a-label" id="sl-label" data-i18n="sleepingLabel">자는 중</span>
+            <span class="a-orig" id="sl-main"></span>
           </div>
-          <div class="a-orig" id="sl-main"></div>
-          <div class="sl-sub" id="sl-sub"></div>
+          <div class="sl-sub" id="sl-sub" hidden></div>
         </div>
-        <button type="button" class="sl-wake-btn" id="sl-wake" data-i18n="wokeBtn">깼어요</button>
+        <!-- 깸 두 가지(2026-12-20): 잠깐 깼다 = 밤잠 안의 깸 하나, 완전 깼다 = 밤잠 끝 -->
+        <div class="sl-btns">
+          <button type="button" class="sl-wake-btn sl-wake-short" id="sl-wake" data-i18n="wokeBtn">잠깐 깼어요</button>
+          <button type="button" class="sl-wake-btn sl-wake-up" id="sl-up" data-i18n="wokeUpBtn">완전 깼어요</button>
+        </div>
       </div>
 
     </div>
@@ -5327,9 +5346,9 @@ ko: {
   payEndSumTpl:"{start}부터 {d} · {amt}",
   payEndFullNote:"일당 전액", payEndTooEarly:"출근 시각보다 늦어야 해요",
   payStartTime:"기준 출근 시각",
-  sleepingLabel:"자는 중", wokeBtn:"깼어요",
+  sleepingLabel:"자는 중", wokeBtn:"잠깐 깼어요", wokeUpBtn:"완전 깼어요", wokeUpSavedTpl:"{time}에 일어났어요 · 밤잠 끝",
   sleepSinceTpl:"{time}부터",
-  wakeNoneYet:"아직 안 깼어요", wakeNone:"기록 없음",
+  wakeNone:"기록 없음",
   wakeCountTpl:"밤에 {n}번 깸", wakeLastTpl:"마지막 {time}",
   wakeSavedTpl:"{time} 깸 기록", undoBtn:"되돌리기",
   wakeTooSoon:"방금 기록했어요",
@@ -5658,9 +5677,9 @@ vi: {
   payEndSumTpl:"Từ {start} · {d} · {amt}",
   payEndFullNote:"Đủ lương ngày", payEndTooEarly:"Phải sau giờ bắt đầu",
   payStartTime:"Giờ bắt đầu chuẩn",
-  sleepingLabel:"Đang ngủ", wokeBtn:"Bé dậy",
+  sleepingLabel:"Đang ngủ", wokeBtn:"Thức giấc chút", wokeUpBtn:"Dậy hẳn rồi", wokeUpSavedTpl:"Bé dậy lúc {time} · hết giấc đêm",
   sleepSinceTpl:"Từ {time}",
-  wakeNoneYet:"Chưa dậy lần nào", wakeNone:"Chưa có",
+  wakeNone:"Chưa có",
   wakeCountTpl:"Dậy {n} lần", wakeLastTpl:"Lần cuối {time}",
   wakeSavedTpl:"Đã ghi {time}", undoBtn:"Hoàn tác",
   wakeTooSoon:"Vừa ghi rồi",
@@ -7821,8 +7840,11 @@ function finishActive(){
    ================================================================ */
 function classifySleep(e){
   if (e.sleepKind === 'nap' || e.sleepKind === 'night') return e.sleepKind;
+  /* 자동판별: 저녁 7시~아침 7시에 잠들면 밤잠 (2026-12-20 "밤잠 자동판별
+     기준을 저녁 7시로 바꿔줘" — 전엔 저녁 8시). 낮잠/밤잠을 직접 고른
+     기록은 위에서 그대로 쓴다. */
   var h = new Date(e.start).getHours();
-  return (h >= 20 || h < 7) ? 'night' : 'nap';
+  return (h >= 19 || h < 7) ? 'night' : 'nap';
 }
 function entryDurationMs(e){
   if (!e.end) return 0;
@@ -8532,8 +8554,10 @@ function renderSleepBand(){
 
   var ws = wakesOf(e);
   var sub = document.getElementById('sl-sub');
+  /* 아직 안 깼으면 아무것도 안 적는다("아직 안 깼어요 텍스트는 빼") */
+  sub.hidden = !ws.length;
   if (!ws.length){
-    sub.textContent = t('wakeNoneYet');
+    sub.textContent = '';
   } else {
     sub.textContent = t('wakeCountTpl').replace('{n}', String(ws.length)) +
       ' · ' + t('wakeLastTpl').replace('{time}', fmtTime(ws[ws.length-1]));
@@ -8563,6 +8587,35 @@ function tapWoke(){
     .catch(function(err){
       if (raw) raw.wakes = (raw.wakes || []).filter(function(w){ return w !== at; });
       renderSleepBand(); renderTimeline();
+      toast(err.message);
+    });
+}
+/* 완전 깼어요 = 밤잠을 지금 끝낸다(종료 시각을 지금으로). 깸 하나와 같은
+   순서 — 화면 먼저, 서버 나중, 확인 창 없이 되돌리기만 몇 초. 되돌리면
+   종료 시각이 원래대로(비어 있던 것)라 다시 '자는 중'이 된다. */
+function tapWokeUp(){
+  var e = openNightSleep(Date.now());
+  if (!e){ renderSleepBand(); return; }
+  var at = new Date().toISOString();
+  var raw = (appState.entries || []).filter(function(x){ return x.id === e.id; })[0];
+  var prevEnd = raw ? (raw.end || '') : '';
+  if (raw) raw.end = at;
+  renderAll();
+  if (navigator.vibrate) try{ navigator.vibrate(10); }catch(err){}
+  var restore = function(){
+    var r2 = (appState.entries || []).filter(function(x){ return x.id === e.id; })[0];
+    if (r2) r2.end = prevEnd;
+    renderAll();
+    apiMutate('updateEntry', { id: e.id, end: prevEnd })
+      .then(function(){ renderAll(); })
+      .catch(function(err){ toast(err.message); });
+  };
+  toastUndo(t('wokeUpSavedTpl').replace('{time}', fmtTime(at)), t('undoBtn'), restore);
+  apiMutate('updateEntry', { id: e.id, end: at })
+    .then(function(){ renderAll(); })
+    .catch(function(err){
+      if (raw) raw.end = prevEnd;
+      renderAll();
       toast(err.message);
     });
 }
@@ -13205,7 +13258,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261220a';
+var BUILD = '20261220c';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17269,7 +17322,10 @@ function weanMemosHtml(){
         (pics.length > shown ? '<span class="e-pic more" data-epic="' + shown + '">+' + (pics.length - shown) + '</span>' : '') +
         '</div>'
       : '';
+    /* 그 메모가 달린 끼니의 식단도 — 기록 줄과 똑같은 초록 상자
+       (.e-meal-summary, 2026-12-20 "그 메모가 달린 것의 식단도 같이 보여줘") */
     return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
+      weanEntryMenuHtml(e) +
       '<div class="e-note">' + esc(e.note) + '</div>' +
       (e.noteTranslated ? '<div class="e-note-trans">' + esc(e.noteTranslated) + '</div>' : '') + picHtml + '</div>';
   }).join('');
@@ -20365,6 +20421,8 @@ function wireEvents(){
   /* 자는 중 띠의 깼어요 — 이 앱에서 확인 창 없이 즉시 쓰는 유일한 버튼 */
   var wokeBtn = document.getElementById('sl-wake');
   if (wokeBtn) wokeBtn.addEventListener('click', tapWoke);
+  var wokeUp = document.getElementById('sl-up');
+  if (wokeUp) wokeUp.addEventListener('click', tapWokeUp);
   ['end-sheet-close','end-sheet-cancel'].forEach(function(id){
     var b = document.getElementById(id);
     if (b) b.addEventListener('click', function(){ closeSheet('end-sheet'); });

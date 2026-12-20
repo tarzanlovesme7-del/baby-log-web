@@ -72,7 +72,9 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
   for (let i = 0; i < 12; i++)
     await mut('addEntry', { type:'wean', start: at(-i, 9, 30), author:'내니 Vi', mealName:'아침', amount: 120,
       note: 'Zio rất thích ăn bí đỏ ' + i, noteTranslated: '지오는 단호박을 정말 좋아해요 ' + i,
-      photos: i === 0 ? pids.map(id => ({ id, w:1, h:1 })) : (i === 1 ? [{ id: pids[0], w:1, h:1 }] : []) });
+      photos: i === 0 ? pids.map(id => ({ id, w:1, h:1 })) : (i === 1 ? [{ id: pids[0], w:1, h:1 }] : []),
+      /* 2026-12-20 메모 옆에 그 끼니 식단(초록 상자) — 첫 기록만 식단을 들고 있다 */
+      menu: i === 0 ? '단호박표고소고기현미죽 80g · 배 · 오이' : '' });
   await mut('addEntry', { type:'wean', start: at(0, 14, 0), author:'엄마', mealName:'점심', amount: 130 });       // 메모 없음
   await mut('addEntry', { type:'feed', start: at(0, 15, 0), author:'엄마', amount: 160, note:'분유 메모' });       // 이유식 아님
   for (const lang of ['ko', 'vi']){
@@ -96,6 +98,19 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     check(lang + ' · 원문과 번역이 같이', rows[0].tr, '지오는 단호박을 정말 좋아해요 0');
     check(lang + ' · 날짜·시각·끼니·누가', lang === 'ko' ? /^\d\d\/\d\d \(.+\) · .+ · 아침 · /.test(rows[0].meta)
       : /^\d\d\/\d\d \(.+\) · .+ · Sáng · /.test(rows[0].meta), true);
+    const meal = await p.evaluate(() => [...document.querySelectorAll('#wn-body .wn-memo')].slice(0, 2).map(x => {
+      const b = x.querySelector('.e-meal-summary');
+      if (!b) return null;
+      const n = x.querySelector('.e-note');
+      return { main: (b.querySelector('.e-meal-main') || {}).textContent, items: (b.querySelector('.e-meal-items') || {}).textContent,
+        before: !!(b.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING),
+        bg: getComputedStyle(b).backgroundColor };
+    }));
+    const recBg = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'e-meal-summary';
+      document.getElementById('timeline').appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+    check(lang + ' · 메모에 그 끼니 식단 — 초록 상자(죽 + 토핑)', meal[0] && [meal[0].main, meal[0].items, meal[0].before], ['단호박표고소고기현미죽', '배 · 오이', true]);
+    check(lang + ' · ...기록 화면 상자와 같은 색', meal[0] && meal[0].bg, recBg);
+    check(lang + ' · ...식단 없는 기록엔 상자 없음', meal[1], null);
     check(lang + ' · 읽기 전용 — 메모 줄에 누를 것이 없다', await p.evaluate(() =>
       document.querySelectorAll('#wn-body .wn-memo button, #wn-body .wn-memo input, #wn-body .wn-memo textarea, #wn-body .wn-memo [contenteditable]').length), 0);
     await p.evaluate(() => document.querySelector('#wn-body .wn-memo').click()); await p.waitForTimeout(500);
