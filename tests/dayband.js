@@ -35,7 +35,7 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     const r = await p.evaluate(() => {
       const tl = document.getElementById('timeline');
       return {
-        three: tl.classList.contains('dh-3'),
+        three: tl.classList.contains('dh-3'), four: tl.classList.contains('dh-4'),
         bands: [...tl.querySelectorAll('.day-head')].map(h => {
           const vis = [...h.children].filter(c => getComputedStyle(c).display !== 'none');
           const tops = [...new Set(vis.map(c => Math.round(c.getBoundingClientRect().top)))];
@@ -68,10 +68,14 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     check(tag + ' · 잘린 숫자가 없다', r.bands.map(x => x.clipped), r.bands.map(() => 0));
     check(tag + ' · 수면 합은 한 번만 보인다', (heavy.text.join(' ').match(/(수면|Ngủ) \d/g) || []).length, 1);
     check(tag + ' · 띠 높이가 날마다 같다', new Set(r.bands.map(x => x.h)).size, 1);
-    check(tag + ' · 줄 수 ' + (r.three ? '3 (넘쳐서 내림)' : '2'), heavy.lines, r.three ? 3 : 2);
+    check(tag + ' · 줄 수 ' + (2 + (r.three ? 1 : 0) + (r.four ? 1 : 0)), heavy.lines, 2 + (r.three ? 1 : 0) + (r.four ? 1 : 0));
+    /* 2026-12-20 먹은 총량 = 수유 ml + 이유식 g */
+    check(tag + ' · 총량 = 수유 950 + 이유식 249', /(총|Tổng) 1199g/.test(heavy.text.join(' ')), true);
+    check(tag + ' · 이유식 없는 날 총량 = 수유', /(총|Tổng) 160g/.test(none.text.join(' ')), true);
+    check(tag + ' · 수유·이유식은 한 번만 보인다', (heavy.text.join(' ').match(/(수유|Bú) \d/g) || []).length, 1);
     if (lang === 'ko' && width === 390){
       check('한국어 390px 은 두 줄 그대로', r.three, false);
-      check('...윗줄은 먹은 것, 아랫줄은 잔 것', [/^수유 .* · 이유식 /.test(heavy.text[0]), /^수면 .*낮잠 .*밤잠 /.test(heavy.text[1])], [true, true]);
+      check('...윗줄은 먹은 것(총 · 수유 · 이유식), 아랫줄은 잔 것', [/^총 \d+g · 수유 .* · 이유식 /.test(heavy.text[0]), /^수면 .*낮잠 .*밤잠 /.test(heavy.text[1])], [true, true]);
     }
     if (lang === 'vi' && width === 390) check('베트남어 390px 은 세 줄', r.three, true);
   }

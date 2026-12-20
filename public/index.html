@@ -906,6 +906,12 @@
   .day-head .d-sleeptot{ display:none; grid-column:1 / -1; }
   .dh-3 .day-head .d-sleepsum{ display:none; }
   .dh-3 .day-head .d-sleeptot{ display:block; }
+  /* 먹은 총량(수유 ml + 이유식 g, 2026-12-20 "수유량이랑 이유식량 합쳐서 오늘
+     먹은 총량"). 윗줄에 총·수유·이유식이 다 안 들어가면(.dh-4) 윗줄엔 총만
+     남기고 수유·이유식은 제 줄로 */
+  .day-head .d-eatrow{ display:none; grid-column:1 / -1; }
+  .dh-4 .day-head .d-feedpart{ display:none; }
+  .dh-4 .day-head .d-eatrow{ display:block; }
   /* the two sleep totals share the second line, both pushed right */
   .day-head .d-sleeps{
     grid-column:1 / -1; display:flex; justify-content:flex-end; gap:12px;
@@ -5369,7 +5375,7 @@ ko: {
   trashEmpty:"지운 기록이 없어요", restoreBtn:"되돌리기", restoredToast:"기록을 되돌렸어요",
   deletedAtTpl:"{when}에 지움", notMine:"내가 적은 기록이 아니에요",
   avgNap:"하루 평균 낮잠", avgNight:"하루 평균 밤잠",
-  totalFeedDay:"수유", totalWean:"이유식", totalSleep:"수면", totalNap:"낮잠", totalNight:"밤잠",
+  totalFeedDay:"수유", totalWean:"이유식", totalAte:"총", totalSleep:"수면", totalNap:"낮잠", totalNight:"밤잠",
   emptyTimeline:"아직 기록이 없어요. 위 아이콘을 눌러 첫 기록을 남겨보세요.",
   noCustomTypes:"아직 커스텀 항목이 없어요",
   quickWordsTitle:"메모 퀵버튼 관리", qwAddPh:"자주 쓰는 문구 입력", noQuickWords:"등록된 문구가 없어요",
@@ -5700,7 +5706,7 @@ vi: {
   trashEmpty:"Chưa có mục nào bị xoá", restoreBtn:"Khôi phục", restoredToast:"Đã khôi phục mục này",
   deletedAtTpl:"Xoá lúc {when}", notMine:"Mục này không phải bạn ghi",
   avgNap:"TB ngủ ngày", avgNight:"TB ngủ đêm",
-  totalFeedDay:"Bú", totalWean:"Ăn dặm", totalSleep:"Ngủ", totalNap:"Ngủ ngày", totalNight:"Ngủ đêm",
+  totalFeedDay:"Bú", totalWean:"Ăn dặm", totalAte:"Tổng", totalSleep:"Ngủ", totalNap:"Ngủ ngày", totalNight:"Ngủ đêm",
   emptyTimeline:"Chưa có nhật ký nào. Nhấn biểu tượng phía trên để ghi mục đầu tiên.",
   noCustomTypes:"Chưa có mục tùy chỉnh nào",
   quickWordsTitle:"Quản lý nút nhanh ghi chú", qwAddPh:"Nhập cụm từ hay dùng", noQuickWords:"Chưa có cụm từ nào",
@@ -8981,8 +8987,8 @@ function fitDayHeads(container){
   container = container || document.getElementById('timeline');
   if (!container) return;
   container.classList.remove('dh-3');
-  /* 아랫줄(.d-sleeps)은 칸들이 줄 밖으로 밀려나는 식으로 넘친다 — 줄 자체도 잰다 */
-  var over = $$('.day-head .d-total, .day-head .d-sleeps', container).some(function(el){
+  container.classList.remove('dh-4');
+  var isOver = function(el){
     if (!(el.clientWidth > 0)) return false;
     if (el.scrollWidth > el.clientWidth + 1) return true;
     /* 오른쪽 정렬(flex-end) 줄은 왼쪽으로 넘친다 — scrollWidth 는 그걸 못 센다 */
@@ -8992,7 +8998,11 @@ function fitDayHeads(container){
       if (k.width && (k.left < r.left - 1 || k.right > r.right + 1)) return true;
     }
     return false;
-  });
+  };
+  /* 윗줄(총 · 수유 · 이유식)이 넘치면 수유·이유식을 제 줄로 */
+  if ($$('.day-head .d-top', container).some(isOver)) container.classList.add('dh-4');
+  /* 아랫줄(.d-sleeps)은 칸들이 줄 밖으로 밀려나는 식으로 넘친다 — 줄 자체도 잰다 */
+  var over = $$('.day-head .d-total, .day-head .d-sleeps', container).some(isOver);
   container.classList.toggle('dh-3', over);
 }
 window.addEventListener('resize', function(){ fitDayHeads(); measureDayBand(); });
@@ -9061,7 +9071,13 @@ function renderTimeline(){
     /* 윗줄은 먹은 것(수유 · 이유식), 아랫줄은 잔 것(수면 · 낮잠 · 밤잠) —
        "수유 이유식 / 수면 낮잠 밤잠 이렇게 두줄 나누는게 낫지 않아?"
        (2026-12-11). 아랫줄이 넘치면(베트남어) 수면 합만 따로 한 줄. */
-    html += '<div class="d-total right d-top">'+esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml + '</div>';
+    /* 먹은 총량 = 수유 ml + 이유식 g (1ml ≈ 1g 으로 더한다). 맨 앞에 —
+       "오늘 먹은 총량 얼마인지 날짜 띠배너에 보이게 해"(2026-12-20) */
+    var ateTotal = (Number(day.feedMl) || 0) + Math.round(weanG);
+    var feedPart = esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml;
+    html += '<div class="d-total right d-top"><span class="d-atesum">'+esc(t('totalAte'))+' <b>'+ateTotal+'g</b></span>' +
+      '<span class="d-feedpart"> <span class="d-sep">·</span> '+feedPart+'</span></div>';
+    html += '<div class="d-total right d-eatrow">'+feedPart+'</div>';
     html += '<div class="d-total right d-sleeptot">'+sleepSum+'</div>';
     html += '<div class="d-sleeps">';
     html += '<div class="d-total d-sleepsum">'+sleepSum+'</div>';
@@ -9077,7 +9093,7 @@ function renderTimeline(){
      밀어서 열어 둔 줄도 닫혔다. 위에서 잠시 빼 둔 스탑워치 띠만 제자리로. */
   if (container.__tlLast === html && container.querySelector('.day-group')){
     /* 숨은 탭에서 그려졌으면 잴 수 없었다 — 보일 때 다시 잰다 */
-    if (!container.classList.contains('dh-3')) fitDayHeads(container);
+    if (!container.classList.contains('dh-3') && !container.classList.contains('dh-4')) fitDayHeads(container);
     tuckActiveSlotUnderBand();
     return;
   }
@@ -13189,7 +13205,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261211f';
+var BUILD = '20261220a';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
