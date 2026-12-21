@@ -3805,7 +3805,8 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
 .wr-reader .wr-cal-head{padding-bottom:5px}
 .wr-reader .wr-cal-row{border:0}
 .wr-cal-row .wr-reader-date{min-height:47px;padding:1px 0 3px;gap:0}
-.wr-reader .wr-test .wi{width:17px;height:17px}
+.wr-reader .wr-test{width:100%;margin-top:2px}
+.wr-reader .wr-test .wi{width:34px;height:34px;max-width:100%}
 .wr-reader .wr-test img+span{display:none}
 .wr-reader .wr-link,.wr-reader .wr-list-head{
   width:calc(100% + 2 * var(--pad));margin:0 var(--bleed);padding:11px var(--pad);
@@ -13645,7 +13646,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221t';
+var BUILD = '20261221u';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
