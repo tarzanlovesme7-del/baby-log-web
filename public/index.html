@@ -3789,6 +3789,19 @@
   <!-- ============ TAB: RECORD ============ -->
   <section class="panel" id="tab-record" data-tab-panel>
 
+    <button type="button" class="announce-row" id="memo-open-btn" hidden>
+      <span class="a-emoji">📝</span>
+      <div class="a-body">
+        <div class="a-top">
+          <span class="a-label" data-i18n="memoLabel">메모</span>
+          <span class="a-count" id="memo-unread-count" hidden></span>
+          <span class="a-chev">›</span>
+        </div>
+        <div class="a-orig" id="memo-preview-orig"></div>
+        <div class="a-trans" id="memo-preview-trans" hidden></div>
+      </div>
+    </button>
+
     <div class="dash4" id="dash4"></div>
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
@@ -3807,19 +3820,6 @@
         </div>
         <button type="button" class="sb-btn" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
       </div>
-
-      <button type="button" class="announce-row" id="memo-open-btn">
-        <span class="a-emoji">📝</span>
-        <div class="a-body">
-          <div class="a-top">
-            <span class="a-label" data-i18n="memoLabel">메모</span>
-            <span class="a-count" id="memo-unread-count" hidden></span>
-            <span class="a-chev">›</span>
-          </div>
-          <div class="a-orig" id="memo-preview-orig"></div>
-          <div class="a-trans" id="memo-preview-trans" hidden></div>
-        </div>
-      </button>
 
       <!-- 밤잠이 진행 중일 때만. 새벽에 앱을 열면 엄지가 닿는 첫 자리라
            수유 배너보다 위에 둔다. -->
@@ -7176,6 +7176,14 @@ function awIcon(name){
    Custom types keep the emoji their owner picked: that one is their choice
    to make, not mine to override.
    ================================================================ */
+/* 두 개의 채운 도형 사이 여백이 작은 크기에서도 허리밴드를 구분한다. */
+function diaperGlyph(body, band){
+  return '<g stroke="none">' +
+    '<rect x="2" y="4" width="20" height="4" rx="1.5" fill="'+band+'"/>' +
+    '<path fill="'+body+'" d="M2.3 9.3h19.4v2.5c-3.9.5-6.5 3.6-7 7.8a11 11 0 0 1-5.4 0c-.5-4.2-3.1-7.3-7-7.8Z"/>' +
+    '</g>';
+}
+
 var TYPE_ICONS = {
   /* a bottle: teat, collar, body, measure marks. The first attempt was
      narrow enough to read as an aerosol can. */
@@ -7189,10 +7197,7 @@ var TYPE_ICONS = {
         '<path d="M2.6 11.9h13.2"/>' +
         '<ellipse data-solid cx="19.1" cy="6.5" rx="2.6" ry="1.8" transform="rotate(-46 19.1 6.5)"/>' +
         '<path d="M17.4 8.4L12.2 14.9"/>',
-  /* a nappy: waistband with its two fasteners, tapering to the leg holes.
-     Without the fasteners the shape alone read as a basket. */
-  diaper: '<path data-solid d="M4.8 5H19.2Q14.8 12 17.6 19.4H6.4Q9.2 12 4.8 5Z"/>' +
-          '<circle class="dot" cx="8.4" cy="7.4" r=".95"/><circle class="dot" cx="15.6" cy="7.4" r=".95"/>',
+  diaper: diaperGlyph('currentColor', 'currentColor'),
   /* the moon everyone already reads as sleep */
   sleep: '<path data-solid d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>',
   /* a rattle: ball, short neck, ring to hold. Drawn as a ball on a diagonal
@@ -7255,11 +7260,7 @@ var RECORD_COLOR_ICONS = {
     '<path fill="#FFC465" d="M4 12a5 5 0 0 1 6-5 4.6 4.6 0 0 1 6.7 5Z"/>' +
     '<path fill="#72A848" d="M2 11.2h20A10 10 0 0 1 15 20l-.4.9a1 1 0 0 1-1 .6h-3.2a1 1 0 0 1-1-.6L9 20a10 10 0 0 1-7-8.8"/>' +
     '<rect fill="#467C3C" x="1" y="10.6" width="22" height="2.1" rx="1"/>',
-  diaper:
-    '<path fill="#E0AB7B" d="M2 5a1.6 1.6 0 0 1 1.6-1.6h16.8A1.6 1.6 0 0 1 22 5v5.8c0 2-.5 4-1.7 5.6a8.4 8.4 0 0 1-3 2.7Q19 12 22 12c-5 0-6 5-6.7 8.2a15 15 0 0 1-6.6 0C8 16 6 12 2 12q4 1 4.8 7A10 10 0 0 1 2 11Z"/>' +
-    '<rect fill="#98674C" x="1.4" y="6" width="6.7" height="3.3" rx="1.6"/>' +
-    '<rect fill="#98674C" x="15.9" y="6" width="6.7" height="3.3" rx="1.6"/>' +
-    '<path fill="#fff" d="M12 16.2c-4.9-3.1-2.3-5.9 0-3.9 2.3-2 4.9.8 0 3.9"/>',
+  diaper: diaperGlyph('#C99269', '#A56F4C'),
   sleep:
     '<path fill="#8E79ED" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
     '<g transform="translate(17.3 5.4) scale(4.5)"><path fill="#FFBE39" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
@@ -7329,11 +7330,7 @@ var RECORD_SOLID_ICONS = {
     '</g>',
   wean:
     '<path fill="currentColor" d="M12 10l5-7q4-2 3.4 2L15 10ZM2 11.5h20q-1 8-8 9h-4q-7-1-8-9"/>',
-  diaper:
-    '<path fill="currentColor" d="M2 5a1.6 1.6 0 0 1 1.6-1.6h16.8A1.6 1.6 0 0 1 22 5v5.8c0 2-.5 4-1.7 5.6a8.4 8.4 0 0 1-3 2.7Q19 12 22 12c-5 0-6 5-6.7 8.2a15 15 0 0 1-6.6 0C8 16 6 12 2 12q4 1 4.8 7A10 10 0 0 1 2 11Z"/>' +
-    '<rect fill="#fff" x="1.4" y="6" width="6.7" height="3.3" rx="1.6"/>' +
-    '<rect fill="#fff" x="15.9" y="6" width="6.7" height="3.3" rx="1.6"/>' +
-    '<path fill="#fff" d="M12 16.2c-4.9-3.1-2.3-5.9 0-3.9 2.3-2 4.9.8 0 3.9"/>',
+  diaper: diaperGlyph('currentColor', 'currentColor'),
   sleep:
     '<path fill="currentColor" d="M11 2a.65.65 0 0 1 .7.95 8.9 8.9 0 0 0 9.6 12 .6.6 0 0 1 .6.8A10.2 10.2 0 1 1 11 2"/>' +
     '<g transform="translate(18 6) scale(4.4)"><path fill="currentColor" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
@@ -13370,7 +13367,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221f';
+var BUILD = '20261221g';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14871,7 +14868,6 @@ function updateMemoPreview(){
 
   var unread = unreadMemos();
   row.hidden = !unread.length;
-  syncAnnounceStack();
   syncMemoBadge();
   if (!unread.length) return;
 
@@ -14901,27 +14897,10 @@ function updateMemoPreview(){
     transEl.textContent = '';
   }
 }
-/* The stack carries the pull that tucks it under the header, so when
-   everything inside it is hidden the stack itself has to go — otherwise its
-   negative margin eats the top of the screen below it.
-
-   Two rows live in here — the memo preview and the next-feed estimate — and
-   each is asked about in the way that is true of it. (The stopwatch used to
-   be a third; it now rides under the date band in the log sheet instead.) */
+/* 출근 도장이나 수면 배너가 보일 때만 이 영역을 펼친다. */
 function syncAnnounceStack(){
   var stack = document.querySelector('.announce-stack');
-  if (!stack) return;
-  var memoRow = document.getElementById('memo-open-btn');
-  var sleepRow = document.getElementById('sleep-row');
-  var stampRow = document.getElementById('stamp-row');
-  /* 다음 수유는 아래 세 칸으로 내려갔고, 그 자리를 오늘 이유식 띠가 쓴다.
-     이걸 여기 빠뜨리면 — 메모도 없고 자는 중도 아니고 도장도 없는 날 —
-     식단이 멀쩡히 있어도 스택째로 숨어 띠가 안 보인다. 그 띠가 이유식
-     화면의 입구라 내니는 들어갈 길이 없어진다. */
-  var weanRow = document.getElementById('wean-row');
-  var anyVisible = (memoRow && !memoRow.hidden) || (weanRow && !weanRow.hidden) ||
-                   (sleepRow && !sleepRow.hidden) || (stampRow && !stampRow.hidden);
-  stack.hidden = !anyVisible;
+  if (stack) stack.hidden = !stack.querySelector(':scope > :not([hidden])');
 }
 /* A REPLY GETS EXACTLY ONE SHOT AT BEING TRANSLATED, and until now that was
    the whole story: it is translated once, right after it is posted, and if
