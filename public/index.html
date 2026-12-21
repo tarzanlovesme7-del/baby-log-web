@@ -748,6 +748,11 @@
      굵게 해서 구분한다 — 색이 아니라 두께로. */
 
   /* quick actions — single row, swipeable, icon + label only (no card chrome) */
+  .quick-actions{
+    margin-inline:calc(0px - var(--pad));
+    padding-inline:var(--pad);
+    border-block:1px solid var(--border);
+  }
   .qa-grid{
     display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; padding:14px 2px 12px;
     scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; overflow-anchor:none;
@@ -3843,7 +3848,7 @@
     </div>
 
     <!-- no heading over these: a row of labelled icons says what it is -->
-    <div>
+    <div class="quick-actions">
       <div class="qa-grid" id="qa-grid"></div>
     </div>
 
@@ -13367,7 +13372,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221g';
+var BUILD = '20261221h';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
