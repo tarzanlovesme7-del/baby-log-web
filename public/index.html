@@ -583,74 +583,30 @@
   .wn-ingredient{ max-width:100%; overflow-wrap:anywhere; }
   .wn-sep{ color:var(--wn-fg); margin-left:4px; }
 
-  /* 한 줄에 셋.
-     넷일 때는 칸이 79px이라 라벨과 꼬리말이 10.5px까지 내려갔다 — 화면에서
-     제일 작은 글자(빠른기록의 '분유' 15px)보다 작은 글자가 생기는 것이
-     문제였다. 똥을 빼고 셋으로 줄이니 칸이 130px이 되어, 한 줄을 지키면서도
-     아무것도 15px 밑으로 내려가지 않는다.
-     위아래 여백은 따로 주지 않는다 — 탭의 16px 안쪽 여백이 위를, 탭의
-     18px 줄간격이 아래를 맡는다. 여기에 또 패딩을 얹어서 들쑥날쑥했다. */
-  .dash4{
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-    margin-left:calc(var(--pad, 16px) * -1); margin-right:calc(var(--pad, 16px) * -1);
-    padding:0;
+  #tab-record{gap:0; padding-top:0; background:var(--surface);}
+  #tab-record .announce-stack{margin-top:0;}
+  #memo-open-btn{padding-block:8px; background:color-mix(in srgb, var(--memo-bg) 65%, var(--surface));}
+  #stool-notice{
+    display:flex; align-items:center; gap:8px; margin:0 -16px; padding:10px 18px;
+    font-size:14px; font-weight:530; color:var(--memo-fg);
+    background:color-mix(in srgb, #ff9f59 17%, var(--surface));
   }
-  /* 선을 뺐으니 글자가 칸의 왼쪽 끝에 붙어 설 이유도 없어졌다 — 가운데로. */
-  /* 아래 여백이 11px이던 때는 큰 글씨가 22px이라 칸이 그만큼 높았다. 글자를
-     17/12로 내리면서 칸이 10px쯤 낮아졌고, 같은 11px이 갑자기 넓어 보였다 —
-     빠른기록 줄과의 사이를 배포 전 리듬으로 되돌린다. */
-  .d4{ background:transparent; padding:10px 6px 2px; min-width:0; overflow:hidden;
-    text-align:center; border:0; font:inherit; color:inherit;
-    display:flex; flex-direction:column; align-items:center; gap:0;
-    border-radius:12px; }
-  /* 빠른기록의 '분유'와 같은 크기·굵기·색. 색을 넣어봤더니 네 칸이
-     저마다 소리를 질러서 정작 숫자가 안 보였다 — 색은 이모지가 맡는다. */
-  .d4-lab{ display:flex; align-items:center; justify-content:center; gap:4px;
-    font-size:var(--fs-label); font-weight:var(--fw-medium); color:var(--muted);
-    margin-bottom:5px; white-space:nowrap; position:relative; align-self:stretch; }
-  .d4-lab .d4-emo{ font-size:16px; line-height:1; flex:0 0 auto; }
-  /* 네 칸의 값은 같은 크기다. 긴 값만 줄이면("3:05"는 17px, "2시간 46분"은
-     14.5px) 중요도 차이로 읽히는데 실제로는 글자 수 차이일 뿐이다.
-     그래서 값 쪽을 짧게 만들고(똥은 시간만, 잠은 60분 넘으면 시간으로)
-     크기는 하나로 고정했다. */
-  /* 크기는 fitDash4()가 정한다. 세 칸이 언제나 같은 크기이되, 그중 가장
-     긴 값("11시간 59분 전")이 들어갈 만큼만 줄어든다. 고정값으로 두면
-     분을 떼거나(정보를 잃거나) 칸을 넘거나 둘 중 하나가 된다. */
-  /* 22px까지 올려 뒀더니 "25시간 6분 전"이 첫 화면에서 가장 큰 글자가 돼서,
-     그 아래 적힌 '그래서 몇 시냐'보다 먼저 눈에 걸렸다. 이 칸이 말하는 것은
-     숫자 하나지 제목이 아니다 — 위끝을 17px로 내린다. 라벨·꼬리말이 15px라
-     차이는 남고, 긴 값("25시간 6분 전")도 칸 안에 여유를 두고 선다. */
-  .d4-big{ font-size:var(--d4-big, 17px); font-weight:var(--fw-display); letter-spacing:-.03em;
-    line-height:1.16; color:var(--fg); white-space:nowrap;
-    font-variant-numeric:tabular-nums; }
-  /* 둘째 줄. 큰 글씨가 "얼마나 됐나", 이 줄이 "그래서 몇 시였나".
-     한 칸이 118px이라 "오후 7시 32분"이 들어가려면 줄바꿈을 허용해야 한다 —
-     자르면 시각이 반만 남는다. */
-  /* 두 줄이 되더라도 "2시간 46 / 분 전"처럼 낱말 가운데서 끊기면 안 된다 */
-  /* 둘째 줄을 본문 색 15px로 올려 뒀던 적이 있다(라벨과 구별하려고). 그런데
-     큰 글씨가 17px로 내려오면서 둘이 거의 같은 크기가 됐고, '기저귀 12시간
-     42분 전'이 한 줄을 넘겨 칸 높이를 밀었다. 위계는 큰 글씨가 이미 쥐고
-     있으므로 이 줄은 작게·회색·얇게 — 읽히되 소리내지 않는다. */
-  .d4-sub{ display:block; margin-top:3px; font-size:var(--d4-sub, var(--fs-micro));
-    font-weight:400; color:var(--muted); letter-spacing:-.01em;
-    line-height:1.35; word-break:keep-all; }
-  /* 수유 시각이 지났을 때. 바탕을 칠하면 회색 띠 위에 분홍 상자 하나가
-     떠서 그 칸만 다른 화면처럼 보인다 — 글자 색으로만 말한다. */
-  .d4.urgent .d4-big{ color:var(--danger-text); }
-  /* 누르면 열린다는 표시. 이유식 칸에만 붙는다 */
-  /* 가운데 정렬된 라벨을 밀어내지 않도록 흐름 밖에 세운다 */
-  /* 식단은 글자 없이 그림만. 한 줄에 셋, 여섯까지 전부, 그 위는 다섯 + "+n".
-     3열 격자라야 윗줄과 아랫줄이 세로로 맞는다 — flex-wrap은 어긋난다. */
-
-  /* wraps the memo band + next-feed band as one flex child of .panel, so the
-     panel's own `gap` doesn't insert a sliver between the two stacked bands */
-  /* Wraps the memo band + next-feed band as one flex child of .panel, so the
-     panel's own `gap` doesn't insert a sliver between the two stacked bands.
-     THE PULL LIVES HERE, not on the first row: the memo band is hidden
-     whenever there is nothing unread, and a pull that belonged to it would
-     leave a grey sliver above whichever band was left. */
-  .announce-stack{ display:flex; flex-direction:column; margin-top:-16px; }
-
+  .dash4{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    margin:0 -16px; padding:17px 9px 16px;
+  }
+  .d4{min-width:0; padding:0 5px; text-align:center;}
+  .d4-lab{
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    font-size:14px; font-weight:640; color:var(--muted); margin-bottom:6px;
+  }
+  .d4-big{
+    font-size:var(--d4-big,25px); font-weight:720; letter-spacing:-.04em;
+    line-height:1.16; color:var(--fg); font-variant-numeric:tabular-nums;
+  }
+  .d4-sub{display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35;}
+  .d4.urgent .d4-big{color:var(--danger-text);}
+  .announce-stack{display:flex;flex-direction:column;}
   /* memo preview — no box: a full-bleed color band, tap jumps to the memo tab */
   .announce-row{
     width:calc(100% + 32px); margin:0 -16px; display:flex; align-items:flex-start; gap:10px;
@@ -793,24 +749,24 @@
 
   /* quick actions — single row, swipeable, icon + label only (no card chrome) */
   .qa-grid{
-    display:flex; gap:16px; overflow-x:auto; overflow-y:hidden; padding:4px 2px 2px;
+    display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; padding:14px 2px 12px;
     scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; overflow-anchor:none;
   }
   .qa-grid::-webkit-scrollbar{ display:none; }
   .qa-btn{
-    flex:0 0 auto; width:64px; scroll-snap-align:start; background:transparent; border:0; padding:0;
-    display:flex; flex-direction:column; align-items:center; gap:8px; user-select:none;
+    flex:0 0 auto; width:58px; scroll-snap-align:start; background:transparent; border:0; padding:0;
+    display:flex; flex-direction:column; align-items:center; gap:6px; user-select:none;
     -webkit-user-select:none; touch-action:manipulation;
   }
   .qa-ico{
-    width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center;
     font-size:24px; line-height:1; transition:transform .15s ease;
   }
   /* the glyph sits inside the tinted tile with room around it */
   .qa-ico .ty-ico{ width:27px; height:27px; stroke-width:1.6; }
   .qa-btn:active .qa-ico{ transform:scale(.92); }
   .qa-btn.holding .qa-ico{ transform:scale(1.1); }
-  .qa-label{ font-size:var(--fs-label); font-weight:var(--fw-medium); text-align:center; line-height:1.2; color:var(--muted); }
+  .qa-label{ font-size:14px; font-weight:var(--fw-medium); text-align:center; line-height:1.2; color:var(--muted); }
   .qa-add .qa-ico{ background:var(--surface-2); color:var(--muted-2); font-size:22px; font-weight:var(--fw-strong); }
 
   /* timeline — a full-bleed white sheet that docks over the page canvas; the flat
@@ -818,7 +774,7 @@
   /* Date control for the log. Three months of records is roughly 150 screens
      of scrolling, so "scroll until you find the day" stopped being a way to
      find a day. */
-  .log-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:18px; }
+  .log-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
   .log-nav{ display:flex; align-items:center; gap:4px; }
   /* the growth calendar still steps a month at a time with these; the log
      dropped its own pair when the date chip took over */
@@ -859,16 +815,10 @@
   }
   #log-more{ margin-top:16px; }
 
-  /* ONE VERTICAL RHYTHM: 18px. The panel already puts 18 between the
-     dashboard and 빠른 기록; the white sheet used to add its own 16px margin
-     on top of that (34 above it), open with 22 inside, and give the 기록
-     bar only 10 underneath — four different gaps on one screen. Now the
-     sheet rides the panel's own 18, opens with 18, and the bar keeps 18
-     below, so every seam on the way down is the same size. */
   .timeline-section{
     --pad:18px;
     background:var(--surface); margin:0 -16px; flex:1;
-    padding:18px 18px calc(96px + env(safe-area-inset-bottom)); min-height:38vh;
+    padding:12px 18px calc(96px + env(safe-area-inset-bottom)); min-height:38vh;
   }
   /* There used to be a full-bleed rule between one day and the next, from
      back when the date was just a line of text. The date is a coloured band
@@ -881,72 +831,32 @@
      sticks under the app header while that day's records scroll past, so you
      always know which day you are looking at. --header-h is measured at
      runtime because the header's height moves with the safe-area inset. */
-  /* ALWAYS TWO LINES. On one line the totals wrapped or didn't depending on
-     how much Zio had eaten and how long the words were in that language, so
-     the band — which is stuck to the top of the screen while you scroll —
-     changed height as you passed from one day to the next. Two lines by
-     construction: date and the day's milk above, the two sleep totals below,
-     each cell on its own fixed line so nothing can ever reflow. */
   .day-head{
-    position:sticky; top:var(--header-h, 64px); z-index:10;
-    display:grid; grid-template-columns:auto 1fr; row-gap:2px; column-gap:10px;
-    /* the numbers all stack against the right edge, in one column of their
-       own — reading down "350ml / 2시간 58분 / 7시간 1분" is the point, and
-       that only works if they start from the same side */
-    /* full-bleed background, but the text inside lines up with the rows'
-       own 20px text column rather than sitting 2px to its left */
-    margin:0 -18px; padding:8px 20px;
-    background:var(--surface-2);
-    box-shadow:inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border);
+    position:sticky; top:var(--header-h,64px); z-index:10;
+    display:block; width:calc(100% + 36px); margin:0 -18px; padding:10px 20px;
+    background:color-mix(in srgb, var(--surface-2) 56%, var(--surface));
+    color:var(--fg); border:0; text-align:left; cursor:pointer; font:inherit;
+    font-variant-numeric:tabular-nums; min-height:44px;
   }
-  .day-head > *{
-    min-width:0; height:19px; line-height:19px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  .day-title{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700;}
+  .day-title::after{
+    content:""; width:7px; height:7px; margin-left:auto; flex:none;
+    border-right:1.5px solid var(--muted); border-bottom:1.5px solid var(--muted);
+    transform:rotate(225deg);
   }
-  .day-head .d-title{ font-size:var(--fs-label); font-weight:var(--fw-strong); color:var(--fg); letter-spacing:.2px; }
-  .day-head .d-total{
-    /* three numbers share the top line in two languages, so this is the one
-       place the caption size is a size smaller */
-    font-size:var(--fs-micro); color:var(--muted); font-variant-numeric:tabular-nums;
+  .day-brief{display:none; margin-left:auto; font-size:12px; font-weight:500; color:var(--muted); text-align:right;}
+  .day-details{
+    display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline;
+    gap:0 7px; margin-top:2px; font-size:13px; line-height:1.5; text-align:right; color:var(--muted);
   }
-  .day-head .d-sep{ opacity:.5; }
-  .day-head .d-total.right{ text-align:right; }
-  /* 수면 합은 보통 아랫줄 맨 앞(수면 · 낮잠 · 밤잠). 넘치면(.dh-3) 제 줄로 */
-  .day-head .d-sleeptot{ display:none; grid-column:1 / -1; }
-  .dh-3 .day-head .d-sleepsum{ display:none; }
-  .dh-3 .day-head .d-sleeptot{ display:block; }
-  /* 먹은 총량(수유 ml + 이유식 g, 2026-12-20 "수유량이랑 이유식량 합쳐서 오늘
-     먹은 총량"). 윗줄에 총·수유·이유식이 다 안 들어가면(.dh-4) 윗줄엔 총만
-     남기고 수유·이유식은 제 줄로 */
-  .day-head .d-eatrow{ display:none; grid-column:1 / -1; }
-  .dh-4 .day-head .d-feedpart{ display:none; }
-  .dh-4 .day-head .d-eatrow{ display:block; }
-  /* the two sleep totals share the second line, both pushed right */
-  .day-head .d-sleeps{
-    grid-column:1 / -1; display:flex; justify-content:flex-end; gap:12px;
-    min-width:0; height:19px; line-height:19px;
-  }
-  .day-head .d-sleeps .d-total{ flex:0 1 auto; }
-  .day-head .d-total b{ color:var(--fg); font-weight:var(--fw-strong); }
-  /* NARROW PHONES, IN VIETNAMESE. "22시간 20분" is "22 giờ 20 phút" — the
-     same fact, half again as wide — and adding the day's total sleep beside
-     the milk put three figures on one line. On a 320px screen (or hers with
-     the display scale turned up) the heaviest day ran 17px past the end of
-     its cell, where the ellipsis quietly ate the number. Every cell here is
-     nowrap, so this never showed as a wrap or a pushed layout; it just went
-     missing. One point smaller and two pixels tighter buys back more than
-     the worst day needs. */
-  @media (max-width: 360px){
-    .day-head{ column-gap:8px; }
-    .day-head .d-total{ font-size:11px; }
-    .day-head .d-sleeps{ gap:10px; }
-  }
-  /* An SE, or a modern phone with the display scale at its largest. At 11px
-     the heaviest Vietnamese day still landed with nothing to spare, and
-     "nothing to spare" is not fitting — a rounding difference on a real
-     phone is enough to start eating the number. */
-  @media (max-width: 340px){
-    .day-head .d-total{ font-size:10px; }
+  .day-details strong{color:var(--fg); font-weight:700;}
+  .day-head[aria-expanded=false] .day-details{display:none;}
+  .day-head[aria-expanded=false] .day-brief{display:inline;}
+  .day-head[aria-expanded=false] .day-title::after{transform:rotate(45deg); margin-left:0;}
+  @media(max-width:375px){
+    .day-head{padding-inline:12px;}
+    .day-head[aria-expanded=false] .day-title{font-size:12px; gap:4px;}
+    .day-details{font-size:12px; gap:0 5px;}
   }
   /* swipe-to-delete: .entry-row translates over a red delete layer sitting behind it.
      Square, edge-to-edge: rounding it made the red read as a floating pill with a
@@ -2491,6 +2401,11 @@
     fill:none; stroke:currentColor; stroke-width:1.7;
     stroke-linecap:round; stroke-linejoin:round;
   }
+
+  .ty-ico.record-icon{ stroke:none; }
+  .qa-ico .record-icon{ width:34px; height:34px; }
+  .e-icon .record-icon{ width:21px; height:21px; }
+  .dash-icon{ display:inline-flex; width:19px; height:19px; }
   .ty-ico circle.dot{ fill:currentColor; stroke:none; }
   /* SOFT FILL. Filling a line drawing outright blots out the detail that
      makes it readable — the bear loses its face, the bottle its measure
@@ -3874,10 +3789,8 @@
   <!-- ============ TAB: RECORD ============ -->
   <section class="panel" id="tab-record" data-tab-panel>
 
-    <!-- memo + next-feed estimate: stacked full-bleed bands, one wrapper so the
-         panel's own flex `gap` doesn't open a sliver between them — the two
-         read as one continuous strip. memo sits first (right under the header,
-         the first thing seen on open), next-feed estimate directly beneath it. -->
+    <div class="dash4" id="dash4"></div>
+    <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
       <!-- 아침 출근 도장. 내니 폰에서만, 06:00~08:00에만, 기록 화면 맨 위에.
            도장 하나 찍으러 급여 탭까지 들어갈 이유가 없다. 찍으면 사라지고,
@@ -3928,10 +3841,6 @@
       </div>
 
     </div>
-
-    <!-- 세 칸: 다음 수유 · 마지막 잠 · 마지막 똥.
-         칸마다 큰 글씨 하나(얼마나 됐나)와 작은 글씨 하나(그래서 몇 시였나). -->
-    <div class="dash4" id="dash4"></div>
 
     <!-- no heading over these: a row of labelled icons says what it is -->
     <div>
@@ -5289,8 +5198,9 @@ ko: {
   wnExtraQty:"수량", wnRemoveExtra:"이 줄 빼기",
 
   addNew:"항목 추가",
-  dashFeedNext:"다음 수유", dashSleepLast:"마지막 잠", dashPoopLast:"마지막 똥",
-  dashSleptTpl:"{n} 잤음", dashDiaperTpl:"기저귀 {n} 전", dashAgo:"전", dashNth:"째",
+  dashFeedNext:"다음 수유", dashSolidsNext:"다음 이유식", dashLastBottle:"마지막 수유",
+  dashTomorrow:"내일", dashNow:"지금", dashAwake:"깬 지", dashSince:"{time}부터",
+  dashSleptTpl:"직전 수면 {n}", dashStoolElapsed:"마지막 대변 기록 후 {n} 경과", dashNth:"째",
   dashAsleep:"자는 중", dashAfter:"후", wnBandLabel:"이유식", wnNewTag:"첫 재료",
   wnStageEarly:"초기 이유식", wnStageMid:"중기 이유식", wnStageLate:"후기 이유식", wnStageDone:"완료기 이유식",
   wnUntilTpl:"{d}일까지 같은 식단",
@@ -5621,8 +5531,9 @@ vi: {
      one line — so the row of labels came out ragged even though the grid rows
      themselves were aligned. The classifier (Lần/Giấc) is what got dropped:
      "Bú gần nhất" says the same thing. */
-  dashFeedNext:"Cữ bú tiếp", dashSleepLast:"Ngủ gần nhất", dashPoopLast:"Ị gần nhất",
-  dashSleptTpl:"ngủ {n}", dashDiaperTpl:"thay tã {n} trước", dashAgo:"trước", dashNth:"",
+  dashFeedNext:"Cữ bú tiếp", dashSolidsNext:"Bữa ăn dặm tiếp", dashLastBottle:"Cữ bú cuối",
+  dashTomorrow:"Ngày mai", dashNow:"Bây giờ", dashAwake:"Đã thức", dashSince:"Từ {time}",
+  dashSleptTpl:"Giấc trước {n}", dashStoolElapsed:"Lần cuối bé đi ị cách đây {n}", dashNth:"",
   dashAsleep:"Đang ngủ", dashAfter:"nữa", wnBandLabel:"Ăn dặm", wnNewTag:"Mới",
   wnStageEarly:"Ăn dặm giai đoạn đầu", wnStageMid:"Ăn dặm giai đoạn giữa", wnStageLate:"Ăn dặm giai đoạn cuối", wnStageDone:"Ăn dặm hoàn thiện",
   wnUntilTpl:"Giống nhau đến ngày {d}",
@@ -7330,9 +7241,167 @@ var TYPE_ICONS = {
 };
 /* One icon, wherever an icon goes. `cls` is the box it sits in — the same
    markup serves the quick tile, the log row, the dashboard and the bar. */
+/* 기록 화면 전용. 작은 타임라인 아이콘은 항목 색상을 상속한다. */
+var RECORD_COLOR_ICONS = {
+  feed:
+    '<g transform="rotate(30 12 12)"><path fill="#FFB23C" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
+    '<path fill="#F7A775" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
+    '<rect fill="#4BA3AC" x="6.5" y="5.6" width="11" height="2.9" rx="1.4"/>' +
+    '<rect fill="#fff" x="6.5" y="12" width="5" height="1.45" rx="0.7"/>' +
+    '<rect fill="#fff" x="6.5" y="15.5" width="3.7" height="1.45" rx="0.7"/>' +
+    '</g>',
+  wean:
+    '<path fill="#de9558" d="M12 13l5.4-9a2 2 0 1 1 3.2 2.4L14 14Z"/>' +
+    '<path fill="#FFC465" d="M4 12a5 5 0 0 1 6-5 4.6 4.6 0 0 1 6.7 5Z"/>' +
+    '<path fill="#72A848" d="M2 11.2h20A10 10 0 0 1 15 20l-.4.9a1 1 0 0 1-1 .6h-3.2a1 1 0 0 1-1-.6L9 20a10 10 0 0 1-7-8.8"/>' +
+    '<rect fill="#467C3C" x="1" y="10.6" width="22" height="2.1" rx="1"/>',
+  diaper:
+    '<path fill="#E0AB7B" d="M2 5a1.6 1.6 0 0 1 1.6-1.6h16.8A1.6 1.6 0 0 1 22 5v5.8c0 2-.5 4-1.7 5.6a8.4 8.4 0 0 1-3 2.7Q19 12 22 12c-5 0-6 5-6.7 8.2a15 15 0 0 1-6.6 0C8 16 6 12 2 12q4 1 4.8 7A10 10 0 0 1 2 11Z"/>' +
+    '<rect fill="#98674C" x="1.4" y="6" width="6.7" height="3.3" rx="1.6"/>' +
+    '<rect fill="#98674C" x="15.9" y="6" width="6.7" height="3.3" rx="1.6"/>' +
+    '<path fill="#fff" d="M12 16.2c-4.9-3.1-2.3-5.9 0-3.9 2.3-2 4.9.8 0 3.9"/>',
+  sleep:
+    '<path fill="#8E79ED" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
+    '<g transform="translate(17.3 5.4) scale(4.5)"><path fill="#FFBE39" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
+    '</g><circle fill="#bab4f7" cx="17" cy="16.5" r="4"/>' +
+    '<rect fill="#bab4f7" x="10" y="16" width="13" height="5" rx="2.5"/>',
+  play:
+    '<rect fill="#FFAC47" x="10.5" y="1" width="3" height="5" rx="1.5"/>' +
+    '<rect fill="#FFAC47" x="7" y="4" width="10" height="5" rx="2.5"/>' +
+    '<rect fill="#50C6BA" x="4.5" y="9" width="15" height="5.5" rx="2.75"/>' +
+    '<rect fill="#4D9DF7" x="2" y="14.5" width="20" height="6.5" rx="3.25"/>',
+  tummy:
+    '<circle fill="#F8AE76" cx="7" cy="8" r="4.6"/>' +
+    '<path fill="#EF738B" d="M4.5 17Q8 12 12 12h3.5l3.2-4q3-2 3.6 1l-3.6 7q-1 2-4 2H5Z"/>' +
+    '<rect fill="#CE4071" x="1" y="16" width="10" height="3.4" rx="1.6"/>',
+  massage:
+    '<path fill="#E96E9C" d="M2 9q0-2.6 2.5-1l1 4V5a1.4 1.4 0 0 1 2.8 0v6h.7V3a1.5 1.5 0 0 1 3 0v8h.7V4a1.5 1.5 0 0 1 3 0v7h.7V6a1.5 1.5 0 0 1 3 0v8a8 8 0 0 1-16 1Z"/>' +
+    '<g transform="translate(11.9 15.5) scale(4)"><path fill="#fff" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
+    '</g>',
+  bath:
+    '<circle fill="#83DDE9" cx="6" cy="9" r="2.8"/>' +
+    '<circle fill="#529BEA" cx="11.6" cy="6.3" r="3.1"/>' +
+    '<circle fill="#83DDE9" cx="17.5" cy="9" r="2.1"/>' +
+    '<rect fill="#83DDE9" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
+    '<path fill="#31BBD4" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
+    '<rect fill="#31BBD4" x="6" y="19" width="2.5" height="3" rx="1"/>' +
+    '<rect fill="#31BBD4" x="15" y="19" width="2.5" height="3" rx="1"/>',
+  outing:
+    '<path fill="#30B179" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
+    '<path fill="#94DDB2" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
+    '<circle fill="#497870" cx="6.5" cy="20" r="2.3"/>' +
+    '<circle fill="#497870" cx="15" cy="20" r="2.3"/>',
+  probiotic:
+    '<path fill="#1CB497" d="M12 1Q4 10 4 14a8 8 0 0 0 16 0q0-4-8-13"/>' +
+    '<rect fill="#fff" x="10.7" y="10" width="2.6" height="9" rx="1"/>' +
+    '<rect fill="#fff" x="7.5" y="13.2" width="9" height="2.6" rx="1"/>',
+  nose:
+    '<g transform="rotate(40 12 12)"><path fill="#96D3EE" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
+    '<rect fill="#317DD3" x="7" y="8" width="10" height="3" rx="1.4"/>' +
+    '<circle fill="#68ABEB" cx="12" cy="16" r="6.6"/>' +
+    '</g>',
+  nails:
+    '<circle fill="#F5AB16" cx="6" cy="17.7" r="4.3"/>' +
+    '<circle fill="#F5AB16" cx="18" cy="17.7" r="4.3"/>' +
+    '<circle fill="#fff" cx="6" cy="17.7" r="2"/>' +
+    '<circle fill="#fff" cx="18" cy="17.7" r="2"/>' +
+    '<path fill="#7386A3" d="M6 1 19 15h-4L6 6Z"/>' +
+    '<path fill="#7386A3" d="M18 1 5 15h4l9-9Z"/>',
+  temp:
+    '<g transform="rotate(32 12 12)"><rect fill="#F8B6A6" x="8" y="1" width="8" height="17" rx="4"/>' +
+    '<circle fill="#F96965" cx="12" cy="17" r="5.4"/>' +
+    '<rect fill="#F96965" x="10.4" y="5" width="3.2" height="13" rx="1.6"/>' +
+    '<circle fill="#fff" cx="12" cy="17" r="2"/>' +
+    '</g>',
+  med:
+    '<g transform="rotate(43 12 12)"><rect fill="#3CBB8C" x="6" y="1" width="12" height="22" rx="6"/>' +
+    '<path fill="#9CE6B2" d="M6 12h12v5a6 6 0 1 1-12 0Z"/>' +
+    '<rect fill="#fff" x="6" y="11" width="12" height="1.6" rx="0.2"/>' +
+    '</g>'
+};
+var RECORD_SOLID_ICONS = {
+  feed:
+    '<g transform="rotate(30 12 12)"><path fill="currentColor" d="M8 9.5h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
+    '<path fill="currentColor" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
+    '<rect fill="currentColor" x="6.5" y="5.6" width="11" height="2.9" rx="1.4"/>' +
+    '<rect fill="#fff" x="6.5" y="12" width="5" height="1.45" rx="0.7"/>' +
+    '<rect fill="#fff" x="6.5" y="15.5" width="3.7" height="1.45" rx="0.7"/>' +
+    '</g>',
+  wean:
+    '<path fill="currentColor" d="M12 10l5-7q4-2 3.4 2L15 10ZM2 11.5h20q-1 8-8 9h-4q-7-1-8-9"/>',
+  diaper:
+    '<path fill="currentColor" d="M2 5a1.6 1.6 0 0 1 1.6-1.6h16.8A1.6 1.6 0 0 1 22 5v5.8c0 2-.5 4-1.7 5.6a8.4 8.4 0 0 1-3 2.7Q19 12 22 12c-5 0-6 5-6.7 8.2a15 15 0 0 1-6.6 0C8 16 6 12 2 12q4 1 4.8 7A10 10 0 0 1 2 11Z"/>' +
+    '<rect fill="#fff" x="1.4" y="6" width="6.7" height="3.3" rx="1.6"/>' +
+    '<rect fill="#fff" x="15.9" y="6" width="6.7" height="3.3" rx="1.6"/>' +
+    '<path fill="#fff" d="M12 16.2c-4.9-3.1-2.3-5.9 0-3.9 2.3-2 4.9.8 0 3.9"/>',
+  sleep:
+    '<path fill="currentColor" d="M11 2a.65.65 0 0 1 .7.95 8.9 8.9 0 0 0 9.6 12 .6.6 0 0 1 .6.8A10.2 10.2 0 1 1 11 2"/>' +
+    '<g transform="translate(18 6) scale(4.4)"><path fill="currentColor" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
+    '</g>',
+  play:
+    '<rect fill="currentColor" x="2" y="12" width="9" height="9" rx="2"/>' +
+    '<rect fill="currentColor" x="13" y="12" width="9" height="9" rx="2"/>' +
+    '<path fill="currentColor" d="M5 10 11 2q1-1 2 0l6 8Z"/>',
+  tummy:
+    '<circle fill="currentColor" cx="7" cy="8" r="4.6"/>' +
+    '<path fill="currentColor" d="M4.5 17Q8 12 12 12h3.5l3.2-4q3-2 3.6 1l-3.6 7q-1 2-4 2H5Z"/>' +
+    '<rect fill="currentColor" x="1" y="16" width="10" height="3.4" rx="1.6"/>',
+  massage:
+    '<path fill="currentColor" d="M2 9q0-2.6 2.5-1l1 4V5a1.4 1.4 0 0 1 2.8 0v6h.7V3a1.5 1.5 0 0 1 3 0v8h.7V4a1.5 1.5 0 0 1 3 0v7h.7V6a1.5 1.5 0 0 1 3 0v8a8 8 0 0 1-16 1Z"/>' +
+    '<g transform="translate(11.9 15.5) scale(4)"><path fill="#fff" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
+    '</g>',
+  bath:
+    '<circle fill="currentColor" cx="6" cy="9" r="2.8"/>' +
+    '<circle fill="currentColor" cx="11.6" cy="6.3" r="3.1"/>' +
+    '<circle fill="currentColor" cx="17.5" cy="9" r="2.1"/>' +
+    '<rect fill="currentColor" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
+    '<path fill="currentColor" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
+    '<rect fill="currentColor" x="6" y="19" width="2.5" height="3" rx="1"/>' +
+    '<rect fill="currentColor" x="15" y="19" width="2.5" height="3" rx="1"/>',
+  outing:
+    '<path fill="currentColor" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
+    '<path fill="currentColor" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
+    '<circle fill="currentColor" cx="6.5" cy="20" r="2.3"/>' +
+    '<circle fill="currentColor" cx="15" cy="20" r="2.3"/>',
+  probiotic:
+    '<path fill="currentColor" d="M12 1Q4 10 4 14a8 8 0 0 0 16 0q0-4-8-13"/>' +
+    '<rect fill="#fff" x="10.7" y="10" width="2.6" height="9" rx="1"/>' +
+    '<rect fill="#fff" x="7.5" y="13.2" width="9" height="2.6" rx="1"/>',
+  nose:
+    '<g transform="rotate(40 12 12)"><path fill="currentColor" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
+    '<rect fill="currentColor" x="7" y="8" width="10" height="3" rx="1.4"/>' +
+    '<circle fill="currentColor" cx="12" cy="16" r="6.6"/>' +
+    '</g>',
+  nails:
+    '<circle fill="currentColor" cx="6" cy="17.7" r="4.3"/>' +
+    '<circle fill="currentColor" cx="18" cy="17.7" r="4.3"/>' +
+    '<circle fill="#fff" cx="6" cy="17.7" r="2"/>' +
+    '<circle fill="#fff" cx="18" cy="17.7" r="2"/>' +
+    '<path fill="currentColor" d="M6 1 19 15h-4L6 6Z"/>' +
+    '<path fill="currentColor" d="M18 1 5 15h4l9-9Z"/>',
+  temp:
+    '<g transform="rotate(32 12 12)"><rect fill="currentColor" x="8" y="1" width="8" height="17" rx="4"/>' +
+    '<circle fill="currentColor" cx="12" cy="17" r="5.4"/>' +
+    '<rect fill="currentColor" x="10.4" y="5" width="3.2" height="13" rx="1.6"/>' +
+    '<circle fill="#fff" cx="12" cy="17" r="2"/>' +
+    '</g>',
+  med:
+    '<g transform="rotate(43 12 12)"><rect fill="currentColor" x="6" y="1" width="12" height="22" rx="6"/>' +
+    '<path fill="currentColor" d="M6 12h12v5a6 6 0 1 1-12 0Z"/>' +
+    '<rect fill="#fff" x="6" y="11" width="12" height="1.6" rx="0.2"/>' +
+    '</g>'
+};
 function typeIconHtml(meta, cls, styleAttr){
   var box = cls ? ' class="'+cls+'"' : '';
   var sty = styleAttr ? ' style="'+styleAttr+'"' : '';
+  var recordIcon;
+  if (meta && !meta.isCustom){
+    if (cls === 'qa-ico' || cls === 'dash-icon') recordIcon = RECORD_COLOR_ICONS[meta.id];
+    if (cls === 'e-icon') recordIcon = RECORD_SOLID_ICONS[meta.id];
+  }
+  if (recordIcon){
+    return '<span'+box+sty+'><svg class="ty-ico record-icon" viewBox="0 0 24 24" aria-hidden="true">'+recordIcon+'</svg></span>';
+  }
   var g = meta && TYPE_ICONS[meta.id];
   /* a custom type carries its glyph key where an emoji used to live */
   if (!g && meta && typeof meta.emoji === 'string' && meta.emoji.indexOf('ico:') === 0)
@@ -7975,15 +8044,6 @@ function lastOfType(entries, matcher, basis){
   });
   return best;
 }
-/* ── 첫 화면 네 칸 ─────────────────────────────────────────────────
-   수유 · 이유식 · 똥 · 잠. 영역마다 값 하나와 꼬리말 하나뿐이다.
-   1초에 한 번 돈다. 세 칸이던 시절 매 틱마다 innerHTML을 다시 쓰다가
-   화면 위쪽 탭이 끈적해졌던 적이 있어서, 껍데기는 한 번만 만들고
-   달라진 글자만 갈아끼운다. */
-/* 분은 떼지 않는다. 지오의 깨시가 한 시간 반이라, "1시간 후"와
-   "1시간 30분 후"는 다른 말이다 — 반올림하면 이 화면을 보는 이유가 사라진다.
-   대신 글자가 칸을 넘지 않도록 아래 fitDash4()가 세 칸의 크기를 함께 줄인다.
-   ("3시간 0분"은 사람이 쓰는 말이 아니라 그때만 분을 뗀다) */
 function dashSpan(min){
   var h = Math.floor(min / 60), m = min % 60;
   if (h <= 0) return m + t('minShort');
@@ -8015,87 +8075,124 @@ function dashFeedCell(nowMs){
   return { big: t('dashDash'), sub: '', urgent: false };
 }
 
-/* 큰 글씨는 마지막 잠이 끝난 뒤로 흐른 시간, 작은 글씨는 그 잠이 얼마였나.
-   자고 있는 중이면 둘 다 바뀐다 — "자는 중"이 먼저다. */
-function dashSleepCell(entries, nowMs){
+/* 식사 간격은 시작 시각 기준. 늦게 입력한 기록도 시간순으로 다시 계산한다. */
+function nextMealSlot(entries, nowMs){
+  var morning = new Date(nowMs);
+  morning.setHours(7, 0, 0, 0);
+  var evening = new Date(morning);
+  evening.setHours(19);
+  var start = startOfDayMs(nowMs);
+  var meals = [], recentSolids = false;
+  entries.forEach(function(e){
+    if (e.type !== 'feed' && e.type !== 'wean') return;
+    var time = Date.parse(e.start);
+    if (!isFinite(time) || time > nowMs) return;
+    if (e.type === 'wean' && time >= start - 7 * 86400000) recentSolids = true;
+    if (time >= start) meals.push({ type:e.type, time:time });
+  });
+  /* 다른 방식으로 설정한 분유 전용 계획은 이유식 기록과 식단이 없을 때 사용한다. */
+  if (!recentSolids && !weanDay(toDateValue(nowMs)) && appState.feedPlan){
+    var plan = readFeedPlan();
+    if (plan.mode !== 'fixed' || plan.times.join() !== FEED_PLAN_FALLBACK.times.join()) return null;
+  }
+  /* 같은 끼니를 나눠 기록해도 다음 차례가 두 번 넘어가지 않게 한다. */
+  var sequence = ['feed','wean','feed','wean','feed'];
+  var step = 0, lastTime = 0;
+  meals.sort(function(a,b){ return a.time - b.time; });
+  for (var i = 0; i < meals.length; i++){
+    var meal = meals[i];
+    if (meal.type === 'feed' && meal.time >= evening.getTime()){
+      morning.setDate(morning.getDate()+1);
+      return { type:'feed', time:morning.getTime(), tomorrow:true };
+    }
+    if (meal.type === 'feed' && meal.time >= dayMsAt(start, 15*60)){
+      step = sequence.length;
+    } else if (meal.type === sequence[step]){
+      lastTime = meal.time;
+      step++;
+    } else if (meal.type === 'wean' && step === 0){
+      lastTime = meal.time;
+      step = 2;
+    }
+  }
+  if (!step) return { type:'feed', time:morning.getTime() };
+  var target = lastTime + 120 * 60000;
+  if (step === sequence.length || target >= evening.getTime()){
+    return { type:'feed', time:evening.getTime(), final:true };
+  }
+  return { type:sequence[step], time:target };
+}
+function mealCell(entries, nowMs){
+  var slot = nextMealSlot(entries, nowMs);
+  if (!slot) return { icon:'feed', lab:t('dashFeedNext'), v:dashFeedCell(nowMs) };
+  var label = slot.type === 'wean' ? t('dashSolidsNext') : t('dashFeedNext');
+  var sub = fmtTime(new Date(slot.time).toISOString());
+  if (slot.tomorrow) sub = t('dashTomorrow') + ' ' + sub;
+  if (slot.final){
+    label = t('dashLastBottle');
+    sub = '19:00–20:00';
+  }
+  var minutes = Math.ceil((slot.time - nowMs) / 60000);
+  var overdue = nowMs >= slot.time + (slot.final ? 61 : 1) * 60000;
+  var big = minutes > 0 ? dashSpan(minutes) + ' ' + t('dashAfter') : t('dashNow');
+  return { icon:slot.type, lab:label, v:{ big:overdue ? t('dashFeedDue') : big, sub:sub, urgent:overdue } };
+}
+function sleepCell(entries, nowMs){
   var open = openAnySleep(nowMs);
   if (open){
-    var m1 = Math.max(0, Math.round((nowMs - new Date(open.start).getTime()) / 60000));
-    return { big: dashSpan(m1) + t('dashNth'), sub: t('dashAsleep') };
+    var duration = Math.round((nowMs - Date.parse(open.start)) / 60000);
+    return { icon:'sleep', lab:t('dashAsleep'), v:{
+      big:dashSpan(duration) + t('dashNth'),
+      sub:t('dashSince').replace('{time}', fmtTime(open.start))
+    }};
   }
   var last = lastOfType(entries, function(e){ return e.type === 'sleep'; }, 'end');
-  if (!last) return { big: t('dashDash'), sub: '' };
-  var ago = Math.max(0, Math.round((nowMs - new Date(refTimeOf(last, 'end')).getTime()) / 60000));
-  var len = Math.max(0, Math.round(
-    (new Date(refTimeOf(last, 'end')).getTime() - new Date(last.start).getTime()) / 60000));
-  return { big: dashSpan(ago) + ' ' + t('dashAgo'),
-           sub: len ? t('dashSleptTpl').replace('{n}', dashSpan(len)) : '' };
+  var value = { big:t('dashDash'), sub:'' };
+  if (last){
+    var end = Date.parse(refTimeOf(last, 'end'));
+    value.big = fmtDur(Math.max(0, nowMs - end));
+    if (end > Date.parse(last.start)) value.sub = t('dashSleptTpl').replace('{n}', fmtDur(end-Date.parse(last.start)));
+  }
+  return { icon:'sleep', lab:t('dashAwake'), v:value };
+}
+function renderStoolNotice(entries, nowMs){
+  var notice = document.getElementById('stool-notice');
+  var last = lastOfType(entries, function(e){
+    return e.type === 'diaper' && (e.diaper === 'dirty' || e.diaper === 'both') &&
+      Date.parse(refTimeOf(e,'end')) <= nowMs;
+  }, 'end');
+  var elapsed = last ? nowMs - Date.parse(refTimeOf(last, 'end')) : 0;
+  notice.hidden = elapsed < 86400000;
+  if (notice.hidden) return;
+  var text = t('dashStoolElapsed').replace('{n}', dashSpan(Math.floor(elapsed/60000)));
+  if (notice.textContent !== text){
+    notice.innerHTML = typeIconHtml(typeMeta('diaper'), 'dash-icon') + '<span>' + esc(text) + '</span>';
+  }
 }
 
-/* 큰 글씨는 마지막 똥, 작은 글씨는 소변까지 포함한 마지막 기저귀 교체.
-   내니에게 넘길 때 "방금 갈았어요"가 여기서 보여야 한다. */
-function dashPoopCell(entries, nowMs){
-  function lastOf(f){
-    return entries.filter(f).sort(function(a, b){
-      return new Date(refTimeOf(b, 'end')) - new Date(refTimeOf(a, 'end'));
-    })[0] || null;
-  }
-  var poop = lastOf(function(e){
-    return e.type === 'diaper' && (e.diaper === 'dirty' || e.diaper === 'both'); });
-  var any = lastOf(function(e){ return e.type === 'diaper'; });
-  var sub = '';
-  if (any){
-    var m = Math.max(0, Math.round((nowMs - new Date(refTimeOf(any, 'end')).getTime()) / 60000));
-    sub = t('dashDiaperTpl').replace('{n}', dashSpan(m));
-  }
-  if (!poop) return { big: t('dashDash'), sub: sub };
-  var ago = Math.max(0, Math.round((nowMs - new Date(refTimeOf(poop, 'end')).getTime()) / 60000));
-  return { big: dashSpan(ago) + ' ' + t('dashAgo'), sub: sub };
-}
-
-var dash4Built = false, dash4Last = {};
 function renderDash4(){
   var row = document.getElementById('dash4');
-  if (!row) return;
-  var nowMs = Date.now();
+  var now = Date.now();
   var entries = readEntries();
-
-  var cells = [
-    { k: 'feed',  emo: '\u{1F37C}', lab: t('dashFeedNext'),  v: dashFeedCell(nowMs) },
-    { k: 'sleep', emo: '\u{1F634}', lab: t('dashSleepLast'), v: dashSleepCell(entries, nowMs) },
-    { k: 'poop',  emo: '\u{1F4A9}', lab: t('dashPoopLast'),  v: dashPoopCell(entries, nowMs) }
-  ];
-
-  if (!dash4Built || row.childElementCount !== cells.length){
-    row.innerHTML = cells.map(function(c){
-      return '<div class="d4" data-d4="' + c.k + '">' +
-        '<span class="d4-lab"><span class="d4-emo">' + c.emo + '</span><span></span></span>' +
-        '<span class="d4-body"></span></div>';
-    }).join('');
-    dash4Built = true; dash4Last = {};
+  var cells = [mealCell(entries, now), sleepCell(entries, now)];
+  renderStoolNotice(entries, now);
+  var markup = cells.map(function(cell, index){
+    var key = index === 0 ? 'feed' : 'sleep';
+    var value = cell.v;
+    return '<div class="d4'+(value.urgent ? ' urgent' : '')+'" data-d4="'+key+'">' +
+      '<span class="d4-lab">'+typeIconHtml(typeMeta(cell.icon), 'dash-icon')+esc(cell.lab)+'</span>' +
+      '<span class="d4-big">'+esc(value.big)+'</span>' +
+      (value.sub ? '<span class="d4-sub">'+esc(value.sub)+'</span>' : '') + '</div>';
+  }).join('');
+  if (row.__dashboard !== markup){
+    row.innerHTML = markup;
+    row.__dashboard = markup;
   }
-
-  cells.forEach(function(c, i){
-    var el = row.children[i];
-    var labEl = el.firstChild.children[1];
-    if (labEl.textContent !== c.lab) labEl.textContent = c.lab;
-    var html = '<span class="d4-big">' + esc(c.v.big) + '</span>' +
-      (c.v.sub ? '<span class="d4-sub">' + esc(c.v.sub) + '</span>' : '');
-    el.classList.toggle('urgent', !!c.v.urgent);
-    if (dash4Last[c.k] !== html){ el.lastChild.innerHTML = html; dash4Last[c.k] = html; }
-  });
-  fitDash4(row, cells.map(function(c){ return c.v.big; }),
-           cells.map(function(c){ return c.v.sub || ''; }));   /* subs 는 키 계산에만 쓴다 */
+  fitDash4(row, cells.map(function(cell){ return cell.v.big; }));
 }
 
-/* 세 값을 함께 재서 한 크기로 맞춘다.
-   예전 세 칸 화면이 쓰던 방법 그대로다: 100px로 그려 둔 탐침에 글자를 넣어
-   폭을 재고, 칸 안쪽에 들어갈 배율을 구한다. 1초에 한 번 도는 함수라
-   글자나 칸 너비가 실제로 달라졌을 때만 잰다.
-   아래로는 빠른기록 라벨(15px)까지만 내려간다 — 그보다 작아지면 이 화면에
-   제일 작은 글자가 새로 생기는 것이고, 그건 고치려던 문제 그 자체다. */
 var dash4FitKey = '', dash4Probe = null;
-function fitDash4(row, bigs, subs){
+function fitDash4(row, bigs){
   var first = row.querySelector('.d4-big');
   if (!first) return;
   var cell = row.querySelector('.d4');
@@ -8103,7 +8200,7 @@ function fitDash4(row, bigs, subs){
   var avail = cell.getBoundingClientRect().width
             - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   if (!(avail > 0)) return;
-  var key = bigs.join('|') + '//' + subs.join('|') + '@' + Math.round(avail);
+  var key = bigs.join('|') + '@' + Math.round(avail);
   if (key === dash4FitKey) return;
   dash4FitKey = key;
   if (!dash4Probe){
@@ -8131,17 +8228,8 @@ function fitDash4(row, bigs, subs){
     if (!(widest > 0)) return null;
     return Math.max(lo, Math.min(hi, Math.floor(avail / widest * 100)));
   }
-  /* 아래끝이 언어마다 다르다. 15px은 한국어 기준(빠른기록 라벨과 같은 크기)
-     인데, 베트남어는 같은 말이 1.5배 길다 — "기저귀 12시간 41분 전"이
-     "tã 12 giờ 41 phút trước"가 된다. 한국어 아래끝을 그대로 들이대면 더
-     줄일 수가 없어서 글자가 칸 밖으로 삐져나갔다. */
-  var vi = state.lang === 'vi';
-  var pb = fit('.d4-big', bigs, vi ? 12 : 15, 17);
-  if (pb) row.style.setProperty('--d4-big', pb + 'px');
-  /* 둘째 줄은 한국어에서는 줄이지 않는다(12px = 앱에서 제일 작은 글자).
-     베트남어에서만 한 칸에 들어갈 만큼 더 내린다. */
-  var ps = vi ? fit('.d4-sub', subs, 10, 12) : 12;
-  if (ps) row.style.setProperty('--d4-sub', ps + 'px');
+  var size = fit('.d4-big', bigs, 15, 25);
+  if (size) row.style.setProperty('--d4-big', size + 'px');
 }
 
 /* ── 오늘 이유식 배너 ────────────────────────────────────────────── */
@@ -8829,7 +8917,8 @@ function renderQuickActions(){
 function quickBtnHtml(typeId, label, color, emoji, meta){
   /* the tile is a pale wash of the type's colour with the glyph drawn on it
      in the same colour, full strength */
-  var style = 'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+color;
+  var style = RECORD_COLOR_ICONS[typeId] ? '' :
+    'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+color;
   return '<button type="button" class="qa-btn" data-type="'+esc(typeId)+'">' +
     typeIconHtml(meta || typeMeta(typeId), 'qa-ico', style) +
     '<div class="qa-label">'+esc(label)+'</div>' +
@@ -9039,6 +9128,14 @@ function renderLogNav(){
   }
 }
 function wireLogNav(){
+  document.getElementById('timeline').addEventListener('click', function(event){
+    var button = event.target.closest('button.day-head');
+    if (!button) return;
+    var expanded = button.getAttribute('aria-expanded') !== 'true';
+    dayExpansion.set(button.dataset.day, expanded);
+    button.setAttribute('aria-expanded', String(expanded));
+    measureDayBand();
+  });
   var input = document.getElementById('log-date-input');
   var more = document.getElementById('log-more');
   if (input) input.addEventListener('change', function(){
@@ -9087,33 +9184,27 @@ function measureDayBand(){
     if (bh > 0) r.style.setProperty('--aw-h', bh + 'px');
   }
 }
-/* 날짜 띠의 칸 하나라도 넘치면 — 베트남어이거나 좁은 폰이거나 — 목록
-   전체를 세 줄로: 수면 합이 아랫줄에서 빠져 제 줄을 갖는다. 넘침은
-   보이지 않는다(nowrap + 말줄임이라 숫자가 조용히 잘린다) — 그래서 잰다. */
-function fitDayHeads(container){
-  container = container || document.getElementById('timeline');
-  if (!container) return;
-  container.classList.remove('dh-3');
-  container.classList.remove('dh-4');
-  var isOver = function(el){
-    if (!(el.clientWidth > 0)) return false;
-    if (el.scrollWidth > el.clientWidth + 1) return true;
-    /* 오른쪽 정렬(flex-end) 줄은 왼쪽으로 넘친다 — scrollWidth 는 그걸 못 센다 */
-    var r = el.getBoundingClientRect(), kids = el.children;
-    for (var i = 0; i < kids.length; i++){
-      var k = kids[i].getBoundingClientRect();
-      if (k.width && (k.left < r.left - 1 || k.right > r.right + 1)) return true;
-    }
-    return false;
-  };
-  /* 윗줄(총 · 수유 · 이유식)이 넘치면 수유·이유식을 제 줄로 */
-  if ($$('.day-head .d-top', container).some(isOver)) container.classList.add('dh-4');
-  /* 아랫줄(.d-sleeps)은 칸들이 줄 밖으로 밀려나는 식으로 넘친다 — 줄 자체도 잰다 */
-  var over = $$('.day-head .d-total, .day-head .d-sleeps', container).some(isOver);
-  container.classList.toggle('dh-3', over);
+/* 사용자가 직접 바꾼 날짜만 기억한다. 서버 동기화나 언어 변경 후에도 유지한다. */
+var dayExpansion = new Map();
+function dayHeadHtml(day, today){
+  var key = day.key;
+  var expanded = dayExpansion.has(key) ? dayExpansion.get(key) : key === today;
+  var grams = Math.round(day.entries.reduce(function(sum, entry){
+    return entry.type === 'wean' ? sum + (Number(entry.amount) || 0) : sum;
+  }, 0));
+  var total = t('totalAte') + ' ' + (day.feedMl + grams) + 'g';
+  var sleep = t('totalSleep') + ' ' + fmtDur(day.nap + day.night);
+  var feeding = t('totalFeedDay') + ' ' + day.feedMl + t('ml');
+  if (grams) feeding += ' · ' + t('totalWean') + ' ' + grams + 'g';
+  var rest = t('totalNap') + ' ' + fmtDur(day.nap) + ' · ' + t('totalNight') + ' ' + fmtDur(day.night);
+  return '<button type="button" class="day-head" data-day="'+esc(key)+'" aria-expanded="'+expanded+'">' +
+    '<span class="day-title">'+esc(dayHeading(day.date))+
+      '<span class="day-brief">'+esc(total)+' · '+esc(sleep)+'</span></span>' +
+    '<span class="day-details"><strong>'+esc(total)+'</strong> <span>'+esc(feeding)+'</span></span>' +
+    '<span class="day-details"><strong>'+esc(sleep)+'</strong> <span>'+esc(rest)+'</span></span></button>';
 }
-window.addEventListener('resize', function(){ fitDayHeads(); measureDayBand(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitDayHeads(); });
+window.addEventListener('resize', measureDayBand);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDayBand);
 function renderTimeline(){
   var container = document.getElementById('timeline');
   _surfaceRgb = null;   /* the theme may have changed since the last render */
@@ -9156,42 +9247,12 @@ function renderTimeline(){
   if (more) more.hidden = shownAll;
 
   var html = '';
+  var todayKey = dayKey(nowIso);
   order.forEach(function(k){
     var day = agg[k];
     var dayEntries = day.entries.slice().sort(function(x,y){ return new Date(y.start)-new Date(x.start); });
     html += '<div class="day-group">';
-    /* Two rows. The top line is the day's two headline numbers — how much he
-       ate and how much he slept in total; the second breaks the sleep into
-       naps and night for anyone who wants it. */
-    html += '<div class="day-head">';
-    html += '<div class="d-title">'+esc(dayHeading(day.date))+'</div>';
-    /* 이유식도 그날 먹은 g을 띠에(2026-12-11 "여기 이유식양도 추가해야할거
-       같아. 베트남어 때문에 세줄로 넘어가야 하면 그렇게 해"). 이유식 기록이
-       있는 날만. 윗줄에 셋이 다 안 들어가면 fitDayHeads 가 수면 합을 둘째
-       줄로 내려 세 줄로 만든다 — 목록 전체가 한꺼번에, 날마다 띠 높이가
-       달라지지 않게. */
-    var weanG = 0, weanN = 0;   /* 이유식 g — 이유식 기록이 있는 날만 */
-    day.entries.forEach(function(e){ if (e.type === 'wean'){ weanN++; weanG += Number(e.amount) || 0; } });
-    var weanHtml = (weanN && weanG > 0)
-      ? ' <span class="d-sep">·</span> '+esc(t('totalWean'))+' <b>'+Math.round(weanG)+'g</b>' : '';
-    var sleepSum = esc(t('totalSleep'))+' <b>'+fmtDur(day.nap + day.night)+'</b>';
-    /* 윗줄은 먹은 것(수유 · 이유식), 아랫줄은 잔 것(수면 · 낮잠 · 밤잠) —
-       "수유 이유식 / 수면 낮잠 밤잠 이렇게 두줄 나누는게 낫지 않아?"
-       (2026-12-11). 아랫줄이 넘치면(베트남어) 수면 합만 따로 한 줄. */
-    /* 먹은 총량 = 수유 ml + 이유식 g (1ml ≈ 1g 으로 더한다). 맨 앞에 —
-       "오늘 먹은 총량 얼마인지 날짜 띠배너에 보이게 해"(2026-12-20) */
-    var ateTotal = (Number(day.feedMl) || 0) + Math.round(weanG);
-    var feedPart = esc(t('totalFeedDay'))+' <b>'+day.feedMl+t('ml')+'</b>' + weanHtml;
-    html += '<div class="d-total right d-top"><span class="d-atesum">'+esc(t('totalAte'))+' <b>'+ateTotal+'g</b></span>' +
-      '<span class="d-feedpart"> <span class="d-sep">·</span> '+feedPart+'</span></div>';
-    html += '<div class="d-total right d-eatrow">'+feedPart+'</div>';
-    html += '<div class="d-total right d-sleeptot">'+sleepSum+'</div>';
-    html += '<div class="d-sleeps">';
-    html += '<div class="d-total d-sleepsum">'+sleepSum+'</div>';
-    html += '<div class="d-total">'+esc(t('totalNap'))+' <b>'+fmtDur(day.nap)+'</b></div>';
-    html += '<div class="d-total">'+esc(t('totalNight'))+' <b>'+fmtDur(day.night)+'</b></div>';
-    html += '</div>';
-    html += '</div>';
+    html += dayHeadHtml(day, todayKey);
     dayEntries.forEach(function(e){ html += entryRowHtml(e, !!(day.cont && day.cont[e.id])); });
     html += '</div>';
   });
@@ -9199,15 +9260,12 @@ function renderTimeline(){
      목록 전체를 갈아끼우면 누르던 줄이 손가락 밑에서 바뀌어 탭이 씹히고,
      밀어서 열어 둔 줄도 닫혔다. 위에서 잠시 빼 둔 스탑워치 띠만 제자리로. */
   if (container.__tlLast === html && container.querySelector('.day-group')){
-    /* 숨은 탭에서 그려졌으면 잴 수 없었다 — 보일 때 다시 잰다 */
-    if (!container.classList.contains('dh-3') && !container.classList.contains('dh-4')) fitDayHeads(container);
     tuckActiveSlotUnderBand();
     return;
   }
   parkActiveSlot();
   container.innerHTML = html;
   container.__tlLast = html;
-  fitDayHeads(container);
   $$('.entry-swipe', container).forEach(function(wrap){ wireEntrySwipe(wrap); });
   wireReactions(container);
   tuckActiveSlotUnderBand();
@@ -13312,7 +13370,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221e';
+var BUILD = '20261221f';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16377,7 +16435,7 @@ function switchTab(name){
   $$('.tab-btn').forEach(function(x){ x.setAttribute('aria-current', String(x.dataset.tab===name)); });
   $$('[data-tab-panel]').forEach(function(p){ p.hidden = (p.id !== 'tab-'+name); });
   window.scrollTo(0,0);
-  if (name === 'record') fitDayHeads();
+  if (name === 'record') measureDayBand();
   if (name === 'stats') renderStats();
   if (name === 'memo') renderMemoList();
   if (name === 'stats') syncInsight();

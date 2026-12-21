@@ -1,9 +1,4 @@
-/* 첫 화면 — 세 칸(다음 수유 · 마지막 잠 · 마지막 똥). 이유식 띠는 2026-12-10에 걷혔다.
-
-   이 화면은 1초에 한 번 다시 그려지고, 집 안의 세 사람이 하루에 수십 번
-   들여다보는 유일한 요약이다. 그래서 묻는 것은 "그려지는가"가 아니라
-   "값이 맞는가"와 "칸을 넘지 않는가" 둘이다. 390px 폰에서 한 칸은 안쪽
-   118px뿐이라, 글자가 길어지면 옆 칸을 밟는다. */
+/* 기록 탭의 식사·잠 요약과 대변 알림 */
 const { chromium } = require(process.env.PW || '/home/claude/.npm-global/lib/node_modules/playwright');
 const BASE = 'http://localhost:3311';
 const R = [];
@@ -57,52 +52,26 @@ const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
     return { lab: pick('.d4-lab'), big: pick('.d4-big'), sub: pick('.d4-sub'),
              urgent: el.classList.contains('urgent') };
   }, k);
-  const band = p => p.evaluate(() => {
-    const el = document.getElementById('wean-row');
-    if (!el) return null;
-    return {
-      hidden: el.hidden,
-      meals: [...el.querySelectorAll('.wn-meal')].map(x => x.textContent.trim()),
-      /* 2026-11-27 배너 개편: 끼니마다 .wn-meal-content 하나, 재료는 이름으로 —
-         처음 먹는 재료(.wn-first)만 그림과 '첫 재료'를 달고 맨 앞, 나머지는
-         '·'로 잇는 글자(.wn-ingredient). */
-      rows: el.querySelectorAll('.wn-meal-content').length,
-      icons: el.querySelectorAll('.wn-first, .wn-ingredient').length,
-      rowIcons: [...el.querySelectorAll('.wn-meal-content')].map(r => r.querySelectorAll('.wn-first, .wn-ingredient').length),
-      emoji: !document.getElementById('wn-emoji').hidden,
-      title: !document.getElementById('wn-dn-line').hidden,
-      stage: (document.getElementById('wn-stage').textContent || '').trim(),
-      dn: (document.getElementById('wn-dn').textContent || '').trim(),
-      news: el.querySelectorAll('.wn-new').length,
-      firstIsNew: !!(el.querySelector('.wn-meal-content') &&
-        (el.querySelector('.wn-meal-content').querySelector('.wn-first, .wn-ingredient') || {}).className === 'wn-first'),
-      more: ((el.querySelector('.wn-soon') || {}).textContent || '').trim(),
-      files: [...el.querySelectorAll('img.wi')].map(i =>
-        i.getAttribute('src').replace('icons/', '').replace('.svg', '')).sort(),
-    };
-  });
-
-  // ═══ 1. 칸 셋 ═══
   let p = await open();
-  check('칸이 셋이다', await p.evaluate(() => document.querySelectorAll('#dash4 .d4').length), 3);
-  check('순서는 수유 · 잠 · 똥',
+  check('칸이 둘이다', await p.evaluate(() => document.querySelectorAll('#dash4 .d4').length), 2);
+  check('순서는 식사 · 잠',
     await p.evaluate(() => [...document.querySelectorAll('#dash4 .d4')].map(e => e.dataset.d4)),
-    ['feed', 'sleep', 'poop']);
-  check('라벨이 "다음/마지막"으로 방향을 말한다',
+    ['feed', 'sleep']);
+  check('다음 식사와 수면 상태를 보여준다',
     await p.evaluate(() => [...document.querySelectorAll('#dash4 .d4-lab')]
       .map(e => e.textContent.replace(/[^가-힣 ]/g, '').trim())),
-    ['다음 수유', '마지막 잠', '마지막 똥']);
+    ['다음 수유', '깬 지']);
   check('기록이 없으면 잠은 줄표', (await cell(p, 'sleep')).big, '—');
-  check('기록이 없으면 똥도 줄표', (await cell(p, 'poop')).big, '—');
+  check('기록이 없으면 대변 알림이 없다', await p.isHidden('#stool-notice'), true);
   await p.close();
 
   // ═══ 2. 잠 — 큰 글씨는 깬 뒤로, 작은 글씨는 얼마나 잤나 ═══
   await mut('addEntry', { type: 'sleep', start: iso(60), end: iso(7), by: '내니' });
   p = await open();
   let c = await cell(p, 'sleep');
-  check('마지막 잠이 끝난 뒤로 센다', c.big, '7분 전');
-  check('...작은 글씨는 그 잠의 길이', c.sub, '53분 잤음');
-  /* 두 줄로 접히면 그 칸만 높아져서 세 칸의 밑선이 어긋난다 */
+  check('마지막 잠이 끝난 뒤로 센다', c.big, '7분');
+  check('...작은 글씨는 그 잠의 길이', c.sub, '직전 수면 53분');
+  /* 두 줄로 접히면 그 칸만 높아져서 두 칸의 밑선이 어긋난다 */
   check('...작은 글씨는 한 줄에 들어간다',
     await p.evaluate(() => [...document.querySelectorAll('#dash4 .d4-sub')]
       .map(e => Math.round(e.getBoundingClientRect().height))
@@ -115,27 +84,29 @@ const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
   p = await open();
   c = await cell(p, 'sleep');
   check('자고 있으면 잠든 뒤로 센다', c.big, '32분째');
-  check('...작은 글씨는 자는 중', c.sub, '자는 중');
+  check('...자는 중 라벨', c.lab, '자는 중');
+  check('...잠들기 시작한 시각', /\d{1,2}:\d{2}부터$/.test(c.sub), true);
   await p.close();
   for (const e of (await st()).entries || []) {
     if (e.type === 'sleep' && e.start === t0) await mut('deleteEntry', { id: e.id, actor: '엄마' });
   }
 
-  // ═══ 3. 똥 — 큰 글씨는 마지막 똥, 작은 글씨는 소변까지 포함한 기저귀 ═══
-  await mut('addEntry', { type: 'diaper', diaper: 'dirty', start: iso(166), by: '내니' });
-  await mut('addEntry', { type: 'diaper', diaper: 'wet', start: iso(13), by: '내니' });
+  // ═══ 3. 소변은 대변 알림을 초기화하지 않는다 ═══
+  await mut('addEntry', { type: 'diaper', diaper: 'dirty', start: iso(1500), author: '내니' });
+  await mut('addEntry', { type: 'diaper', diaper: 'wet', start: iso(13), author: '내니' });
   p = await open();
-  c = await cell(p, 'poop');
-  /* 분은 떼지 않는다 — 깨시가 한 시간 반이라 "1시간"과 "1시간 30분"은
-     다른 말이다. 대신 글자가 칸을 넘지 않게 세 칸의 크기를 함께 줄인다. */
-  check('마지막 똥은 분까지 적는다', c.big, '2시간 46분 전');
-  check('...작은 글씨는 소변 포함 마지막 기저귀', c.sub, '기저귀 13분 전');
+  check('25시간 지난 대변 기록을 알린다', await p.isVisible('#stool-notice'), true);
+  check('경과 시간', (await p.textContent('#stool-notice')).includes('25시간'), true);
+  await p.close();
+  await mut('addEntry', { type: 'diaper', diaper: 'both', start: iso(2), author: '내니' });
+  p = await open();
+  check('대소변 기록 후 알림이 사라진다', await p.isHidden('#stool-notice'), true);
   await p.close();
 
   // ═══ 4. 수유 — 큰 글씨는 남은 시간, 작은 글씨는 그 시각 ═══
   p = await open();
   c = await cell(p, 'feed');
-  check('수유 칸이 값을 말한다', /(후|지났어요|완료|ml|—)/.test(c.big), true);
+  check('수유 칸이 값을 말한다', /(후|지금|지났어요|완료|ml|—)/.test(c.big), true);
   if (/후$/.test(c.big)) check('...작은 글씨는 그 시각', /\d{1,2}:\d{2}/.test(c.sub), true);
 
   // ═══ 5. 칸을 넘지 않는다 ═══
@@ -154,7 +125,7 @@ const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
   check('칸 안의 글자가 칸을 넘지 않는다', fit.bad, []);
   check('줄 전체가 화면을 넘지 않는다', fit.overflow, false);
 
-  /* 라벨과 값은 빠른기록의 '분유'(15px)보다 작아지지 않는다 */
+  /* 라벨과 값은 빠른기록의 '분유'(14px)보다 작아지지 않는다 */
   check('대시보드 라벨·값은 빠른기록 라벨보다 작지 않다',
     await p.evaluate(() => {
       const base = parseFloat(getComputedStyle(document.querySelector('.qa-label')).fontSize);
@@ -177,19 +148,17 @@ const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n);
     document.body.appendChild(d); const want = getComputedStyle(d).color; d.remove();
     return cs.color === want && Number(cs.fontWeight) <= 400;
   }), true);
-  /* 한 줄로 서야 한다 — '기저귀 12시간 42분 전'이 넘쳐 두 줄이 되면 칸
-     높이가 밀려서 세 칸의 밑선이 어긋난다 */
   check('...둘째 줄이 한 줄에 선다', await p.evaluate(() => {
     return [...document.querySelectorAll('#dash4 .d4-sub')].every(e => {
       const lh = parseFloat(getComputedStyle(e).lineHeight);
       return e.getBoundingClientRect().height < lh * 1.6;
     });
   }), true);
-  /* 크기는 가장 긴 값에 맞춰 함께 줄어든다 — 셋이 언제나 같은 크기여야 하고,
-     빠른기록 라벨(15px)보다 작아지면 안 된다. */
+  /* 크기는 가장 긴 값에 맞춰 함께 줄어든다 — 둘이 언제나 같은 크기여야 하고,
+     빠른기록 라벨(14px)보다 작아지면 안 된다. */
   const bigSizes = await p.evaluate(() => [...new Set([...document.querySelectorAll('#dash4 .d4-big')]
     .map(e => getComputedStyle(e).fontSize))]);
-  check('세 칸의 큰 글씨는 모두 같은 크기다', bigSizes.length, 1);
+  check('두 칸의 큰 글씨는 모두 같은 크기다', bigSizes.length, 1);
   check('...그리고 15px보다 작지 않다', parseFloat(bigSizes[0]) >= 15, true);
   await p.close();
 

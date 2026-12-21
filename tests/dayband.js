@@ -1,10 +1,4 @@
-/* 기록 탭 날짜 띠에 이유식 g (2026-12-11).
-
-   "기록탭 날짜 띠 옆에 수유, 수면, 낮잠, 밤잠 이렇게 있잖아 여기 이유식양도
-   추가해야할거 같아. 베트남어 때문에 세줄로 넘어가야 하면 그렇게 해"
-   — 윗줄(수유 · 이유식 · 수면)이 칸을 넘으면 수면 합을 둘째 줄로 내려 세 줄.
-   띠는 nowrap + 말줄임이라 넘쳐도 줄바꿈으로 안 보이고 숫자가 조용히 잘린다 —
-   그래서 '잘린 칸이 없다'를 잰다. */
+/* 날짜 띠를 접고 펼쳤을 때 두 언어에서 합계와 상세 수치를 확인한다. */
 const { chromium } = require(process.env.PW || '/home/claude/.npm-global/lib/node_modules/playwright');
 const BASE = 'http://localhost:3311';
 const R = [];
@@ -33,26 +27,19 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     await p.addInitScript(l => { localStorage.setItem('bbl_author','엄마'); localStorage.setItem('bbl_lang', l); }, lang);
     await p.goto(BASE + '/'); await p.waitForTimeout(2400);
     const r = await p.evaluate(() => {
-      const tl = document.getElementById('timeline');
-      return {
-        three: tl.classList.contains('dh-3'), four: tl.classList.contains('dh-4'),
-        bands: [...tl.querySelectorAll('.day-head')].map(h => {
-          const vis = [...h.children].filter(c => getComputedStyle(c).display !== 'none');
-          const tops = [...new Set(vis.map(c => Math.round(c.getBoundingClientRect().top)))];
-          return {
-            lines: tops.length,
-            text: vis.filter(c => c.classList.contains('d-total') || c.classList.contains('d-sleeps')).map(c => c.innerText.replace(/\s+/g, ' ').trim()),
-            clipped: [...h.querySelectorAll('.d-total, .d-sleeps')].filter(c => {
-              if (getComputedStyle(c).display === 'none' || c.offsetParent === null) return false;
-              if (c.scrollWidth > c.clientWidth + 1) return true;
-              /* 오른쪽 정렬 줄은 왼쪽으로 넘친다 — 칸이 띠 밖으로 나갔는지도 */
-              const hr = h.getBoundingClientRect();
-              const r = c.getBoundingClientRect();
-              return r.left < hr.left - 1 || r.right > hr.right + 1 ||
-                [...c.children].some(k => { const kr = k.getBoundingClientRect(); return kr.width && (kr.left < r.left - 1 || kr.right > r.right + 1); });
-            }).length,
-            h: Math.round(h.getBoundingClientRect().height) };
-        }) };
+      const heads = [...document.querySelectorAll('#timeline button.day-head')];
+      const folded = heads.every(h => h.getAttribute('aria-expanded') === 'false' &&
+        h.querySelector('.day-details').offsetHeight === 0 && h.querySelector('.day-brief').offsetHeight > 0);
+      return { folded, bands: heads.map(h => {
+        h.click();
+        const details = [...h.querySelectorAll('.day-details')];
+        return {
+          lines: [...h.children].filter(el => el.offsetHeight > 0).length,
+          text: details.map(el => el.textContent.replace(/\s+/g, ' ').trim()),
+          clipped: [h, ...details].filter(el => el.scrollWidth > el.clientWidth + 1).length,
+          expanded: h.getAttribute('aria-expanded') === 'true' && details.every(el => el.offsetHeight > 0)
+        };
+      }) };
     });
     if (width === 390) await p.screenshot({ path: (process.env.SHOT || '/tmp/dayband') + '_' + lang + '.png' });
     await p.close();
@@ -67,20 +54,18 @@ const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.
     check(tag + ' · 이유식 없는 날엔 안 적는다', /(이유식|Ăn dặm)/.test(none.text.join(' ')), false);
     check(tag + ' · 잘린 숫자가 없다', r.bands.map(x => x.clipped), r.bands.map(() => 0));
     check(tag + ' · 수면 합은 한 번만 보인다', (heavy.text.join(' ').match(/(수면|Ngủ) \d/g) || []).length, 1);
-    check(tag + ' · 띠 높이가 날마다 같다', new Set(r.bands.map(x => x.h)).size, 1);
-    check(tag + ' · 줄 수 ' + (2 + (r.three ? 1 : 0) + (r.four ? 1 : 0)), heavy.lines, 2 + (r.three ? 1 : 0) + (r.four ? 1 : 0));
+    check(tag + ' · 이전 날짜는 합계만 보인다', r.folded, true);
+    check(tag + ' · 탭하면 날짜·식사·수면을 표시한다', r.bands.every(x => x.expanded && x.lines === 3), true);
     /* 2026-12-20 먹은 총량 = 수유 ml + 이유식 g */
     check(tag + ' · 총량 = 수유 950 + 이유식 249', /(총|Tổng) 1199g/.test(heavy.text.join(' ')), true);
     check(tag + ' · 이유식 없는 날 총량 = 수유', /(총|Tổng) 160g/.test(none.text.join(' ')), true);
     check(tag + ' · 수유·이유식은 한 번만 보인다', (heavy.text.join(' ').match(/(수유|Bú) \d/g) || []).length, 1);
-    if (lang === 'ko' && width === 390){
-      check('한국어 390px 은 두 줄 그대로', r.three, false);
-      check('...윗줄은 먹은 것(총 · 수유 · 이유식), 아랫줄은 잔 것', [/^총 \d+g · 수유 .* · 이유식 /.test(heavy.text[0]), /^수면 .*낮잠 .*밤잠 /.test(heavy.text[1])], [true, true]);
-    }
-    if (lang === 'vi' && width === 390) check('베트남어 390px 은 세 줄', r.three, true);
+    if (lang === 'ko') check('한국어 식사·수면 상세 순서',
+      [/^총 \d+g 수유 .* · 이유식 /.test(heavy.text[0]), /^수면 .*낮잠 .*밤잠 /.test(heavy.text[1])], [true, true]);
   }
   for (const e of ((await st()).entries || [])) await mut('deleteEntry', { id:e.id, actor:'엄마' });
   check('화면 오류 없음', errs, []);
   await b.close();
   const f = R.filter(r => !r.ok).length; console.log('\n' + (R.length - f) + '/' + R.length + ' passed');
+  process.exitCode = f ? 1 : 0;
 })();
