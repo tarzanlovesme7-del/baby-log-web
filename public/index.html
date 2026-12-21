@@ -3664,7 +3664,9 @@
 .wr-sticker{position:relative;height:30px;display:block}.wr-sticker img{width:30px;height:30px;object-fit:contain}
 .wr-topping b{font-size:14px;line-height:1.35;overflow-wrap:anywhere;margin:3px 0 1px}
 .wr-mark{width:6px;height:6px;border-radius:50%;background:var(--wn-newtag,#b46a40);flex:none}
-.wr-sticker>.wr-mark{position:absolute;right:-4px;top:0}.wr-firsts{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin:16px 0}
+.wr-topping b:has(>.wr-mark){display:flex;align-items:flex-start;gap:4px;min-width:0}
+.wr-topping b>.wr-mark{margin-top:2px}
+.wr-firsts{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin:16px 0}
 .wr-mix,.wr-empty{padding:9px 0;font-size:14px}
 .wr-list-day{scroll-margin-top:72px}
 .wr-reader .wr-list-head{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:14px 1px 8px;text-align:left}
@@ -13677,7 +13679,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221r';
+var BUILD = '20261221s';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -18267,8 +18269,8 @@ function weanReaderMeal(meal, day, firsts) {
         mark(x.ing) + '</b><span>' + esc((Number(x.g) || 0) + ' g') + '</span></div>';
     }).join('') +
     (tops.length ? '<div class="wr-toppings">' + tops.map(function(x) {
-      return '<div class="wr-topping"><span class="wr-sticker">' + weanIngIcon(x.ing) + mark(x.ing) +
-        '</span><b>' + esc(weanIngName(x.ing)) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
+      return '<div class="wr-topping"><span class="wr-sticker">' + weanIngIcon(x.ing) +
+        '</span><b>' + esc(weanIngName(x.ing)) + mark(x.ing) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
     }).join('') + '</div>' : '') + '</section>';
 }
 
