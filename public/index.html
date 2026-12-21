@@ -3745,6 +3745,93 @@
 .zw-bar:nth-of-type(even) i{background:#ffda78}
 .zw>.m-meta{border-top:1px solid var(--line);padding-top:3px}
 .zw .m-replies{margin-top:6px}
+/* Compact display type and edge-to-edge navigation shared by the care views. */
+section.panel.care-panel{
+  --display-size:21px;--band:color-mix(in srgb,var(--surface-2) 56%,var(--surface));
+  --bleed:calc(-1 * var(--pad));background:var(--surface);gap:0;
+}
+section.panel.care-panel>.htabs:first-child{
+  gap:18px;overflow-x:auto;scrollbar-width:none;box-shadow:inset 0 -1px var(--border);
+}
+section.panel.care-panel>.htabs:first-child button{
+  flex:none;padding:11px 0 9px;min-height:42px;font-size:13px;line-height:20px;font-weight:550;
+  color:var(--muted);border-bottom:2px solid transparent;
+}
+section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
+  color:var(--sky-ink);border-color:var(--brand-sky);font-weight:700;
+}
+.care-panel .care-title{
+  font-size:var(--display-size);font-weight:720;letter-spacing:-.04em;line-height:1.3;margin:0;
+}
+.care-panel .care-band{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;
+  margin:0 var(--bleed);padding:7px var(--pad);background:var(--band);color:var(--fg);
+  font-size:13px;line-height:1.4;font-weight:650;
+}
+.care-panel .care-band small{font-size:12px;font-weight:500;color:var(--muted)}
+.care-panel .care-line{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;
+  margin:0 var(--bleed);padding:11px var(--pad);border-bottom:1px solid var(--border);font-size:14px;
+}
+.care-panel .care-line>b{text-align:right;font-weight:650}
+.care-panel .care-switch{display:flex;align-items:center;gap:2px;background:none;padding:0}
+.care-panel .care-switch button{
+  background:transparent;border:0;box-shadow:none;padding:6px 8px;min-height:32px;font-size:13px;
+  line-height:1.25;font-weight:500;border-radius:7px;color:var(--muted);white-space:nowrap;
+}
+.care-panel .care-switch button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:650}
+
+#tab-wean{--wn-fg:var(--sky-ink);--wn-band-bg:var(--band)}
+#tab-wean #wn-body:has(>.wr-reader){padding-top:0}
+#tab-wean .wn-fab{background:var(--brand-sky);color:#174b67;box-shadow:none;width:44px;height:44px}
+#tab-wean .t-money.big{font-size:var(--display-size)}
+.wr-reader{--reader-accent:var(--sky-ink);padding-bottom:0}
+.wr-reader .wr-tools{margin:0;min-height:62px;padding:8px 0}
+.wr-reader .wr-month-name.care-title{font-size:var(--display-size);padding:0;text-align:left}
+.wr-reader .wr-nav{width:29px;flex:none}
+.wr-reader .wr-month-name{margin-right:5px}
+.wr-reader .wr-toggle{margin-left:auto}
+.wr-reader .wr-week{border:0;padding-bottom:10px}
+.wr-week .wr-reader-date{padding:0 0 6px}
+.wr-reader .wr-reader-date.selected{background:none;color:var(--sky-ink)}
+.wr-reader .wr-reader-date>b{font-size:15px;font-weight:650;line-height:28px;min-width:28px;border-radius:50%}
+.wr-reader .wr-reader-date.selected>b{background:var(--sky-pale);color:var(--sky-ink)}
+.wr-reader .wr-day-head h2{margin:0;font:inherit;letter-spacing:-.02em}
+.wr-reader .wr-meal{margin:0 var(--bleed);padding:13px var(--pad) 16px;border:0;border-bottom:1px solid var(--border);background:none;border-radius:0}
+.wr-meal header{border:0;padding:0;min-height:20px;color:var(--sky-ink)}
+.wr-meal header svg{display:none}
+.wr-meal h3,.wr-meal .wr-total{font-size:13px}
+.wr-meal .wr-total{color:var(--muted)}
+.wr-meal .wr-edit{margin:-6px -5px -6px 2px;min-height:32px}
+.wr-meal .wr-base{margin:7px 0 0;gap:6px}
+.wr-meal .wr-base b{font-size:18px;letter-spacing:-.03em;order:-1}
+.wr-meal .wr-base span{color:var(--muted);font-size:13px}
+.wr-meal .wr-toppings{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+.wr-meal .wr-topping{display:grid;grid-template-columns:24px auto;gap:1px 6px;text-align:left;max-width:100%}
+.wr-topping .wr-sticker{grid-row:span 2;height:24px}
+.wr-sticker img.wi{width:24px;height:24px}
+.wr-meal .wr-topping b{font-size:13px;font-weight:550;margin:0}
+.wr-meal .wr-topping small{font-size:12px}
+.wr-reader .wr-mark{background:#ed8a5a}
+.wr-reader .wr-firsts{margin:12px 0}
+.wr-reader .wr-title{margin-bottom:12px}
+.wr-reader .wr-cal-head{padding-bottom:5px}
+.wr-reader .wr-cal-row{border:0}
+.wr-cal-row .wr-reader-date{min-height:47px;padding:1px 0 3px;gap:0}
+.wr-reader .wr-test .wi{width:17px;height:17px}
+.wr-reader .wr-test img+span{display:none}
+.wr-reader .wr-link,.wr-reader .wr-list-head{
+  width:calc(100% + 2 * var(--pad));margin:0 var(--bleed);padding:11px var(--pad);
+  border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-weight:500;
+}
+.wr-reader .wr-list-head{background:var(--band)}
+.wr-list-head b{font-size:14px}
+.wr-ingredient .wi{width:22px;height:22px;vertical-align:middle;margin-right:5px}
+.wr-ingredient b{font-size:12px;color:var(--muted)}
+@media(max-width:360px){
+  .wr-reader .wr-nav{width:26px}
+  .care-panel .care-switch button{padding:6px}
+}
 </style>
 </head>
 <body class="booting">
@@ -3913,7 +4000,7 @@
        올렸다(2026-12-10 "이유식은 네비게이션 메뉴로 들어갈거야"). 식단은
        기록 줄에서 보이니 띠는 걷었다. 서브탭 넷 — 통계 탭에 있던 '지난 7일'도
        여기로 왔다(이유식 얘기는 한 탭에). -->
-  <section class="panel" id="tab-wean" data-tab-panel hidden>
+  <section class="panel care-panel" id="tab-wean" data-tab-panel hidden>
     <div class="htabs wn-tabs" id="wn-tabs">
       <button type="button" data-wn="plan" aria-pressed="true" data-i18n="wnPlan">식단표</button>
       <button type="button" data-wn="cubes" aria-pressed="false" data-i18n="wnCubes">재고</button>
@@ -5088,7 +5175,7 @@ ko: {
   t_tummy:"터미타임", t_nose:"콧물제거", t_nails:"손톱정리", t_temp:"체온", t_massage:"마사지", t_outing:"외출", t_custom:"기타",
   /* ---- 이유식 ---- */
   t_wean:"이유식",
-  wrDay:"하루",wrMonth:"한 달",wrEdit:"수정",wrBase:"베이스",wrEmpty:"이날은 등록한 식단이 없어요.",wrDayCount:"이유식 {n}일차",wrFirst:"첫 재료",wrCalendar:"첫 재료 달력",wrFullTable:"전체 식단표 보기",wrPrevWeek:"지난 주",wrNextWeek:"다음 주",wrPrevMonth:"지난 달",wrNextMonth:"다음 달",
+  wrDay:"하루",wrMonth:"달력",wrMeals:"{n}끼",wrEdit:"수정",wrBase:"베이스",wrEmpty:"이날은 등록한 식단이 없어요.",wrDayCount:"이유식 {n}일차",wrFirst:"첫 재료",wrCalendar:"첫 재료 달력",wrFullTable:"전체 식단표 보기",wrPrevWeek:"지난 주",wrNextWeek:"다음 주",wrPrevMonth:"지난 달",wrNextMonth:"다음 달",
   wnTitle:"이유식", wnPlan:"식단표", wnShop:"장보기", wnCubes:"재고", wnIngs:"재료",
   wnDayNoTpl:"{n}일차",
   wnFirstDayTpl:"{n} 첫날", wnMeal:"끼니", wnMealMorning:"아침", wnMealLunch:"점심", wnMealDinner:"저녁", wnMealSnack:"간식",
@@ -5419,7 +5506,7 @@ vi: {
   t_tummy:"Nằm sấp", t_nose:"Vệ sinh mũi", t_nails:"Cắt móng", t_temp:"Thân nhiệt", t_massage:"Mát-xa", t_outing:"Ra ngoài", t_custom:"Khác",
   /* ---- Ăn dặm ---- */
   t_wean:"Ăn dặm",
-  wrDay:"Ngày",wrMonth:"Tháng",wrEdit:"Sửa",wrBase:"Nền",wrEmpty:"Chưa có thực đơn cho ngày này.",wrDayCount:"Ăn dặm ngày {n}",wrFirst:"Nguyên liệu mới",wrCalendar:"Lịch nguyên liệu mới",wrFullTable:"Xem bảng thực đơn cả tháng",wrPrevWeek:"Tuần trước",wrNextWeek:"Tuần sau",wrPrevMonth:"Tháng trước",wrNextMonth:"Tháng sau",
+  wrDay:"Ngày",wrMonth:"Lịch",wrMeals:"{n} bữa",wrEdit:"Sửa",wrBase:"Nền",wrEmpty:"Chưa có thực đơn cho ngày này.",wrDayCount:"Ăn dặm ngày {n}",wrFirst:"Nguyên liệu mới",wrCalendar:"Lịch nguyên liệu mới",wrFullTable:"Xem bảng thực đơn cả tháng",wrPrevWeek:"Tuần trước",wrNextWeek:"Tuần sau",wrPrevMonth:"Tháng trước",wrNextMonth:"Tháng sau",
   wnTitle:"Ăn dặm", wnPlan:"Thực đơn", wnShop:"Đi chợ", wnCubes:"Kho đông", wnIngs:"Nguyên liệu",
   wnDayNoTpl:"ngày {n}",
   wnFirstDayTpl:"{n}: ngày đầu", wnMeal:"Bữa", wnMealMorning:"Sáng", wnMealLunch:"Trưa", wnMealDinner:"Tối", wnMealSnack:"Bữa phụ",
@@ -13439,7 +13526,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221n';
+var BUILD = '20261221o';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -18045,9 +18132,12 @@ function weanReaderDay(day, firsts) {
     return weanMealRank(a.name) - weanMealRank(b.name);
   });
   var n = weanDayNo(day), items = firsts.get(day) || [];
-  return '<div class="wr-week">' + week + '</div><div class="wr-day-head">' +
-    (n > 0 ? '<small>' + esc(t('wrDayCount').replace('{n}', n)) + '</small>' : '') +
-    '<h2>' + esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'long'})) + '</h2></div>' +
+  var details = [];
+  if (n > 0) details.push(t('wrDayCount').replace('{n}', n));
+  if (meals.length) details.push(t('wrMeals').replace('{n}', meals.length));
+  return '<div class="wr-week">' + week + '</div><div class="wr-day-head care-band">' +
+    '<h2>' + esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'long'})) + '</h2>' +
+    '<small>' + esc(details.join(' · ')) + '</small></div>' +
     (meals.length ? meals.map(function(m) { return weanReaderMeal(m, day, items); }).join('')
       : '<p class="wr-empty">' + esc(t('wrEmpty')) + '</p>') +
     (items.length ? '<div class="wr-firsts"><i class="wr-mark"></i><span>' + esc(t('wrFirst')) +
@@ -18067,8 +18157,15 @@ function weanReaderCalendar(month, selected, firsts) {
       return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + stickers + more, selected, cell.out, label);
     }).join('') + '</div>';
   }).join('');
-  return '<h3 class="wr-title">' + esc(t('wrFirst')) + '</h3><div class="wr-cal-head">' + labels +
-    '</div>' + weeks + '<button type="button" data-wr-mode="table" class="wr-link">' +
+  var items = firsts.get(selected) || [];
+  var preview = items.length ? '<div class="care-band">' +
+    esc(weanReaderDate(selected, {month:'long',day:'numeric',weekday:'long'})) + '</div>' +
+    items.map(function(id) {
+      return '<div class="care-line wr-ingredient"><span>' + weanIngIcon(id) + esc(weanRawName(id)) +
+        '</span><b>' + esc(t('wrFirst')) + '</b></div>';
+    }).join('') : '';
+  return '<h3 class="wr-title care-band">' + esc(t('wrFirst')) + '</h3><div class="wr-cal-head">' + labels +
+    '</div>' + weeks + preview + '<button type="button" data-wr-mode="table" class="wr-link">' +
     esc(t('wrFullTable')) + '<span aria-hidden="true">›</span></button>';
 }
 
@@ -18113,10 +18210,12 @@ function weanPlanHtml() {
   var day = state.weanPick || toDateValue(), month = state.weanMonth || weanMonthOf(day);
   var mode = state.weanPlanMode || 'day', daily = mode === 'day', firsts = weanFirstTastes();
   var title = '<div class="wr-tools"><div class="wr-month">' +
+    '<button class="wr-month-name care-title" type="button" data-wn-mopick>' +
+    esc(month.slice(0,4) !== toDateValue().slice(0,4) ? weanMonthLabel(month) :
+      state.lang === 'ko' ? Number(month.slice(5)) + '월 ' + t('wnPlan') : t('wnPlan') + ' T' + Number(month.slice(5))) + '</button>' +
     weanReaderNav(-1, t(daily ? 'wrPrevWeek' : 'wrPrevMonth'), '‹') +
-    '<button class="wr-month-name" type="button" data-wn-mopick>' + esc(weanMonthLabel(month)) + '</button>' +
     weanReaderNav(1, t(daily ? 'wrNextWeek' : 'wrNextMonth'), '›') + '</div>' +
-    '<div class="wr-toggle"><button type="button" data-wr-mode="day" aria-pressed="' + daily + '">' +
+    '<div class="wr-toggle care-switch"><button type="button" data-wr-mode="day" aria-pressed="' + daily + '">' +
     esc(t('wrDay')) + '</button><button type="button" data-wr-mode="month" aria-pressed="' + !daily + '">' +
     esc(t('wrMonth')) + '</button></div></div>';
   var body = daily ? weanReaderDay(day, firsts) : mode === 'month' ? weanReaderCalendar(month, day, firsts) :
