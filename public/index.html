@@ -2216,11 +2216,10 @@
   .sec-h:first-child{ margin-top:16px; }
   .sec-h .r{ float:right; font-weight:var(--fw-medium); color:var(--muted-2);
     font-size:var(--fs-micro); }
-  /* 돈 — 화면에서 가장 큰 글자 하나 */
+  /* 누적 급여도 다른 화면의 대표 수치와 같은 크기 */
   .pay-money{ padding:16px 0 4px; }
-  .pay-money .n{ font-size:38px; font-weight:var(--fw-display); letter-spacing:-.045em;
-    font-variant-numeric:tabular-nums; line-height:1.05; }
-  .pay-money .n i{ font-style:normal; font-size:20px; font-weight:var(--fw-strong);
+  .pay-money .n{ font-variant-numeric:tabular-nums; }
+  .pay-money .n i{ font-style:normal; font-size:14px; font-weight:500;
     color:var(--muted); margin-left:5px; letter-spacing:0; }
   .pay-money .when{ display:flex; align-items:center; gap:7px; margin-top:9px; flex-wrap:wrap; }
   .pay-money .when b{ font-size:var(--fs-caption); font-weight:var(--fw-strong); }
@@ -3883,6 +3882,79 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
 #tab-stats #term-block .pattern-head-text{flex:1;min-width:115px}
 #tab-stats #term-caption{margin:0;padding:0}
 #tab-stats #term-range{margin-left:auto}
+/* Attendance and payroll share the same typography with meals and stats. */
+#tab-pay{--attendance:#67c2aa}
+#tab-pay .ins-panel{gap:0}
+#tab-pay #pay-tabs button{font-size:13px;color:var(--muted);font-weight:550}
+#tab-pay #pay-tabs button[aria-pressed=true]{color:var(--sky-ink);font-weight:700}
+#pay-today .shift-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 9px}
+.shift-head time{font-size:12px;color:var(--muted)}
+#tab-pay #pay-today{padding-bottom:16px}
+#pay-today .pay-todayrow{padding:2px 0;border:0;gap:8px}
+#pay-today .pay-todayrow .ok{background:var(--attendance);width:8px;height:8px;font-size:0}
+#pay-today .pay-todayrow .t span,#pay-today .pay-todayrow .v{font-size:14px;color:var(--fg);line-height:1.45;font-weight:620;margin:0}
+#pay-today .pay-todayrow .v{white-space:nowrap}
+#pay-today .pay-chips button{border:0;background:var(--band);font-size:12px;border-radius:7px;min-height:34px;color:var(--fg)}
+#pay-today #pay-unstamp{color:var(--danger-text)}
+#pay-today .pay-stamp-btn,#pay-settle-foot .btn.primary{
+  color:var(--sky-ink);background:var(--sky-pale);border:0;border-radius:8px;
+  box-shadow:none;font-weight:650;font-size:14px;padding:12px;min-height:44px;
+}
+#pay-today .pay-stamp-btn{margin-top:12px}
+#tab-pay .pay-cal{margin-top:0}
+#tab-pay .pay-calhead{gap:6px;justify-content:flex-start;padding-block:2px;margin-bottom:8px;flex-wrap:nowrap}
+#tab-pay .pay-calhead b{font-size:13px;white-space:nowrap}
+#tab-pay .pay-calhead .sum{font-size:12px;font-weight:500;padding:0;background:none;color:var(--muted);text-align:right}
+#tab-pay .pay-calhead .log-arrow{background:none;color:var(--muted);border:0;flex:none;width:29px;min-height:32px;padding:0}
+#tab-pay #pay-grid .gcal-day{box-shadow:none;padding:3px 0;gap:0;background:none;min-height:44px;font-size:15px;font-weight:600;color:var(--fg)}
+#pay-grid .gcal-day .gcal-num{display:block;line-height:28px;width:28px;height:28px;border-radius:50%}
+#pay-grid .is-today .gcal-num{background:var(--sky-pale);color:var(--sky-ink)}
+#pay-grid .is-sel .gcal-num{box-shadow:inset 0 0 0 1.5px var(--brand-sky);color:var(--sky-ink)}
+#pay-grid .pay-marks{margin:0;height:7px;gap:3px}
+#pay-grid .pay-dot,#pay-legend i{width:7px;height:7px}
+#pay-grid .pay-dot:not(.pending):not(.ot):not(.leave){background:var(--attendance)}
+#pay-grid .pay-dot.leave:not(.pending){background:#a595e6}
+#pay-legend{color:var(--muted);margin:10px 0 16px;font-size:12px;gap:6px 12px}
+#pay-legend span:first-child{flex-basis:100%}
+#tab-pay .sec-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin:0 var(--bleed) 10px;padding:8px var(--pad);color:var(--fg);background:var(--band);font-size:13px}
+#pay-glance .prow{margin-bottom:12px}
+#pay-day,#pay-approvals:not(:empty),#pay-mine:not(:empty){padding-bottom:15px}
+#tab-pay .t-money.big,#fp-payperiod .t-money.big{font-size:21px;font-weight:720}
+#pay-period .pay-money{padding:18px 0 12px}
+#pay-period .pay-money .pay-label{font-size:13px;color:var(--muted);margin-bottom:4px}
+#pay-period .pay-money .when{margin-top:4px;color:var(--muted)}
+#pay-period .pay-money .when b{font-size:13px;font-weight:500}
+#pay-period .pay-money .when span{font-size:12px;background:none;padding:0}
+#pay-period .pay-prog{margin:0 var(--bleed);background:var(--band)}
+#pay-period .pay-prog .bar{height:2px;border-radius:0}
+#pay-period .pay-prog .bar i{background:var(--brand-sky)}
+#pay-period .pay-prog .lab{margin:0;align-items:center;flex-wrap:wrap;padding:8px var(--pad);font-size:12px;color:var(--muted)}
+#pay-period .pay-prog .lab span:first-child{font-size:13px;color:var(--fg);font-weight:650}
+#pay-period .calc{margin:0 var(--bleed);border:0;border-radius:0;padding:0}
+#pay-period .calc .r{align-items:center;padding:12px var(--pad);border:0;border-bottom:1px solid var(--border)}
+#pay-period .calc .k{font-size:14px}
+#pay-period .calc .k em{font-size:12px;color:var(--muted)}
+#pay-period .calc .v{font-size:15px;white-space:nowrap;font-weight:650}
+#pay-period .pay-proj{margin:0 var(--bleed);padding:11px var(--pad);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+#pay-period .pay-chips{margin:0 var(--bleed)}
+#pay-period #pay-bydays,#pay-records summary{
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;
+  font-size:14px;font-weight:500;color:var(--fg);background:none;border:0;border-bottom:1px solid var(--border);
+  border-radius:0;min-height:45px;padding:10px var(--pad);width:100%;text-align:left;
+}
+#pay-records summary::-webkit-details-marker{display:none}
+#pay-records summary::after,#pay-period #pay-bydays::after{content:'›';font-size:18px}
+#pay-records[open] summary::after{transform:rotate(90deg)}
+#pay-records summary{margin:0 var(--bleed);width:calc(100% + 2 * var(--pad))}
+#pay-records .leave-box{border:0;border-radius:0;padding:4px 0 14px}
+#pay-records .leave-box .n b{font-size:var(--display-size)}
+#pay-outstanding .pay-warn{margin:0 var(--bleed);border-radius:0;padding:12px var(--pad)}
+#pay-settle-foot{border-top:0;margin:0;padding:16px 0}
+#pay-cal-card{padding:0}
+#pay-title{flex:none}
+#pay-legend{display:flex;align-items:center;text-align:left;border:0;padding:0}
+#pay-legend i{margin:0}
+#pay-today .pay-todayrow .t span{word-break:keep-all;text-wrap:pretty}
 </style>
 </head>
 <body class="booting">
@@ -4423,7 +4495,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
        도장 하나가 하루 일당이고, 그 도장이 그대로 급여가 된다. 엄마와 내니가
        같은 숫자를 본다: 내니는 자기 출근을 찍고 금액을 읽기만, 엄마는 승인하고
        입금 완료를 찍는다. -->
-  <section class="panel" id="tab-pay" data-tab-panel hidden>
+  <section class="panel care-panel" id="tab-pay" data-tab-panel hidden>
     <!-- 한 화면에 도장·캘린더·돈을 다 쌓으면 스크롤만 길어진다. 하는 일이
          셋으로 갈리니 화면도 셋으로. -->
     <div class="htabs" id="pay-tabs">
@@ -4442,7 +4514,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
       <!-- 달력에서 카드를 걷어냈다(개편안 C). 흰 종이 위에 머리줄 · 칸 ·
            범례만 남는다 — 요약은 머리줄 오른쪽 알약으로. -->
       <div class="pay-cal" id="pay-cal-card">
-        <div class="pay-calhead">
+        <div class="pay-calhead care-band">
           <b id="pay-title"></b>
           <span class="sum" id="pay-month-sum"></span>
           <button type="button" class="log-arrow" id="pay-prev">‹</button>
@@ -4465,8 +4537,12 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
            제목·연차·지난 급여는 전부 이 안에서 그려진다 — 카드와 회색 띠로
            나누던 것을 흰 종이 한 장에 올렸다(개편안). -->
       <div id="pay-period"></div>
-      <div id="pay-leave-year"></div>
-      <div id="pay-history"></div>
+      <div id="pay-outstanding"></div>
+      <details id="pay-records">
+        <summary data-i18n="payRecords"></summary>
+        <div id="pay-leave-year"></div>
+        <div id="pay-history"></div>
+      </details>
       <!-- 한 기간에 한 번 누르는 버튼 — 바닥으로 -->
       <div id="pay-settle-foot"></div>
     </div>
@@ -5390,7 +5466,7 @@ ko: {
   payNoWork:"아직 근무 기록이 없어요", payNotStarted:"9월 16일부터 기록해요",
   payNotStartedTpl:"{d}부터 기록해요",
   payDay:"이 날", payAddOt:"+ 오버타임", payDayWage:"이 날 일당", payStampAt:"도장 누른 시각",
-  payOffDays:"쉬는 요일", payProjectedTpl:"기간 끝나면 {n}일 · {amount}",
+  payOffDays:"쉬는 요일", payProjectedTpl:"기간 종료 시 예상 급여 · {n}일 근무 기준 {amount}",
   payOtCarryIn:"앞 기간에서 넘어옴", payOtNext:"다음 급여에 반영",
   payLegendOn:"출근", payLegendWait:"승인 대기", payStampShort:"출근 도장",
   payNoStamp:"이 날은 출근 기록이 없어요", payRemove:"지우기",
@@ -5409,18 +5485,18 @@ ko: {
   mineWaitingTpl:"엄마 승인 기다리는 중 · {n}",
   payPendingCountTpl:"승인 대기 {n}",
   /* 개편안(정산 탭) — 금액이 먼저, 근거는 테두리 한 겹 안에 */
-  payGiveOnTpl:"{d}에 드려요", payCalcTitle:"무엇으로 이 금액이 되나요",
+  payGiveOnTpl:"{d} 지급 예정", payCalcTitle:"무엇으로 이 금액이 되나요",
   payThisPeriod:"이번 기간", payNotStampedYet:"아직 도장 안 찍었어요",
-  payStampShortTpl:"도장 {t}",
-  payCalcWork:"근무", payCalcWorkTpl:"{n}일 × {w}", payNoneYet:"아직 없어요",
-  payNoneThisPeriod:"이 기간엔 없어요", paySoFar:"지금까지", payProgTpl:"{a} / {b}일",
+  payStampShortTpl:"{t} 출근",
+  payCalcWork:"근무 급여", payCalcWorkTpl:"{n}일 × {w} ₫", payNoneYet:"아직 없어요",
+  payNoneThisPeriod:"이 기간엔 없어요", payRecords:"연차 현황 · 지난 급여", paySoFar:"이번 기간 누적 급여", payProgTpl:"출근 {a}일 / 총 {b}일",
   leaveUsedShortTpl:"{total}일 중 {n}일 썼어요", leaveLeftWord:"남음",
   payUnpaidBandTpl:"아직 안 드린 게 {n}건 있어요",
   payUnpaidBandSubTpl:"합쳐서 {sum} · 가장 오래된 건이 {n}일 지났어요",
   payPaidShortTpl:"{d} 드림",
   payDueToday:"오늘", payInDaysTpl:"{n}일 뒤", payInWeeksTpl:"{n}주 뒤", payOverdueTpl:"{n}일 지남",
-  payOtLabel:"오버타임",
-  payByDay:"날짜별로 보기", payDayOff:"쉬는 날",
+  payOtLabel:"연장 근무",
+  payByDay:"일자별 내역", payDayOff:"쉬는 날",
   payNotYetDays:"아직 오지 않은 날", payTotalLabel:"합계",
   payPeriodTpl:"{from} – {to}", payDaysTpl:"근무 {n}일",
   payOtTpl:"오버타임 {t}", payPast:"지난 급여", payNoPast:"아직 없어요. 첫 지급은 {d}이에요.",
@@ -5724,7 +5800,7 @@ vi: {
   payNoWork:"Chưa có ngày công nào", payNotStarted:"Bắt đầu từ 16/9",
   payNotStartedTpl:"Bắt đầu từ {d}",
   payDay:"Ngày này", payAddOt:"+ Tăng ca", payDayWage:"Lương ngày này", payStampAt:"Giờ bấm nút",
-  payOffDays:"Ngày nghỉ hằng tuần", payProjectedTpl:"Hết kỳ: {n} ngày · {amount}",
+  payOffDays:"Ngày nghỉ hằng tuần", payProjectedTpl:"Dự kiến cuối kỳ · {n} ngày công · {amount}",
   payOtCarryIn:"Chuyển từ kỳ trước", payOtNext:"Tính vào kỳ lương sau",
   payLegendOn:"Đi làm", payLegendWait:"Chờ duyệt", payStampShort:"Điểm danh",
   payNoStamp:"Ngày này chưa điểm danh", payRemove:"Xoá",
@@ -5744,9 +5820,9 @@ vi: {
   payPendingCountTpl:"Chờ duyệt {n}",
   payGiveOnTpl:"Sẽ trả ngày {d}", payCalcTitle:"Số tiền này gồm những gì",
   payThisPeriod:"Kỳ này", payNotStampedYet:"Chưa điểm danh",
-  payStampShortTpl:"Bấm {t}",
-  payCalcWork:"Ngày công", payCalcWorkTpl:"{n} ngày × {w}", payNoneYet:"Chưa có",
-  payNoneThisPeriod:"Kỳ này không có", paySoFar:"Tính đến nay", payProgTpl:"{a} / {b} ngày",
+  payStampShortTpl:"Điểm danh {t}",
+  payCalcWork:"Ngày công", payCalcWorkTpl:"{n} ngày × {w} ₫", payNoneYet:"Chưa có",
+  payNoneThisPeriod:"Kỳ này không có", payRecords:"Ngày phép và lương các kỳ trước", paySoFar:"Lương tích lũy kỳ này", payProgTpl:"Đi làm {a} / {b} ngày",
   leaveUsedShortTpl:"Đã dùng {n}/{total} ngày", leaveLeftWord:"Còn lại",
   payUnpaidBandTpl:"Còn {n} kỳ chưa trả",
   payUnpaidBandSubTpl:"Tổng {sum} · kỳ cũ nhất trễ {n} ngày",
@@ -12243,7 +12319,7 @@ function fmtWorkDur(min){
 }
 /* 베트남은 천 단위를 점으로 끊는다 — 읽는 사람 방식대로 */
 function fmtVnd(n){ return fmtVndNum(n) + ' ₫'; }
-/* ₫ 없이 숫자만. 개편안의 큰 금액은 숫자와 ₫의 크기가 달라서(38px / 20px)
+/* ₫ 없이 숫자만. 개편안의 큰 금액은 숫자와 ₫의 크기가 달라서(21px / 14px)
    한 덩어리 문자열로는 그릴 수 없다. */
 function fmtVndNum(n){
   var v = Math.round(Number(n) || 0);
@@ -12417,7 +12493,7 @@ function renderPay(){
      (2026-11-02). 치우고 나간다. */
   if (!canSeePayTab()){
     ['pay-today','pay-approvals','pay-mine','pay-day','pay-glance',
-     'pay-period','pay-leave-year','pay-history','pay-settle-foot'].forEach(function(id){
+     'pay-period','pay-leave-year','pay-history','pay-outstanding','pay-settle-foot'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.innerHTML = '';
     });
@@ -12572,11 +12648,10 @@ function renderPayToday(){
   } else {
     sub = t('payNotStampedYet');
   }
-  var html = '<div class="sec-h">' + esc(t('payToday')) + '</div>' +
+  var html = '<div class="shift-head"><h2 class="care-title">' + esc(t('payToday')) +
+    '</h2><time datetime="' + esc(today) + '">' + esc(payDateLabel(today)) + '</time></div>' +
     '<div class="pay-todayrow pay-row">' + mark +
-      '<span class="t"><b>' + esc(payDateLabel(today)) +
-        (sh || lvT ? ' · ' + esc(lvT ? t('leaveLabel') : t('payWorkTime')) : '') + '</b>' +
-        '<span>' + esc(sub) + '</span></span>' +
+      '<span class="t"><span>' + esc(sub) + '</span></span>' +
       (right ? '<span class="v t-money">' + esc(right) + '</span>' : '') +
     '</div>';
   /* 도장은 오늘 치지 않았을 때만. 큰 버튼 하나 — 내니가 아침에 누르는 그것이다. */
@@ -12795,8 +12870,8 @@ function renderPayCalendar(){
     var hasWait = readShifts().some(function(x){ return x.date.slice(0,7) === mk && x.status !== 'ok'; }) ||
                   readLeaves().some(function(x){ return x.date.slice(0,7) === mk && x.status !== 'ok'; });
     legEl.innerHTML = '<span>' + esc(t('payCalHint')) + '</span>' +
-      '<span><i style="background:var(--muted-2)"></i>' + esc(t('payLegendOn')) + '</span>' +
-      '<span><i style="background:var(--c-wean)"></i>' + esc(t('leaveLabel')) + '</span>' +
+      '<span><i style="background:var(--attendance)"></i>' + esc(t('payLegendOn')) + '</span>' +
+      '<span><i style="background:#a595e6"></i>' + esc(t('leaveLabel')) + '</span>' +
       (hasWait ? '<span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted-2)"></i>' +
         esc(t('payLegendWait')) + '</span>' : '') +
       '<span><i style="background:var(--primary)"></i>' + esc(t('otTitle')) + '</span>';
@@ -12813,7 +12888,7 @@ function renderPayCalendar(){
     var sh = shiftOn(ds), ots = otOn(ds), lv = leaveOn(ds);
     var okOt = ots.some(function(x){ return x.status === 'ok'; });
     var pendOt = ots.some(function(x){ return x.status === 'pending'; });
-    /* 출근은 검정 점, 연차는 초록 점. 승인 대기는 둘 다 속 빈 원 — 채워지면
+    /* 출근은 민트 점, 연차는 보라 점. 승인 대기는 둘 다 속 빈 원 — 채워지면
        확정이라는 규칙 하나로 읽힌다. */
     var mark = lv ? '<i class="pay-dot leave' + (lv.status === 'pending' ? ' pending' : '') + '"></i>'
              : sh ? '<i class="pay-dot' + (sh.status === 'pending' ? ' pending' : '') + '"></i>' : '';
@@ -12991,9 +13066,9 @@ function renderPayPeriodCard(){
   var lvMoney = lvDays * payroll().leavePay;
   var workMoney = Math.max(0, amt - oMoney - lvMoney);
   var shortDay = function(ds){ return payDateLabel(ds).replace(/\s*\(.*\)$/, ''); };
-  /* 1. 금액 하나가 화면에서 가장 큰 글자. 그 아래 언제 드리는지 한 줄. */
-  var html = '<div class="pay-money">' +
-    '<div class="n">' + esc(fmtVndNum(amt)) + '<i>₫</i></div>' +
+  var html = '<div class="pay-money"><div class="pay-label">' +
+    esc(already ? t('payTotalLabel') : t('paySoFar')) + '</div>' +
+    '<div class="n care-title">' + esc(fmtVndNum(amt)) + '<i>₫</i></div>' +
     '<div class="when"><b>' + esc(already
         ? t('payPaidShortTpl').replace('{d}', shortDay(already.paidAt.slice(0,10)))
         : t('payGiveOnTpl').replace('{d}', shortDay(pr.payday))) + '</b>' +
@@ -13006,20 +13081,18 @@ function renderPayPeriodCard(){
       (dayN ? Math.round(gone / dayN * 1000) / 10 : 0) + '%"></i></div>' +
     '<div class="lab"><span>' + esc(shortDay(pr.from)) + ' – ' + esc(shortDay(pr.to)) + '</span>' +
       '<span>' + esc(t('payProgTpl').replace('{a}', days).replace('{b}', dayN)) + '</span></div></div>';
-  /* 3. 금액을 이루는 것 — 테두리 한 겹 안에. 빈 항목도 남긴다. */
-  html += '<div class="sec-h">' + esc(t('payCalcTitle')) + '</div>' +
-    '<div class="calc">' +
+  html += '<div class="calc" role="group" aria-label="' + esc(t('payCalcTitle')) + '">' +
       '<div class="r"><span class="k">' + esc(t('payCalcWork')) +
-        '<em>' + esc(days ? t('payCalcWorkTpl').replace('{n}', days).replace('{w}', fmtVndNum(payroll().daily)) : t('payNoneYet')) + '</em></span>' +
-        '<span class="v' + (days ? '' : ' zero') + '">' + esc(days ? fmtVndNum(workMoney) : '—') + '</span></div>' +
+        '<em>' + esc(days ? (workMoney === days * payroll().daily
+          ? t('payCalcWorkTpl').replace('{n}', days).replace('{w}', fmtVndNum(payroll().daily))
+          : t('payDaysTpl').replace('{n}', days)) : t('payNoneYet')) + '</em></span>' +
+        '<span class="v' + (days ? '' : ' zero') + '">' + esc(fmtVnd(workMoney)) + '</span></div>' +
       '<div class="r"><span class="k">' + esc(t('payOtLabel')) +
-        '<em>' + esc(oMin ? fmtWorkDur(oMin) : t('payNoneYet')) + '</em></span>' +
-        '<span class="v' + (oMin ? '' : ' zero') + '">' + esc(oMin ? fmtVndNum(oMoney) : '—') + '</span></div>' +
+        '<em>' + esc(oMin ? fmtWorkDur(oMin) + (oMin % 60 === 0 && !already ? ' × ' + fmtVnd(otPerMinute() * 60) : '') : t('payNoneYet')) + '</em></span>' +
+        '<span class="v' + (oMin ? '' : ' zero') + '">' + esc(fmtVnd(oMoney)) + '</span></div>' +
       '<div class="r"><span class="k">' + esc(t('leaveLabel')) +
         '<em>' + esc(lvDays ? t('leaveDaysTpl').replace('{n}', lvDays) : t('payNoneThisPeriod')) + '</em></span>' +
-        '<span class="v' + (lvDays ? '' : ' zero') + '">' + esc(lvDays ? fmtVndNum(lvMoney) : '—') + '</span></div>' +
-      '<div class="tot"><span class="k">' + esc(already ? t('payTotalLabel') : t('paySoFar')) + '</span>' +
-        '<span class="v">' + esc(fmtVnd(amt)) + '</span></div>' +
+        '<span class="v' + (lvDays ? '' : ' zero') + '">' + esc(fmtVnd(lvMoney)) + '</span></div>' +
     '</div>';
   /* 큰 금액은 지금까지 찍힌 것뿐이다 — 기간이 끝나면 얼마가 될지를 계산
      블록 바로 밑에 한 줄로. 막대는 '며칠 찼나'만 말하고 '그래서 얼마'는
@@ -13028,7 +13101,7 @@ function renderPayPeriodCard(){
   if (proj) html += '<div class="pay-proj">' + proj + '</div>';
   /* 이 숫자들이 어느 날에서 나왔는지 — 엄마도 내니도 열 수 있다 */
   html += '<div class="pay-chips"><button type="button" class="go" id="pay-bydays">' +
-    esc(t('payByDay')) + ' ›</button></div>';
+    esc(t('payByDay')) + '</button></div>';
   box.innerHTML = html;
   var byd = document.getElementById('pay-bydays');
   if (byd) byd.addEventListener('click', function(){ openPayPeriodPage(pr.from, pr.to); });
@@ -13068,6 +13141,8 @@ function renderPayHistory(){
   var today = toDateValue();
   var cur = periodOf(today);
   /* 지난 기간들: 지급된 것과, 지급일이 지났는데 아직 표시 안 된 것 */
+  var warning = document.getElementById('pay-outstanding');
+  warning.textContent = '';
   var rows = [], pr = prevPeriod(cur), guard = 0;
   while (pr.to >= payroll().startDate && guard++ < 24){
     var paid = paidPeriod(pr.from, pr.to);
@@ -13093,7 +13168,7 @@ function renderPayHistory(){
   if (unpaid.length){
     var sum = unpaid.reduce(function(n, r){ return n + r.tot.amount; }, 0);
     var oldest = unpaid[unpaid.length - 1];
-    html += '<div class="pay-warn"><b>' +
+    warning.innerHTML = '<div class="pay-warn"><b>' +
       esc(t('payUnpaidBandTpl').replace('{n}', unpaid.length)) + '</b>' +
       '<span>' + esc(t('payUnpaidBandSubTpl').replace('{sum}', fmtVnd(sum))
         .replace('{n}', Math.max(0, daysLate(oldest.pr.payday)))) + '</span></div>';
@@ -13612,7 +13687,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221p';
+var BUILD = '20261221q';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
