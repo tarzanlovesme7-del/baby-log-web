@@ -3839,17 +3839,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
 }
 #tab-stats .care-switch{width:auto;flex-wrap:wrap}
 #tab-stats .care-switch button{flex:none;box-shadow:none}
-#tab-stats .pattern-toggles{gap:0 15px;padding:6px 0}
-#tab-stats .pattern-toggles button{background:none;border:0;padding:5px 0;font-size:12px;min-height:32px;gap:5px}
-#tab-stats .pattern-toggles .pt-sw{width:8px;height:8px;border-radius:50%}
-#tab-stats .pattern-chart-card{padding:5px var(--pad) 0}
-#tab-stats .pattern-chart-inner{--ptrack-h:clamp(210px,28vh,300px);gap:8px}
-#tab-stats .pattern-col-track{background:none;border:0;box-shadow:inset 0 1px var(--border),inset 0 -1px var(--border)}
-#tab-stats .pattern-mark-band{width:min(8px,44%);left:24%;right:auto;transform:translateX(-50%);border-radius:8px}
-#tab-stats .pattern-mark-band.is-point{width:min(8px,68%);height:auto;aspect-ratio:1;left:66%;margin:0;transform:translate(-50%,-50%);border-radius:50%}
-#tab-stats .pattern-mark-band.other-duration{left:70%;width:min(6px,35%)}
-#tab-stats .pattern-col-label,#tab-stats .pattern-axis-v span{font-size:11px}
-#tab-stats .pattern-col.today .pattern-col-label,#tab-stats .pattern-col.today .pattern-col-date{color:var(--sky-ink)}
+#tab-stats .pattern-toggles{margin:14px 0 2px}
 #tab-stats #pattern-caption{font-size:12px;color:var(--muted);margin:10px 0 14px;padding:0}
 #tab-stats .stat-card{padding:0 var(--pad) 16px}
 #tab-stats .stat-h{font-size:var(--display-size);font-weight:720;letter-spacing:-.04em;text-transform:none;color:var(--fg)}
@@ -5454,7 +5444,7 @@ ko: {
   feedPlanHintInterval:"마지막 수유 시각부터 간격을 세요. 먹인 양은 보지 않아요 — 이유식을 먹기 시작했으면 이 방식이 맞아요. 아직 안 먹였으면 기준 시각부터.",
   timesUnit:"회",
   todayLog:"오늘 기록",todayAsOf:"오늘 {time} 기준",summaryMeals:"식사",feedToday:"오늘 수유량",feedCountToday:"오늘 수유 횟수",countTimes:"{n}회",
-  patternTitle:"시간대 패턴", patternCaption:"점은 식사 시각, 막대는 수면 등 활동 시간이에요. 항목을 눌러 켜고 끌 수 있어요.", patternEmpty:"이 기간엔 기록이 없어요",
+  patternTitle:"시간대 패턴", patternCaption:"세로축은 하루 24시간 · 항목을 눌러 켜고 끄세요", patternEmpty:"이 기간엔 기록이 없어요",
   /* ---- 내니 근무와 급여 ---- */
   tabPay:"급여", payTitle:"급여", payToday:"오늘 근무", payStamp:"출근 도장 찍기",
   paySubStamp:"출근 도장", paySubSettle:"정산",
@@ -5788,7 +5778,7 @@ vi: {
   feedPlanHintInterval:"Tính cách quãng từ cữ bú gần nhất, không tính lượng bú. Chưa bú thì tính từ giờ cữ đầu.",
   timesUnit:" cữ",
   todayLog:"Ghi chép hôm nay",todayAsOf:"Hôm nay lúc {time}",summaryMeals:"Bữa ăn",feedToday:"Lượng sữa hôm nay",feedCountToday:"Số cữ bú hôm nay",countTimes:"{n} lần",
-  patternTitle:"Mẫu hình theo giờ", patternCaption:"Chấm là giờ ăn, thanh là thời gian ngủ hoặc hoạt động. Chạm để bật/tắt từng mục.", patternEmpty:"Chưa có nhật ký trong khoảng này",
+  patternTitle:"Mẫu hình theo giờ", patternCaption:"Trục dọc là 24 giờ · chạm để bật/tắt từng mục", patternEmpty:"Chưa có nhật ký trong khoảng này",
   /* ---- Chấm công và lương ---- */
   tabPay:"Lương", payTitle:"Lương", payToday:"Hôm nay", payStamp:"Điểm danh hôm nay",
   paySubStamp:"Điểm danh", paySubSettle:"Thanh toán",
@@ -10438,7 +10428,7 @@ var PATTERN_MIN_MS = 13 * 60000;
    duration is not what this chart is read for — when he ate is — and half
    the feeds are tapped (no duration) while half are timed, which is exactly
    how one item ends up with two appearances. Feeds are always the tick. */
-var PATTERN_MOMENT_TYPES = ['feed', 'wean'];
+var PATTERN_MOMENT_TYPES = ['feed'];
 
 /* ---- the term views: 수유텀 and 잠텀(깨시) ------------------------------
    The 24h chart says WHEN things happen; these say HOW FAR APART. Same
@@ -10734,7 +10724,7 @@ function renderPattern(){
       var label = id === 'diaper' ? t('dirty') : m.label;
       var face = patternIsIconType(id)
         ? typeIconHtml(m, '', on ? 'color:' + m.color : '')
-        : '<span class="pt-sw" style="background:' + esc(recordAccent(m)) + '"></span>';
+        : '<span class="pt-sw" style="background:' + m.color + '"></span>';
       return '<button type="button" data-pt="' + esc(id) + '" aria-pressed="' + on + '">' +
         face + esc(label) + '</button>';
     }).join('');
@@ -10748,7 +10738,7 @@ function renderPattern(){
      first — which day of the week it was matters less the further back you
      look, and the date is the part you navigate by. */
   var labelEvery = pDays > 20 ? 4 : (pDays > 9 ? 2 : 1);
-  var showWeekday = pDays <= 7;
+  var showWeekday = pDays <= 14;
 
   /* HOW BIG AN ICON MAY BE IS A QUESTION ABOUT THE COLUMN, and the column
      is (screen − chrome) ÷ days: 43px across a week on a 390px phone, 33 on
@@ -10799,7 +10789,7 @@ function renderPattern(){
 
       /* the shape of the day — 분유, 수면, 놀이 and anything else logged:
          a length is a coloured band, a moment is a tick */
-      var tint = e.type === 'sleep' ? recordAccent(meta) : patternTint(recordAccent(meta));
+      var tint = patternTint(meta.color);
       var en = e.end ? new Date(e.end).getTime() : s;
       if (PATTERN_MOMENT_TYPES.indexOf(e.type) < 0 && en - s >= PATTERN_MIN_MS){
         var os = Math.max(s, dStartMs), oe = Math.min(en, dEndMs);
@@ -10807,14 +10797,14 @@ function renderPattern(){
         var topPct = (os - dStartMs)/DAY_MS*100;
         var hPct = Math.max((oe-os)/DAY_MS*100, 0.5);
         anyMark = true;
-        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band'+(e.type === 'sleep' ? '' : ' other-duration')+'" style="top:'+topPct.toFixed(2)+'%;height:'+hPct.toFixed(2)+'%;background:'+tint+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
+        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band" style="top:'+topPct.toFixed(2)+'%;height:'+hPct.toFixed(2)+'%;background:'+tint+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
       } else {
         /* something that happened AT a moment rather than over one: a thin
            line, so a 30-second event never looks like an hour of sleep */
         if (s < dStartMs || s >= dEndMs) return;
         var pct = (s - dStartMs)/DAY_MS*100;
         anyMark = true;
-        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band is-point" style="top:'+pct.toFixed(2)+'%;background:'+esc(recordAccent(meta))+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
+        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band is-point" style="top:'+pct.toFixed(2)+'%;background:'+meta.color+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
       }
     });
 
@@ -10841,7 +10831,7 @@ function renderPattern(){
 
     /* counted back from today, so today always carries a label and the rest
        step away from it evenly */
-    var dateTxt = (i % labelEvery === 0) ? dStart.getDate() : '';
+    var dateTxt = (i % labelEvery === 0) ? (dStart.getMonth()+1)+'/'+dStart.getDate() : '';
     var labelHtml = (showWeekday ? esc(t('weekday_short')[dStart.getDay()]) : '') +
       '<span class="pattern-col-date">'+dateTxt+'</span>';
 
@@ -13687,7 +13677,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221q';
+var BUILD = '20261221r';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
