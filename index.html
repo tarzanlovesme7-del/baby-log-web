@@ -25,10 +25,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eff1f4" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0e13" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Pretendard;font-weight:100 900;font-display:swap;src:url("/fonts/PretendardVariable.woff2") format("woff2")}
+
   :root{
     color-scheme: light dark;
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
@@ -121,8 +120,7 @@
        on Android — e.g. the nanny, if she isn't on an iPhone. For Vietnamese we use Be
        Vietnam Pro instead of a system fallback: a geometric, rounded sans built for
        Vietnamese (set below via :root[lang="vi"]). */
-    --font: "Apple SD Gothic Neo", "Gothic A1", -apple-system, BlinkMacSystemFont,
-      "Malgun Gothic", "Segoe UI", Roboto, "Noto Sans KR", "Noto Sans", Helvetica, Arial, sans-serif;
+    --font: Pretendard, sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
@@ -167,8 +165,7 @@
     --ev-rose-bg:#471d2b;  --ev-rose-fg:#ff9dbc;
   }
   :root[lang="vi"]{
-    --font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+    --font: Pretendard, sans-serif;
   }
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -3766,6 +3763,63 @@
 .wr-test .wi{width:23px;height:23px;object-fit:contain}
 .wr-reader .wr-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin:14px 0 10px;border-radius:13px;padding:13px;background:var(--wn-band-bg);color:var(--reader-accent);font-size:14px;font-weight:600}
 
+/* Zio Log — sunshine header and bilingual memo feed */
+:root { --sky-ink:#286889;--sky-pale:#e3f4ff;--memo-soft:#697681;--memo-paper:#fafaf8;--memo-line:#ebeeec;--memo-ink:#303840 }
+:root[data-theme="dark"]{--sky-ink:#a6dcff;--sky-pale:#203e52;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky-ink:#a6dcff;--sky-pale:#203e52;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}}
+.baby-id{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;align-items:center;min-width:0}
+.baby-id svg{grid-row:span 2}.baby-id b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.baby-id span{font-size:12px}
+.top .lang-pill button{font-size:12px;font-weight:600;min-height:29px;padding:0 10px}
+.top .lang-pill button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink)}
+.tab-btn[aria-current=true]{color:var(--sky-ink)}
+.tab-btn[aria-current=true] .tb-ico{background:var(--sky-pale);box-shadow:0 0 0 5px var(--sky-pale);border-radius:9px}
+#tab-memo{background:var(--memo-paper);color:var(--memo-ink)}
+.memo-section{background:none;padding:0 13px calc(140px + env(safe-area-inset-bottom))}
+.memo-day{display:flex;align-items:center;gap:12px;margin:16px 3px 14px;font-size:12px;font-weight:500;color:var(--memo-soft)}
+.memo-day:after{content:"";height:1px;background:var(--border);flex:1}
+.memo-row,.memo-row.unread,.memo-row:last-child{background:var(--surface);border:1px solid var(--memo-line);border-radius:18px;margin:0 0 10px;padding:12px 15px 9px;gap:8px;overflow-wrap:anywhere}
+.memo-row .m-row-head{justify-content:flex-start;gap:8px}
+.memo-face{display:grid;place-items:center;flex:0 0 29px;height:29px;font-size:12px;font-weight:600;border-radius:50%;color:#235978;background:#def2ff}
+.memo-face.butter{background:#fff1c4;color:#815e1e}
+.memo-row .m-author{font-size:13px;font-weight:600;color:var(--memo-ink)}
+.memo-time{font-size:12px;color:var(--memo-soft);white-space:nowrap}
+.memo-row .m-new-dot{background:#ffcf51;margin-right:0;width:8px;height:8px}
+.m-row-head [data-kb-memo-row]{margin-left:auto;flex-shrink:0}
+.memo-row .m-orig{font-size:15px;line-height:1.52;font-weight:500;letter-spacing:-.15px;color:var(--memo-ink)}
+.memo-row .m-trans{font-size:13px;line-height:1.48;color:var(--memo-soft);font-weight:400}
+.memo-row .m-bilingual{gap:3px}
+.memo-row .m-meta .rx-row{margin:0;min-width:0}
+.memo-row .m-meta .text-btn{font-size:13px;color:var(--sky-ink);flex-shrink:0;padding:8px 0 8px 8px}
+.memo-row .m-reply{background:color-mix(in srgb,var(--sky-pale) 62%,var(--surface));max-width:94%}
+.memo-row .m-reply .m-orig{font-size:14px}
+#memo-fab{width:49px;height:49px;box-shadow:0 4px 14px #35678730;background:#82bfe3;color:#163e58}
+@media(max-width:350px){.top-actions{gap:4px}.top .lang-pill button{padding:0 6px}.baby-id{column-gap:3px}header.top{padding-inline:10px}.baby-id svg{width:27px}}
+/* Weekly memo. All content is supplied by the memo, never by the build. */
+#memo-list .memo-row.zw{--paper:#fff6d9;--line:#efdfab;--tile:#fffefa;--ink:#293944;--soft:#715e37;--accent:#306b90;--sky:#e8f5fd;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:16px 15px 8px;border-radius:20px;gap:0}
+:root[data-theme=dark] #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:#a6dcff;--sky:#203e52}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:#a6dcff;--sky:#203e52}}
+.zw .zw-top{display:flex;align-items:center;gap:8px}
+.zw-top svg{flex:none;width:39px;height:39px}
+.zw-top b{display:block;font-size:18px;letter-spacing:-.45px}
+.zw-top small{display:block;color:var(--soft);font-size:12px;margin-top:3px}
+.zw-top>div{flex:1}
+.zw h2{font-size:17px;line-height:1.42;letter-spacing:-.35px;margin:16px 0 12px;word-break:keep-all}
+.zw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zw-num{background:var(--tile);padding:11px;border-radius:14px;font-size:12px;color:var(--soft)}
+.zw-num strong{display:block;margin:4px 0;font-size:23px;color:var(--ink);font-weight:700}
+.zw-num small{font-size:14px;font-weight:500}
+.zw-num em{font-weight:600;color:var(--accent);font-style:normal;white-space:nowrap}
+.zw p{font-size:14px;line-height:1.53;margin:0;white-space:pre-line;letter-spacing:-.1px}
+.zw p.zw-lead{margin:12px 0 14px}
+.zw button.zw-btn{width:100%;border:0;border-top:1px solid var(--line);color:var(--soft);background:none;min-height:45px;font-size:14px;font-weight:600;cursor:pointer}
+.zw section{background:var(--tile);border-radius:15px;padding:14px;margin-bottom:10px}
+.zw section.zw-moment{background:var(--sky)}
+.zw h3{font-size:16px;line-height:1.4;letter-spacing:-.2px;margin:0 0 9px}
+.zw-bar{display:grid;grid-template-columns:25% 1fr auto;align-items:center;gap:7px;font-size:12px;margin:10px 0}
+.zw-bar i{display:block;height:11px;background:#82bfe3;border-radius:4px}
+.zw-bar:nth-of-type(even) i{background:#ffda78}
+.zw>.m-meta{border-top:1px solid var(--line);padding-top:3px}
+.zw .m-replies{margin-top:6px}
 </style>
 </head>
 <body class="booting">
@@ -3796,13 +3850,13 @@
       <!-- the name is a door: tap it and the app stops being a log for a
            moment and says what it is actually for -->
       <button type="button" class="baby-id" id="btn-egg" title="지오">
-        <b id="hd-name">아기</b>
+        <svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><circle cx="25" cy="15" r="9" fill="#ffcf58"/><path d="M25 1v2m12 12h2M34 6l1-1M15 5l1 1m18 18 1 1" stroke="#ffcf58" stroke-width="2.5" stroke-linecap="round"/><path fill="#87c9ed" d="M8 33a7 7 0 0 1-1-14 10 10 0 0 1 19 1 6.5 6.5 0 1 1 0 13Z"/></svg><b id="hd-name">아기</b>
         <span id="hd-age">D+0</span>
       </button>
       <div class="top-actions">
         <div class="lang-pill" id="lang-pill">
-          <button type="button" data-lang="ko" aria-pressed="true">🇰🇷 KO</button>
-          <button type="button" data-lang="vi" aria-pressed="false">🇻🇳 VI</button>
+          <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+          <button type="button" data-lang="vi" aria-pressed="false">VI</button>
         </div>
         <button type="button" class="profile-avatar" id="btn-profile" title="profile">
           <span id="profile-pill-text">-</span>
@@ -4983,8 +5037,8 @@
            KO/VI switch — so this sheet carries its own. Without it the
            Vietnamese-speaking nanny's very first screen is untranslatable. -->
       <div class="lang-pill" id="profile-lang-pill" style="align-self:center">
-        <button type="button" data-lang="ko" aria-pressed="true">🇰🇷 KO</button>
-        <button type="button" data-lang="vi" aria-pressed="false">🇻🇳 VI</button>
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="vi" aria-pressed="false">VI</button>
       </div>
       <p style="font-size:var(--fs-caption);color:var(--muted);margin:0" data-i18n="whoAmIDesc">기록에 표시할 이름을 골라주세요. 나중에 설정에서 바꿀 수 있어요.</p>
       <div class="chip-row" id="profile-chip-row" style="padding:0"></div>
@@ -13258,7 +13312,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221a';
+var BUILD = '20261221e';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14634,6 +14688,7 @@ function closeFullpage(id){
 function readMemos(){
   return (appState.memos || []).map(function(m){
     return {
+      weeklyReport:m.weeklyReport,
       id: m.id, text: m.text || '', lang: m.lang || 'other',
       translated: glossaryFix(m.text || '', m.lang || '', m.translation || ''),
       author: m.author || '', time: m.ts || '',
@@ -14777,6 +14832,8 @@ function updateMemoPreview(){
     countEl.textContent = unread.length > 1 ? t('memoUnreadTpl').replace('{n}', unread.length) : '';
     countEl.hidden = unread.length < 2;
   }
+  var summary=weeklyView(newest);
+  if(summary){ origEl.textContent=summary.headline; transEl.hidden=true; transEl.textContent=''; return; }
   origEl.textContent = newest.text.split('\n')[0];
   if (newest.translated){
     transEl.textContent = newest.translated.split('\n')[0];
@@ -14851,6 +14908,59 @@ function backfillMemoTranslations(){
   }).catch(function(){ /* the next session tries again */ });
 }
 
+/* weeklyReport v1: period, metrics[{label:{ko,vi},value,previous,unit}],
+   ko/vi:{headline,lead,sections:[{title,body,kind?,bars?:[{label,value,unit}]}]}.
+   Keep memo.text and translation as plain text for older clients. */
+var weeklyOpen = new Set();
+function weeklyView(m){
+  var w=m.weeklyReport, vi=state.lang==='vi', lang=vi?'vi':'ko';
+  if(!w || w.version!==1 || !w.ko || !w.vi || !Array.isArray(w.metrics) || !w.metrics.length) return null;
+  var data=w[lang], title=vi?'Một tuần của Zio':'지오의 한 주';
+  function valid(s){ return typeof s==='string' && s.trim().length>0; }
+  function number(n){ return Number.isFinite(n) && n>=0; }
+  if(!valid(w.period)||!valid(data.headline)||!valid(data.lead)||!Array.isArray(data.sections)||!data.sections.length||
+    !w.metrics.every(function(x){return x&&x.label&&valid(x.label[lang])&&number(x.value)&&number(x.previous)&&valid(x.unit);})||
+    !data.sections.every(function(x){return x&&valid(x.title)&&valid(x.body);}))return null;
+  var metrics=w.metrics.map(function(x){
+    var delta=x.previous?100*(x.value-x.previous)/x.previous:null;
+    var diff=delta===null?'':(delta===0?'→ 0%':(delta>0?'↑ ':'↓ ')+Math.abs(delta).toFixed(1).replace('.',vi?',':'.')+'%');
+    return '<div class="zw-num">'+esc(x.label[lang])+'<strong>'+x.value+' <small>'+esc(x.unit)+'</small></strong>'+
+      (vi?'Tuần trước ':'전주 ')+x.previous+'　<em>'+diff+'</em></div>';
+  }).join('');
+  var detail=data.sections.map(function(x){
+    var bars=Array.isArray(x.bars)?x.bars.filter(function(b){return b&&number(b.value)&&valid(b.label)&&valid(b.unit);}):[];
+    var max=bars.reduce(function(n,b){return Math.max(n,b.value);},1);
+    return '<section'+(x.kind==='moment'?' class="zw-moment"':'')+'><h3>'+esc(x.title)+'</h3>'+
+      bars.map(function(b){return '<div class="zw-bar"><span>'+esc(b.label)+'</span><div><i style="width:'+(b.value/max*100)+'%"></i></div><b>'+b.value+' '+esc(b.unit)+'</b></div>';}).join('')+
+      '<p>'+esc(x.body)+'</p></section>';
+  }).join('');
+  var open=weeklyOpen.has(m.id), logo=document.querySelector('#btn-egg svg');
+  return {headline:data.headline,html:'<div class="zw-top">'+(logo?logo.outerHTML:'')+'<div><b>'+title+'</b><small>'+esc(w.period)+'</small></div>'+
+    (memoUnreadShown[m.id]?'<span class="m-new-dot"></span>':'')+
+    kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"')+'</div><h2>'+esc(data.headline)+'</h2><div class="zw-grid">'+metrics+'</div><p class="zw-lead">'+esc(data.lead)+'</p>'+
+    '<button type="button" class="zw-btn" data-week="'+esc(m.id)+'" aria-expanded="'+open+'">'+weeklyLabel(open)+'</button>'+
+    '<div class="zw-detail"'+(open?'':' hidden')+'>'+detail+'<button type="button" class="zw-btn" data-week-close>'+weeklyLabel(true)+'</button></div>'};
+}
+function weeklyLabel(open){
+  return state.lang==='vi'?(open?'Thu gọn ↑':'Xem chi tiết cả tuần ⌄'):(open?'접기 ↑':'한 주 자세히 보기 ⌄');
+}
+function wireWeekly(box){
+  box.querySelectorAll('[data-week]').forEach(function(button){
+    var detail=button.nextElementSibling;
+    button.onclick=function(){
+      var open=detail.hidden;
+      if(open) weeklyOpen.add(button.dataset.week); else weeklyOpen.delete(button.dataset.week);
+      detail.hidden=!open;
+      button.setAttribute('aria-expanded',String(open));
+      button.textContent=weeklyLabel(open);
+      if(open && button.getBoundingClientRect().bottom>window.innerHeight*.62) button.scrollIntoView({block:'center'});
+    };
+    detail.querySelector('[data-week-close]').onclick=function(){
+      button.click();button.focus({preventScroll:true});button.scrollIntoView({block:'center'});
+    };
+  });
+}
+
 function renderMemoList(){
   var box = document.getElementById('memo-list');
   if (!box) return;
@@ -14881,20 +14991,38 @@ function renderMemoList(){
                  focused: document.activeElement === liveInput,
                  selStart: liveInput.selectionStart, selEnd: liveInput.selectionEnd };
   }
+  function memoLines(item){
+    var swap = item.translated && (item.lang === 'ko' || item.lang === 'vi') && item.lang !== state.lang;
+    var main = swap ? item.translated : item.text;
+    var second = swap ? item.text : item.translated;
+    return '<div class="m-bilingual"><div class="m-orig">'+esc(main)+'</div>'+
+      (second ? '<div class="m-trans">'+esc(second)+'</div>' : '')+'</div>';
+  }
+  var now = new Date(), yesterday = new Date(now);
+  yesterday.setDate(now.getDate()-1);
+  var todayKey = dayKey(now), yesterdayKey = dayKey(yesterday), prevDay = '';
+  var dateFormat = new Intl.DateTimeFormat(locale(), {month:'long',day:'numeric'});
   box.innerHTML = memos.map(function(m){
-    var tag = m.lang === 'ko' ? '🇰🇷 KO' : (m.lang === 'vi' ? '🇻🇳 VI' : '');
-    var tagClass = m.lang === 'ko' ? 'lang-ko' : (m.lang === 'vi' ? 'lang-vi' : '');
+    var d = new Date(m.time), key = dayKey(d), heading = '';
+    if (prevDay !== key && !isNaN(d.getTime())){
+      var prefix = key === todayKey ? (state.lang === 'vi' ? 'Hôm nay' : '오늘') :
+        key === yesterdayKey ? (state.lang === 'vi' ? 'Hôm qua' : '어제') : '';
+      var label = d.getFullYear() === now.getFullYear() ? dateFormat.format(d) : d.toLocaleDateString(locale());
+      heading = '<div class="memo-day">'+esc((prefix ? prefix+' · ' : '')+label)+'</div>';
+      prevDay = key;
+    }
+    var author = localizeAuthorName(m.author) || '';
     var isNew = !!memoUnreadShown[m.id];
-    return '<div class="memo-row'+(isNew ? ' unread' : '')+'">' +
+    var weekly=weeklyView(m);
+    return heading+(weekly ? '<div class="memo-row zw">'+weekly.html :
+    '<div class="memo-row'+(isNew ? ' unread' : '')+'">' +
       '<div class="m-row-head">' +
+        '<span aria-hidden="true" class="memo-face'+(authorIndex(m.author) >= 2 ? ' butter' : '')+'">'+esc(Array.from(author.trim())[0] || '?')+'</span>'+
+        '<span class="m-author">'+esc(author)+'</span>'+
+        '<span class="memo-time">'+esc(fmtTime(m.time))+'</span>'+
         (isNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
-        (tag ? '<span class="m-lang-tag '+tagClass+'">'+tag+'</span>' : '') +
-        '<span class="m-author">'+esc(localizeAuthorName(m.author))+'</span>' +
-      '</div>' +
-      '<div class="m-bilingual">' +
-        '<div class="m-orig">'+esc(m.text)+'</div>' +
-        (m.translated ? '<div class="m-trans">'+esc(m.translated)+'</div>' : '') +
-      '</div>' +
+        kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"') +
+      '</div>' + memoLines(m) ) +
       (m.photos.length ? '<div class="m-photos'+(m.photos.length === 1 ? ' one' : '')+'">' +
         m.photos.map(function(ph, i){
           /* thumbnails, not the full pictures — ten memos should not pull ten
@@ -14909,13 +15037,8 @@ function renderMemoList(){
       /* A MEMO IS WHERE THIS MATTERS MOST. It already has replies, but a
          reply is a whole sentence that has to go through the translator and
          come back; "봤어요, 고마워요" does not need any of that. */
-      reactionRowHtml('memo', m.id, m.reactions) +
-      '<div class="m-meta">' +
-        '<span>'+esc(fmtDateTime(m.time))+'</span>' +
-        '<span style="display:flex;gap:10px;align-items:center;">' +
-          '<button type="button" class="text-btn" data-reply-open="'+esc(m.id)+'" style="padding:0;">'+esc(t('reply'))+'</button>' +
-          kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"') +
-        '</span>' +
+      '<div class="m-meta">'+reactionRowHtml('memo', m.id, m.reactions)+
+        '<button type="button" class="text-btn" data-reply-open="'+esc(m.id)+'">'+esc(t('reply'))+'</button>'+
       '</div>' +
       (m.replies.length ? '<div class="m-replies">' + m.replies.map(function(r){
         var rNew = !!memoUnreadShown[r.id];
@@ -14929,10 +15052,7 @@ function renderMemoList(){
             '<span class="mr-time">'+esc(fmtDateTime(r.time))+'</span>' +
             kebabBtnHtml('class="ico-btn kebab-btn mr-del" data-kb-reply="'+esc(m.id)+'|'+esc(r.id)+'"').replace('class="ico-btn kebab-btn" ', '') +
           '</div>' +
-          '<div class="m-bilingual">' +
-            '<div class="m-orig">'+esc(r.text)+'</div>' +
-            (r.translated ? '<div class="m-trans">'+esc(r.translated)+'</div>' : '') +
-          '</div>' +
+          memoLines(r) +
           /* a reply is answerable too — often it is the ONLY thing worth
              answering, because it is where the two of them are talking */
           reactionRowHtml('reply', r.id, r.reactions, m.id) +
@@ -14944,6 +15064,7 @@ function renderMemoList(){
       '</div>' +
     '</div>';
   }).join('');
+  wireWeekly(box);
   wireReactions(box);
   $$('[data-photo-memo]', box).forEach(function(btn){
     btn.addEventListener('click', function(){
