@@ -56,7 +56,7 @@
     --memo-fg: #8a6a00;
     --nf-bg: #ffe7c2;
     --nf-fg: #8a5300;
-    --sl-bg:#ece7ff; --sl-fg:#5b3fc4; --sl-ink:#3d2a8c;
+    --sl-bg:#f1edff; --sl-fg:#7154b8; --sl-up-bg:#e4f4ff; --sl-up-fg:#27698e;
     --nfu-bg:#ffe1e1; --nfu-fg:#b3202e; --nfu-ink:#8f0f1c;
     /* 아침 출근 도장 띠 — 초록(완료/확인). 메모 노랑·수유 주황과 섞이지 않는다 */
     --sb-bg:#e3f2e8; --sb-fg:#177245; --sb-ink:#0f5c37; --sb-btn:#1a9e57;
@@ -138,7 +138,7 @@
       --danger:#d42535; --danger-text:#ff8b95;
       --memo-bg:#40330f; --memo-fg:#ffd84d;
       --nf-bg:#452b0d; --nf-fg:#ffc078;
-      --sl-bg:#2a2440; --sl-fg:#b9a6ff; --sl-ink:#d9cdff;
+      --sl-bg:#322e48; --sl-fg:#bbacf6; --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
       --nfu-bg:#421a1e; --nfu-fg:#ff9aa2; --nfu-ink:#ffcdd1;
       --sb-bg:#16301f; --sb-fg:#63d497; --sb-ink:#8fe6b8; --sb-btn:#1f9e5c;
       --warn-fg:#e0a53f; --ok-fg:#3ecf8e;
@@ -160,7 +160,7 @@
     --danger:#d42535; --danger-text:#ff8b95;
     --memo-bg:#40330f; --memo-fg:#ffd84d;
     --nf-bg:#452b0d; --nf-fg:#ffc078;
-    --sl-bg:#2a2440; --sl-fg:#b9a6ff; --sl-ink:#d9cdff;
+    --sl-bg:#322e48; --sl-fg:#bbacf6; --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
     --nfu-bg:#421a1e; --nfu-fg:#ff9aa2; --nfu-ink:#ffcdd1;
     --sb-bg:#16301f; --sb-fg:#63d497; --sb-ink:#8fe6b8; --sb-btn:#1f9e5c;
     --warn-fg:#e0a53f; --ok-fg:#3ecf8e;
@@ -654,35 +654,21 @@
   .sb-btn{ flex:0 0 auto; border:0; border-radius:12px; background:var(--sb-btn);
     color:#fff; font-size:var(--fs-caption); font-weight:var(--fw-display);
     padding:13px 16px; min-height:48px; white-space:nowrap; }
-  /* 자는 중 띠 — 수면 보라색 계열로, 다른 두 띠와 같은 납작한 밴드 언어 */
-  .announce-row.sleep-row{ background:var(--sl-bg); align-items:center; }
-  .announce-row.sleep-row .a-label{ color:var(--sl-fg); }
-  .announce-row.sleep-row .a-orig{ color:var(--sl-ink); font-variant-numeric:tabular-nums; white-space:normal; }
-  .announce-row.sleep-row .sl-sub{
-    font-size:var(--fs-micro); font-weight:var(--fw-medium);
-    color:var(--sl-fg); opacity:.85; margin-top:2px; font-variant-numeric:tabular-nums;
-  }
-  /* 새벽에 눈 반쯤 뜨고 누르는 버튼 — 손가락이 빗나갈 여지를 주려고 다른 어떤
-     버튼보다 크게 잡았다(최소 44×44보다 넉넉히) */
-  .sl-wake-btn{
-    flex:none; border:0; border-radius:12px;
-    background:var(--c-sleep); color:#fff;
-    font-family:inherit; font-size:var(--fs-caption); font-weight:var(--fw-strong);
-    padding:14px 18px; min-height:52px; white-space:nowrap;
-  }
+  /* 밤잠 중에는 대시보드 바로 아래에 두 동작만 놓는다. */
+  .announce-row.sleep-row{ flex-direction:column; align-items:stretch; gap:12px;
+    padding:0 16px 14px; background:var(--surface); }
+  #stamp-row:not([hidden]) + .sleep-row,
+  #stool-notice:not([hidden]) + .announce-stack .sleep-row{ padding-top:14px; }
+  .sleep-row .sl-sub{ font-size:12px; text-align:center; color:var(--muted);
+    font-variant-numeric:tabular-nums; }
+  .sl-sub strong{ color:var(--sl-fg); font-weight:600; }
+  .sl-btns{ display:flex; gap:9px; }
+  .sl-wake-btn{ flex:1 1 0; min-width:0; min-height:44px; padding:8px;
+    font:inherit; font-size:14px; font-weight:650; line-height:1.35; letter-spacing:-.02em;
+    border:0; border-radius:10px; }
+  .sl-wake-short{ background:var(--sl-bg); color:var(--sl-fg); }
+  .sl-wake-up{ background:var(--sl-up-bg); color:var(--sl-up-fg); }
   .sl-wake-btn:active{ filter:brightness(.92); }
-  /* 버튼 둘(잠깐 깼어요 · 완전 깼어요)은 띠 아래 제 줄에 반씩 — 옆에 나란히
-     두면 320px 폰에서 '자는 중' 글자가 짓눌린다 */
-  .announce-row.sleep-row{ flex-wrap:wrap; }
-  .sl-btns{ flex:1 0 100%; display:flex; gap:8px; }
-  /* 높이는 낮게(2026-12-20 "너무 높아") — 칸이 반씩이라 폭으로 충분히 크다 */
-  .sl-btns .sl-wake-btn{ flex:1 1 0; min-width:0; padding:8px; min-height:40px; border-radius:10px; }
-  .announce-row.sleep-row .sl-line{ flex-wrap:wrap; column-gap:6px; row-gap:0; }
-  .announce-row.sleep-row .sl-line .a-orig{ white-space:nowrap; }
-  .announce-row.sleep-row .sl-line .a-orig::before{ content:'\00b7'; margin-right:6px; opacity:.6; }
-  /* 잠깐 깸은 또 잘 거라 흐린 쪽, 완전 깸이 진한 쪽 */
-  .sl-wake-short{ background:transparent; color:var(--c-sleep);
-    box-shadow:inset 0 0 0 1.5px var(--c-sleep); }
   /* 오늘 총량 + 차례 점. 본문보다 한 단 작고 흐리게 — 시각이 주인공이고
      이 줄은 곁눈으로 확인하는 것이다. */
   /* 시각 칸 옆의 지우기. 빨간 danger-btn을 쓰면 네 개가 나란히 붙어서
@@ -4033,19 +4019,8 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true]{
         <button type="button" class="sb-btn" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
       </div>
 
-      <!-- 밤잠이 진행 중일 때만. 새벽에 앱을 열면 엄지가 닿는 첫 자리라
-           수유 배너보다 위에 둔다. -->
-      <div class="announce-row sleep-row" id="sleep-row" hidden>
-        <span class="a-emoji">🌙</span>
-        <div class="a-body">
-          <!-- 한 줄: 자는 중 · 10:12부터 · 2시간 (2026-12-20 "한줄로 해도 되잖아") -->
-          <div class="a-top sl-line">
-            <span class="a-label" id="sl-label" data-i18n="sleepingLabel">자는 중</span>
-            <span class="a-orig" id="sl-main"></span>
-          </div>
-          <div class="sl-sub" id="sl-sub" hidden></div>
-        </div>
-        <!-- 깸 두 가지(2026-12-20): 잠깐 깼다 = 밤잠 안의 깸 하나, 완전 깼다 = 밤잠 끝 -->
+      <div class="announce-row sleep-row" id="sleep-row" role="group" hidden>
+        <div class="sl-sub" id="sl-sub" hidden><strong></strong><span></span></div>
         <div class="sl-btns">
           <button type="button" class="sl-wake-btn sl-wake-short" id="sl-wake" data-i18n="wokeBtn">잠깐 깼어요</button>
           <button type="button" class="sl-wake-btn sl-wake-up" id="sl-up" data-i18n="wokeUpBtn">완전 깼어요</button>
@@ -5533,7 +5508,6 @@ ko: {
   payEndFullNote:"일당 전액", payEndTooEarly:"출근 시각보다 늦어야 해요",
   payStartTime:"기준 출근 시각",
   sleepingLabel:"자는 중", wokeBtn:"잠깐 깼어요", wokeUpBtn:"완전 깼어요", wokeUpSavedTpl:"{time}에 일어났어요 · 밤잠 끝",
-  sleepSinceTpl:"{time}부터",
   wakeNone:"기록 없음",
   wakeCountTpl:"밤에 {n}번 깸", wakeLastTpl:"마지막 {time}",
   wakeSavedTpl:"{time} 깸 기록", undoBtn:"되돌리기",
@@ -5866,7 +5840,6 @@ vi: {
   payEndFullNote:"Đủ lương ngày", payEndTooEarly:"Phải sau giờ bắt đầu",
   payStartTime:"Giờ bắt đầu chuẩn",
   sleepingLabel:"Đang ngủ", wokeBtn:"Thức giấc chút", wokeUpBtn:"Dậy hẳn rồi", wokeUpSavedTpl:"Bé dậy lúc {time} · hết giấc đêm",
-  sleepSinceTpl:"Từ {time}",
   wakeNone:"Chưa có",
   wakeCountTpl:"Dậy {n} lần", wakeLastTpl:"Lần cuối {time}",
   wakeSavedTpl:"Đã ghi {time}", undoBtn:"Hoàn tác",
@@ -8953,8 +8926,7 @@ function feedPlanState(nowMs){
   return out;
 }
 
-/* 띠 하나에 세 가지가 들어간다: 언제부터 자고 있나, 얼마나 잤나, 밤에 몇 번
-   깼나. 셋 다 지금 궁금한 것이고, 새벽엔 화면을 더 뒤질 여력이 없다. */
+/* 수면 시간은 대시보드에서 보여 주고 깬 기록만 버튼 위에 표시한다. */
 function renderSleepBand(){
   var box = document.getElementById('sleep-row');
   if (!box) return;
@@ -8965,20 +8937,14 @@ function renderSleepBand(){
   syncAnnounceStack();
   box.dataset.entry = e.id;
 
-  document.getElementById('sl-main').textContent =
-    t('sleepSinceTpl').replace('{time}', fmtTime(e.start)) + ' · ' +
-    fmtDur(Math.max(0, nowMs - new Date(e.start).getTime()));
-
+  box.setAttribute('aria-label', t('sleepingLabel'));
   var ws = wakesOf(e);
   var sub = document.getElementById('sl-sub');
-  /* 아직 안 깼으면 아무것도 안 적는다("아직 안 깼어요 텍스트는 빼") */
   sub.hidden = !ws.length;
-  if (!ws.length){
-    sub.textContent = '';
-  } else {
-    sub.textContent = t('wakeCountTpl').replace('{n}', String(ws.length)) +
-      ' · ' + t('wakeLastTpl').replace('{time}', fmtTime(ws[ws.length-1]));
-  }
+  var count = ws.length ? t('wakeCountTpl').replace('{n}', String(ws.length)) : '';
+  var last = ws.length ? ' · ' + t('wakeLastTpl').replace('{time}', fmtTime(ws[ws.length-1])) : '';
+  if (sub.firstElementChild.textContent !== count) sub.firstElementChild.textContent = count;
+  if (sub.lastElementChild.textContent !== last) sub.lastElementChild.textContent = last;
 }
 /* 탭 한 번 = 깸 하나. 확인 창 없이 바로 들어가고, 되돌리기가 몇 초 남는다. */
 function tapWoke(){
@@ -13679,7 +13645,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221s';
+var BUILD = '20261221t';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
