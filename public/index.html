@@ -34,6 +34,7 @@
     --brand-sun:#ffcf58;
     --record-bowl:color-mix(in srgb, var(--brand-sky) 90%, white);
     --record-bottle:color-mix(in srgb, var(--brand-sun) 90%, white);
+    --record-menu-ink:var(--sky-ink);
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
        Flat color layering, not borders or shadows, is how Toss separates surfaces —
        see foundations "no canonical shadow token... use flat color layering." */
@@ -128,6 +129,7 @@
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
+      --record-menu-ink:var(--record-bowl); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
       --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
       --border: rgba(255,255,255,0.16);
@@ -149,7 +151,8 @@
     }
   }
   :root[data-theme="dark"]{
-    --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
+    --record-menu-ink:var(--record-bowl); --record-cont-opacity:1;
+      --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
     --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
     --border: rgba(255,255,255,0.16);
     --primary:#5b98ff; --primary-hover:#7cadff; --primary-fg:#0b0e13;
@@ -930,7 +933,7 @@
   /* the tail of a sleep that began yesterday — present, but plainly a
      continuation rather than a second night */
   .entry-row.is-cont .e-title{ color:var(--muted); font-weight:var(--fw-strong); }
-  .entry-row.is-cont .e-icon{ opacity:.72; }
+  .entry-row.is-cont .e-icon{ opacity:var(--record-cont-opacity,.72); }
   .e-author{ display:block; font-size:var(--fs-micro); color:var(--muted-2); margin-top:2px; }
   /* plain icon glyph, no color-chip background — "아이콘 + 텍스트만" */
   .e-icon{ flex:0 0 auto; width:22px; height:22px; display:block; }
@@ -941,10 +944,11 @@
   .e-under{ padding-left:32px; }
   /* 이유식 줄의 식단 상자 — 그녀가 받아 온 시안 그대로(2026-12-10) */
   .e-meal-summary{ margin-top:8px; padding:8px 10px; border-radius:8px;
-    background:rgba(130,164,85,.08); background:color-mix(in srgb, var(--c-wean) 8%, transparent);
-    color:var(--fg); line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
+    background:color-mix(in srgb, var(--record-bowl) 15%, var(--surface));
+    color:var(--record-menu-ink); line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
   .e-meal-main{ font-size:15px; font-weight:500; }
   .e-meal-items{ color:var(--muted); font-size:14px; font-weight:400; }
+  .e-meal-items:only-child{ color:inherit; }
   .e-meal-main + .e-meal-items{ margin-top:2px; }
   .e-meal-items > span{ display:inline-block; max-width:100%; vertical-align:top; }
   .e-meal-summary + .e-note{ margin-top:10px; }
@@ -7440,16 +7444,23 @@ var RECORD_SOLID_ICONS = {
     '<rect fill="#fff" x="6" y="11" width="12" height="1.6" rx="0.2"/>' +
     '</g>'
 };
+/* 기록 화면의 항목명과 단색 아이콘은 같은 팔레트를 쓴다. */
+function recordAccent(meta){
+  return RECORD_TIMELINE_ACCENTS[meta.recordIcon || meta.id] || meta.color;
+}
 function typeIconHtml(meta, cls, styleAttr){
   var box = cls ? ' class="'+cls+'"' : '';
   var sty = styleAttr ? ' style="'+styleAttr+'"' : '';
   var key = meta && (meta.recordIcon || (!meta.isCustom && meta.id));
+  if (meta && cls === 'e-icon'){
+    var accent = recordAccent(meta);
+    sty = ' style="color:'+esc(typeTextColor(accent) || accent)+'"';
+  }
   var recordIcon;
   if (cls === 'qa-ico' || cls === 'dash-icon') recordIcon = RECORD_COLOR_ICONS[key];
   else if (cls === 'e-icon' || (meta && meta.recordIcon)) recordIcon = RECORD_SOLID_ICONS[key];
   if (recordIcon){
     if (cls === 'qa-ico') sty = '';
-    if (cls === 'e-icon' && RECORD_TIMELINE_ACCENTS[key]) sty = ' style="color:'+RECORD_TIMELINE_ACCENTS[key]+'"';
     return '<span'+box+sty+'><svg class="ty-ico record-icon" viewBox="0 0 24 24" aria-hidden="true">'+recordIcon+'</svg></span>';
   }
   var g = meta && TYPE_ICONS[meta.id];
@@ -8229,8 +8240,9 @@ function renderDash4(){
   var markup = cells.map(function(cell, index){
     var key = index === 0 ? 'feed' : 'sleep';
     var value = cell.v;
+    var meta = typeMeta(cell.icon);
     return '<div class="d4'+(value.urgent ? ' urgent' : '')+'" data-d4="'+key+'">' +
-      '<span class="d4-lab">'+typeIconHtml(typeMeta(cell.icon), 'dash-icon')+esc(cell.lab)+'</span>' +
+      '<span class="d4-lab"'+colorAttr(recordAccent(meta))+'>'+typeIconHtml(meta, 'dash-icon')+esc(cell.lab)+'</span>' +
       '<span class="d4-big">'+esc(value.big)+'</span>' +
       (value.sub ? '<span class="d4-sub">'+esc(value.sub)+'</span>' : '') + '</div>';
   }).join('');
@@ -8967,10 +8979,13 @@ function renderQuickActions(){
 function quickBtnHtml(typeId, label, color, emoji, meta){
   /* the tile is a pale wash of the type's colour with the glyph drawn on it
      in the same colour, full strength */
-  var style = 'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+color;
+  meta = meta || typeMeta(typeId);
+  var accent = recordAccent(meta);
+  var ink = typeTextColor(accent) || color;
+  var style = 'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+ink;
   return '<button type="button" class="qa-btn" data-type="'+esc(typeId)+'">' +
-    typeIconHtml(meta || typeMeta(typeId), 'qa-ico', style) +
-    '<div class="qa-label">'+esc(label)+'</div>' +
+    typeIconHtml(meta, 'qa-ico', style) +
+    '<div class="qa-label"'+colorAttr(accent)+'>'+esc(label)+'</div>' +
   '</button>';
 }
 function wireQuickButton(btn){
@@ -9343,7 +9358,11 @@ function resolveColor(css){
   }
   _colorProbe.style.color = '';
   _colorProbe.style.color = css;
-  var m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(_colorProbe).color);
+  var computed = getComputedStyle(_colorProbe).color;
+  /* color-mix() can serialize as color(srgb r g b), with channels from 0 to 1. */
+  var srgb = /^color\(srgb ([^/)]+)/.exec(computed);
+  if (srgb) return srgb[1].trim().split(/\s+/).map(function(channel){ return 255 * Number(channel); });
+  var m = /rgba?\(([^)]+)\)/.exec(computed);
   if (!m) return [0, 0, 0];
   var v = m[1].split(',').map(Number);
   return [v[0], v[1], v[2]];
@@ -9450,6 +9469,7 @@ function entryRowHtml(e, isCont){
   var meta = typeMeta(e.type);
   if (!meta) return '';
   var title = meta.label;
+  var accent = recordAccent(meta);
   var subParts = [];
   /* the tail of a sleep that started the day before: this row is about the
      waking, so it leads with the time he woke and says where it came from */
@@ -9464,7 +9484,7 @@ function entryRowHtml(e, isCont){
         (e.author?('<span class="e-author">'+esc(localizeAuthorName(e.author))+'</span>'):'') + '</div>' +
         '<div class="e-main"><div class="e-head">' +
           typeIconHtml(meta, 'e-icon', 'color:'+meta.color) +
-          '<div class="e-title-line"><span class="e-title">'+esc(t(classifySleep(e)==='night'?'night':'nap'))+'</span>' +
+          '<div class="e-title-line"><span class="e-title"'+colorAttr(accent)+'>'+esc(t(classifySleep(e)==='night'?'night':'nap'))+'</span>' +
           '<span class="e-sub">'+esc(contSub.join(' · '))+'</span></div>' +
         '</div></div>' +
       '</button>' +
@@ -9513,7 +9533,7 @@ function entryRowHtml(e, isCont){
   var noteHtml = '';
   if (e.note){
     noteHtml = '<div class="e-note">'+esc(e.note)+'</div>' +
-      (e.noteTranslated ? '<div class="e-note-trans" style="color:'+typeInkColor(meta.color)+'">' +
+      (e.noteTranslated ? '<div class="e-note-trans" style="color:'+(typeTextColor(accent) || typeInkColor(meta.color))+'">' +
         esc(e.noteTranslated)+'</div>' : '');
   }
   /* 밤에 몇 번 깼는지는 줄을 열어보지 않아도 보여야 한다 — 아침에 훑는
@@ -9567,7 +9587,7 @@ function entryRowHtml(e, isCont){
          맞춘다 — 아이콘 밑으로 들어가면 글이 한 칸 왼쪽으로 튀어나온다. */
       '<div class="e-main"><div class="e-head">' +
         typeIconHtml(meta, 'e-icon', 'color:'+meta.color) +
-        '<div class="e-title-line"><span class="e-title"'+colorAttr(meta.color)+'>'+esc(title)+'</span>' +
+        '<div class="e-title-line"><span class="e-title"'+colorAttr(accent)+'>'+esc(title)+'</span>' +
         (subParts.length ? '<span class="e-sub">'+esc(subParts.join(' · '))+'</span>' : '') + '</div>' +
       '</div>' +
       ((mealHtml || wakeChip || noteHtml || picHtml || rxHtml)
@@ -13419,7 +13439,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221m';
+var BUILD = '20261221n';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
