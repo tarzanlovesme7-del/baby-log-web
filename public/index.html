@@ -601,7 +601,7 @@
     font-size:14px; font-weight:640; color:var(--muted); margin-bottom:6px;
   }
   .d4-big{
-    font-size:var(--d4-big,25px); font-weight:720; letter-spacing:-.04em;
+    font-size:var(--d4-big,21px); font-weight:720; letter-spacing:-.04em;
     line-height:1.16; color:var(--fg); font-variant-numeric:tabular-nums;
   }
   .d4-sub{display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35;}
@@ -7017,7 +7017,7 @@ function readCustomTypes(){
   return (appState.customTypes || []).map(function(c){
     /* unit 이 여기 빠지면 없는 것이 된다 — 아래 readCustomAuthors 윗주석의
        그 함정이다(서버에는 kg 이 있는데 화면에 숫자 칸이 안 서던 이유). */
-    return { id: c.id, name: c.name || '', nameVi: c.nameVi || '',
+    return { id: c.id, name: c.name || '', nameVi: c.nameVi || '', recordIcon:customRecordIconKey(c),
              color: c.color || 'var(--c-custom)',
              emoji: c.emoji || '🏷️', unit: String(c.unit || '').trim() };
   });
@@ -7247,7 +7247,31 @@ var TYPE_ICONS = {
 /* One icon, wherever an icon goes. `cls` is the box it sits in — the same
    markup serves the quick tile, the log row, the dashboard and the bar. */
 /* 기록 화면 전용. 작은 타임라인 아이콘은 항목 색상을 상속한다. */
+/* 사용자 항목은 같은 이름이어도 설치마다 ID가 다르다. 저장된 양쪽 이름을 확인한다. */
+function customRecordIconKey(meta){
+  var names = [meta.name, meta.nameVi].filter(Boolean).map(function(name){
+    return name.trim().normalize('NFC').toLowerCase();
+  });
+  if (metaIsKg(meta) || names.some(function(name){ return /^(몸무게|체중|cân nặng|cân bé|weight)$/.test(name); })) return 'weight';
+  if (names.some(function(name){ return /^(병원|병원 방문|병원 진료|진료|khám bệnh|đi khám|bệnh viện|khám bác sĩ|hospital)$/.test(name); })) return 'hospital';
+  if (names.some(function(name){ return /^(기타|기타 기록|khác|mục khác|hoạt động khác|other)$/.test(name); })) return 'other';
+  return '';
+}
+function hospitalGlyph(body, handle){
+  return '<path fill="'+handle+'" fill-rule="evenodd" d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h-2V4h-4v2Z"/>' +
+    '<path fill="'+body+'" fill-rule="evenodd" d="M5 6h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm5.5 3.5v2.6H8V15h2.5v2.5h3V15H16v-2.9h-2.5V9.5Z"/>';
+}
+function otherGlyph(body){
+  return '<path fill="'+body+'" fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2.5 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>';
+}
+function scaleGlyph(body, needle){
+  return '<path fill="'+body+'" fill-rule="evenodd" d="M6 2.5h12a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4Zm.1 5.2L9 12h6l2.9-4.3a9.6 9.6 0 0 0-11.8 0Z"/>' +
+    '<path fill="'+needle+'" d="m11 12 3.1-4.8c.3-.5 1-.1.8.4L13.3 12Z"/>';
+}
 var RECORD_COLOR_ICONS = {
+  hospital: hospitalGlyph('#48A49F', '#277D79'),
+  other: otherGlyph('#9782C4'),
+  weight: scaleGlyph('#6B9ED4', '#345E8B'),
   feed:
     '<g transform="rotate(30 12 12)"><path fill="#FFB23C" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
     '<path fill="#F7A775" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
@@ -7321,6 +7345,9 @@ var RECORD_COLOR_ICONS = {
     '</g>'
 };
 var RECORD_SOLID_ICONS = {
+  hospital: hospitalGlyph('currentColor', 'currentColor'),
+  other: otherGlyph('currentColor'),
+  weight: scaleGlyph('currentColor', 'currentColor'),
   feed:
     '<g transform="rotate(30 12 12)"><path fill="currentColor" d="M8 9.5h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
     '<path fill="currentColor" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
@@ -7391,12 +7418,12 @@ var RECORD_SOLID_ICONS = {
 function typeIconHtml(meta, cls, styleAttr){
   var box = cls ? ' class="'+cls+'"' : '';
   var sty = styleAttr ? ' style="'+styleAttr+'"' : '';
+  var key = meta && (meta.recordIcon || (!meta.isCustom && meta.id));
   var recordIcon;
-  if (meta && !meta.isCustom){
-    if (cls === 'qa-ico' || cls === 'dash-icon') recordIcon = RECORD_COLOR_ICONS[meta.id];
-    if (cls === 'e-icon') recordIcon = RECORD_SOLID_ICONS[meta.id];
-  }
+  if (cls === 'qa-ico' || cls === 'dash-icon') recordIcon = RECORD_COLOR_ICONS[key];
+  else if (cls === 'e-icon' || (meta && meta.recordIcon)) recordIcon = RECORD_SOLID_ICONS[key];
   if (recordIcon){
+    if (cls === 'qa-ico') sty = '';
     return '<span'+box+sty+'><svg class="ty-ico record-icon" viewBox="0 0 24 24" aria-hidden="true">'+recordIcon+'</svg></span>';
   }
   var g = meta && TYPE_ICONS[meta.id];
@@ -7417,9 +7444,9 @@ function typeMeta(typeStr){
     var cid = typeStr.slice(7);
     var found = readCustomTypes().filter(function(c){ return c.id===cid; })[0];
     if (found) return {id:typeStr, emoji: found.emoji, color: found.color,
-      label: customTypeName(found), name: found.name, nameVi: found.nameVi,
+      label: customTypeName(found), recordIcon:found.recordIcon, name: found.name, nameVi: found.nameVi,
       isCustom:true, unit: String(found.unit || '').trim()};
-    return {id:typeStr, emoji:'🏷️', color:'var(--c-custom)', label: t('t_custom'), isCustom:true};
+    return {id:typeStr, emoji:'🏷️', color:'var(--c-custom)', label: t('t_custom'), recordIcon:'other', isCustom:true};
   }
   var b = BUILT_IN.filter(function(x){ return x.id===typeStr; })[0];
   if (!b) return null;
@@ -7438,7 +7465,7 @@ function typeMeta(typeStr){
 function readTypeOrderIds(){ return (appState.typeOrder || []).slice(); }
 function allTypesInOrder(){
   var all = BUILT_IN.map(function(b){ return {id:b.id, emoji:b.emoji, color:b.color, label:t('t_'+b.id), isCustom:false}; })
-    .concat(readCustomTypes().map(function(c){ return {id:'custom:'+c.id, emoji:c.emoji, color:c.color, label:customTypeName(c), isCustom:true}; }));
+    .concat(readCustomTypes().map(function(c){ return {id:'custom:'+c.id, emoji:c.emoji, color:c.color, label:customTypeName(c), recordIcon:c.recordIcon, isCustom:true}; }));
   var order = readTypeOrderIds();
   if (!order.length) return all;
   var pos = {}; order.forEach(function(id,i){ pos[id]=i; });
@@ -8225,7 +8252,7 @@ function fitDash4(row, bigs){
     if (!(widest > 0)) return null;
     return Math.max(lo, Math.min(hi, Math.floor(avail / widest * 100)));
   }
-  var size = fit('.d4-big', bigs, 15, 25);
+  var size = fit('.d4-big', bigs, 15, 21);
   if (size) row.style.setProperty('--d4-big', size + 'px');
 }
 
@@ -8914,8 +8941,7 @@ function renderQuickActions(){
 function quickBtnHtml(typeId, label, color, emoji, meta){
   /* the tile is a pale wash of the type's colour with the glyph drawn on it
      in the same colour, full strength */
-  var style = RECORD_COLOR_ICONS[typeId] ? '' :
-    'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+color;
+  var style = 'background:color-mix(in srgb, '+color+' 16%, var(--surface));color:'+color;
   return '<button type="button" class="qa-btn" data-type="'+esc(typeId)+'">' +
     typeIconHtml(meta || typeMeta(typeId), 'qa-ico', style) +
     '<div class="qa-label">'+esc(label)+'</div>' +
@@ -13367,7 +13393,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261221i';
+var BUILD = '20261221j';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
