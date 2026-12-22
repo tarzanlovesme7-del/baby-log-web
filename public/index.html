@@ -3798,7 +3798,9 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wr-meal .wr-total{color:var(--muted)}
 .wr-meal .wr-edit{margin:-6px -5px -6px 2px;min-height:32px}
 .wr-meal .wr-base{margin:7px 0 0;gap:6px}
-.wr-meal .wr-base b{font-size:18px;letter-spacing:-.03em;order:-1}
+.wr-meal .wr-base b{font-size:18px;letter-spacing:-.03em;order:-1;min-width:0}
+.wr-meal .wr-base b,.wr-meal .wr-mix{word-break:keep-all;overflow-wrap:anywhere}
+.wr-meal .wr-base small{flex:none}
 .wr-meal .wr-base span{color:var(--muted);font-size:13px}
 .wr-meal .wr-toppings{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
 .wr-meal .wr-topping{display:grid;grid-template-columns:24px auto;gap:1px 6px;text-align:left;max-width:100%}
@@ -13658,7 +13660,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222h';
+var BUILD = '20261222i';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16933,6 +16935,48 @@ function weanIngName(id){
   if (!g) return weanRaw(id) ? weanRawName(id) : id;
   return (state.lang === 'vi' && g.vi) ? g.vi : (g.ko || id);
 }
+/* 화면에서만 재료 경계를 복원한다. 저장한 이름, 재료 ID, 재고 키는 그대로 둔다. */
+function weanSpacedTitle(title){
+  if (!title) return title;
+  var text = String(title).normalize('NFC');
+  var korean = /[가-힣]/.test(text);
+  var words = new Set();
+  if (korean){
+    Object.keys(WEAN_ICON_BY_NAME).forEach(function(w){ if (!w.endsWith('죽')) words.add(w); });
+    '표고 새송이 양송이 느타리 팽이 애호박 단호박 표고버섯 소고기 쇠고기 닭 안심 가슴살 닭안심 닭가슴살 다채 오트 현미 흰살생선 찰보리 찰흑미'.split(' ').forEach(function(w){ words.add(w); });
+  } else {
+    'cháo gạo lứt đen nếp lúa mạch yến cao lương kê hạt diêm bí ngòi đỏ xanh nấm hương đông cô thịt gà bò heo lợn cá trắng hồi bơn củ cải hành tây cà rốt chua rau ngọt khoai lang súp lơ bắp ngô trứng đậu hũ phụ tôm cua phô mai'.split(' ').forEach(function(w){ words.add(w); });
+  }
+  weanRaws().concat(weanIngs()).forEach(function(g){
+    if (g.isBase) return;
+    if (korean && g.ko) words.add(weanIconKey(g.ko));
+    if (!korean && g.vi) g.vi.normalize('NFC').toLowerCase().split(/[^a-zà-öø-ÿăđĩũơưạ-ỹ]+/i).forEach(function(w){ if (w) words.add(w); });
+  });
+  /* 한 덩어리 전체를 아는 단어로 나눌 수 있을 때만 변경한다.
+     긴 이름을 우선해 '애호박', '표고버섯' 등은 중간에서 끊지 않는다. */
+  function spaceRun(run){
+    var suffix = korean && run.endsWith('죽') ? '죽' : '';
+    var stem = suffix ? run.slice(0,-1) : run;
+    var key = stem.toLowerCase(), n = stem.length;
+    if (n < 2 || words.has(key)) return run;
+    var split = new Array(n + 1);
+    split[n] = '';
+    for (var i = n - 1; i >= 0; i--){
+      for (var j = Math.min(n, i + 24); j > i; j--){
+        if (split[j] == null || !words.has(key.slice(i,j))) continue;
+        split[i] = stem.slice(i,j) + (split[j] ? ' ' + split[j] : '');
+        break;
+      }
+    }
+    return split[0] ? split[0] + suffix : run;
+  }
+  return text.replace(korean ? /[가-힣]+/g : /[a-zà-öø-ÿăđĩũơưạ-ỹ]+/gi, spaceRun)
+    .replace(/,\s*(?=[^\d\s])/g, ', ').replace(/\s+/g, ' ').trim();
+}
+function weanDisplayName(id){
+  var g = weanIng(id), name = weanIngName(id);
+  return (g && g.isBase) || /죽$|^cháo/i.test(name) ? weanSpacedTitle(name) : name;
+}
 function weanUnitLabel(u){ return t('wnUnit_' + (WEAN_UNITS.indexOf(u) >= 0 ? u : 'g')); }
 function weanDay(ds){ return weanPlan()[ds] || null; }
 
@@ -17057,7 +17101,7 @@ function weanEntryMenuHtml(e){
     var bases = [];
     items.forEach(function(x){
       var g = weanIng(x.ing);
-      if (g && g.isBase){ bases.push(weanIngName(x.ing)); if (isNew(x.ing)) titleNew = true; }
+      if (g && g.isBase){ bases.push(weanDisplayName(x.ing)); if (isNew(x.ing)) titleNew = true; }
       else { if (isNew(x.ing)) newIdx[names.length] = 1; names.push(weanIngName(x.ing)); }
     });
     title = bases.join(' + ');
@@ -17132,7 +17176,7 @@ var WEAN_MIX_NAME_MAX = 3;
 function weanMixAutoLabel(m){
   var tops = (m.tops || []).map(function(x){ return weanIngName(x.ing); });
   if (!tops.length) tops = (m.base || []).map(function(x){ return weanIngName(x.ing); });
-  var cut = tops.slice(0, WEAN_MIX_NAME_MAX).join('');
+  var cut = tops.slice(0, WEAN_MIX_NAME_MAX).join(' ');
   return t('wnMixNameTpl').replace('{a}', cut).replace('{more}',
     tops.length > WEAN_MIX_NAME_MAX ? t('wnMixNameMore') : '');
 }
@@ -17141,7 +17185,7 @@ function weanMixAutoLabel(m){
    고친 이름(c.label)이 있으면 그게 이기고, 둘 다 없으면 자동 이름이다. */
 function weanMixLabel(m){
   var row = weanCubes().filter(function(c){ return c.ing === weanMixKey(m) && c.label; })[0];
-  return (m && m.mixLabel) || (row && row.label) || weanMixAutoLabel(m);
+  return weanSpacedTitle((m && m.mixLabel) || (row && row.label) || weanMixAutoLabel(m));
 }
 /* 큐브 계산에만 쓰는 재료 목록 — 죽 끼니는 뺀다. 죽은 통째로 끓여 한 끼씩
    얼리므로 재료별 칸으로 쪼개지지 않는다. **연결을 끊는 자리는 여기 하나다.**
@@ -17555,7 +17599,7 @@ function weanMealCardHtml(items, sub, colorKey, pill){
   items = weanTopsFirst(items);
   return '<span class="wd-thumb ' + (WEAN_PAL[c] || '') + '">' +
       items.slice(0, 4).map(function(x){ return weanIngIcon(x.ing); }).join('') + '</span>' +
-    '<span class="wd-t"><b>' + esc(items.map(function(x){ return weanIngName(x.ing); }).join(' ')) +
+    '<span class="wd-t"><b>' + esc(items.map(function(x){ return weanDisplayName(x.ing); }).join(' ')) +
       (pill || '') + '</b>' +
       '<span>' + esc(sub) + '</span></span>';
 }
@@ -17887,7 +17931,7 @@ function weanPillHtml(ds, k, span, cellW){
   var key = weanMenuKey(m), c = weanColorOf(key);
   var budget = (cellW ? span * cellW + (span - 1) * 2 : 999) - WC_PILL_PAD;
 
-  var names = items.map(function(x){ return weanIngName(x.ing); });
+  var names = items.map(function(x){ return weanDisplayName(x.ing); });
   var withName = 0, used = 0;
   for (var i = 0; i < items.length; i++){
     var cost = (i ? WC_ITEM_GAP : 0) + WC_ICO + WC_ICO_GAP + Math.ceil(wcTextW(names[i]));
@@ -17942,7 +17986,7 @@ function weanPillHtml(ds, k, span, cellW){
 /* 색 고르기 시트의 제목에 쓰는 이름 — '소고기 + 쌀죽' */
 function weanMenuLabel(m){
   var items = weanMealItems(m);
-  return items.map(function(x){ return weanIngName(x.ing); }).join(' + ');
+  return items.map(function(x){ return weanDisplayName(x.ing); }).join(' + ');
 }
 /* 접힌 달력의 손잡이 — 아래로 끌면(또는 눌러도) 달력이 다시 펴진다.
    끌어 올리면 접힌 채로 둔다. 20px이면 '끌었다'로 본다. */
@@ -18004,7 +18048,7 @@ function openWeanCubeDef(id){
   var g = weanIng(id);
   if (!g) return;
   state.weanCubeDefId = id;
-  document.getElementById('wn-cubedef-title').textContent = weanIngName(id);
+  document.getElementById('wn-cubedef-title').textContent = weanDisplayName(id);
   var src = weanRawsOf(id);
   document.getElementById('wn-cubedef-body').innerHTML =
     '<div class="field"><label>' + esc(t('wnName')) + '</label>' +
@@ -18243,12 +18287,12 @@ function weanReaderMeal(meal, day, firsts) {
     esc(total + ' g') + '</b>' + edit + '</header>' +
     (weanIsMix(meal) ? '<div class="wr-mix">' + esc(weanMixLabel(meal)) + '</div>' : '') +
     base.map(function(x) {
-      return '<div class="wr-base"><small>' + esc(t('wrBase')) + '</small><b>' + esc(weanIngName(x.ing)) +
+      return '<div class="wr-base"><small>' + esc(t('wrBase')) + '</small><b>' + esc(weanDisplayName(x.ing)) +
         mark(x.ing) + '</b><span>' + esc((Number(x.g) || 0) + ' g') + '</span></div>';
     }).join('') +
     (tops.length ? '<div class="wr-toppings">' + tops.map(function(x) {
       return '<div class="wr-topping"><span class="wr-sticker">' + weanIngIcon(x.ing) +
-        '</span><b>' + esc(weanIngName(x.ing)) + mark(x.ing) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
+        '</span><b>' + esc(weanDisplayName(x.ing)) + mark(x.ing) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
     }).join('') + '</div>' : '') + '</section>';
 }
 
@@ -18449,7 +18493,7 @@ function weanTableHtml(ym){
     var bi = weanIng(x.ing);
     return '<span class="wt-ing' + (weanRawsOf(x.ing).some(function(raw){return news[raw];}) ? ' new' : '') +
       (bi && bi.isBase ? ' base' : '') + '">' +
-      weanIngIcon(x.ing, 'wt-ic') + '<b>' + esc(weanIngName(x.ing)) + '</b></span>';
+      weanIngIcon(x.ing, 'wt-ic') + '<b>' + esc(weanDisplayName(x.ing)) + '</b></span>';
   };
   /* 격자 줄 번호를 먼저 정한다. 1줄은 머리글, 그 다음부터 하루에 한 줄이고
      간식이 있는 날은 밑에 한 줄을 더 벌어 가로로 눌힙다. 날짜 줄은 최소
@@ -18668,7 +18712,7 @@ function weanWatchHtml(ds){
   watch.forEach(function(w){
     html += '<div class="wn-watch">' +
       '<span class="ww-ico">' + (weanIngIcon(w.ing) || '') + '</span>' +
-      '<span class="ww-t"><b>' + esc(weanIngName(w.ing)) + '</b>' +
+      '<span class="ww-t"><b>' + esc(weanDisplayName(w.ing)) + '</b>' +
       '<span>' + esc(t('wnWatchFromTpl')
         .replace('{from}', weanShortDate(w.from))
         .replace('{to}', weanShortDate(weanDateAdd(w.from, WEAN_WATCH_DAYS - 1)))) + '</span></span>' +
@@ -18758,7 +18802,7 @@ function weanShopHtml(){
     html += '<div class="wn-cat"><h3>' + esc(t('wnShopPots')) + '</h3><span class="wn-cnt">' + calc.pots.length + '</span></div><div class="card">';
     calc.pots.forEach(function(pt){
       html += '<div class="wn-pot">' +
-        '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanIngName(pt.ing)) + '</b></div>' +
+        '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanDisplayName(pt.ing)) + '</b></div>' +
         '<div class="wn-pot-r">' + pt.recipe.filter(function(r){ return r.qty > 0; }).map(function(r){
           return '<span>' + esc(weanRawName(r.raw) + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
         }).join('<i aria-hidden="true">·</i>') + '</div>' +
@@ -18775,7 +18819,7 @@ function weanShopHtml(){
     html += '<div class="wn-cat"><h3>' + esc(t('wnShopCubes')) + '</h3><span class="wn-cnt">' + calc.cubes.length + '</span></div><div class="card">';
     calc.cubes.forEach(function(c){
       html += '<div class="wn-line" style="cursor:default"><span class="t-label">' +
-        weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanIngName(c.ing)) + '</span></span>' +
+        weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanDisplayName(c.ing)) + '</span></span>' +
         '<div class="wn-val"><span class="t-value">' + esc(t('wnCubeNTpl').replace('{n}', c.make)) + '</span>' +
         '<span class="t-caption">' + esc(t('wnHaveNeedTpl').replace('{have}', c.have).replace('{need}', c.need)) + '</span></div></div>';
     });
@@ -18863,7 +18907,7 @@ function weanMakeHtml(){
     html += '<div class="wn-cat"><h3>' + esc(t('wnShopPots')) + '</h3><span class="wn-cnt">' + calc.pots.length + '</span></div><div class="card">';
     calc.pots.forEach(function(pt){
       html += '<div class="wn-pot">' +
-        '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanIngName(pt.ing)) + '</b></div>' +
+        '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanDisplayName(pt.ing)) + '</b></div>' +
         '<div class="wn-pot-r">' + pt.recipe.filter(function(r){ return r.qty > 0; }).map(function(r){
           return '<span>' + esc(weanRawName(r.raw) + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
         }).join('<i aria-hidden="true">·</i>') + '</div>' +
@@ -18880,7 +18924,7 @@ function weanMakeHtml(){
     html += '<div class="wn-cat"><h3>' + esc(t('wnShopCubes')) + '</h3><span class="wn-cnt">' + calc.cubes.length + '</span></div><div class="card">';
     calc.cubes.forEach(function(c){
       html += '<button type="button" class="wn-line" data-wn-make="' + esc(c.ing) + '" data-n="' + c.make + '">' +
-        '<span class="t-label">' + weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanIngName(c.ing)) + '</span></span>' +
+        '<span class="t-label">' + weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanDisplayName(c.ing)) + '</span></span>' +
         '<div class="wn-val"><span class="t-value">' + esc(t('wnCubeNTpl').replace('{n}', c.make)) + '</span>' +
         '<span class="t-caption">' + esc(t('wnHaveNeedTpl').replace('{have}', c.have).replace('{need}', c.need)) + '</span></div>' +
         '<span class="r-chev">›</span></button>';
@@ -18937,7 +18981,7 @@ function weanCubesHtml(){
       var nTpl = r.mix ? 'wnMealNTpl' : 'wnCubeNTpl';
       var nm = r.mix
         ? '<span class="wn-form is-mix">' + esc(t('wnFormMix')) + '</span>' + esc(r.label)
-        : weanIngIcon(r.ing, 'wi-sm wi-lead') + esc(weanIngName(r.ing));
+        : weanIngIcon(r.ing, 'wi-sm wi-lead') + esc(weanDisplayName(r.ing));
       if (cv === 'make'){
         html += '<button type="button" class="wn-line" data-wn-make="' + esc(r.ing) +
           '" data-n="' + r.make + '">' +
@@ -19011,11 +19055,11 @@ function weanCubesHtml(){
     if (isMix){
       var parts = Array.isArray(c.parts) ? c.parts : [];
       sub = (c.madeOn ? weanShortDate(c.madeOn) + ' \u00b7 ' : '') + (c.perG || 70) + 'g' +
-        (parts.length ? ' \u00b7 ' + parts.map(weanIngName).join(' + ') : '');
+        (parts.length ? ' \u00b7 ' + parts.map(weanDisplayName).join(' + ') : '');
     }
     /* 무엇으로 만드는지는 섞은 것에만 적는다 — 소고기 줄 밑에 '소고기'가
        한 번 더 적히면 읽을 것이 늘기만 한다. 쌀오트밀죽 = 쌀 + 오트밀. */
-    var nm = isMix ? (c.label || t('wnFormMix')) : (state.lang === 'vi' ? (g.vi || g.ko) : g.ko);
+    var nm = isMix ? weanSpacedTitle(c.label || t('wnFormMix')) : weanDisplayName(ing);
     var raws = isMix ? '' : weanMadeOf(ing);
     if (raws === nm) raws = '';
     html += '<div class="cb-row">' +
@@ -19385,7 +19429,7 @@ function renderWeanDayPage(){
     '<div class="wn-ing-row">';
   (m.base || []).forEach(function(x, i){
     html += '<button type="button" class="wn-ing" data-wn-edit="base:' + i + '">' +
-      weanIngIcon(x.ing, 'wi-sm wi-lead') + esc(weanIngName(x.ing)) + ' <b>' + x.g + 'g</b></button>';
+      weanIngIcon(x.ing, 'wi-sm wi-lead') + esc(weanDisplayName(x.ing)) + ' <b>' + x.g + 'g</b></button>';
   });
   html += '<button type="button" class="wn-ing add" data-wn-edit="base:-1">+ ' + esc(t('wnBase')) + '</button></div>';
 
@@ -19393,7 +19437,7 @@ function renderWeanDayPage(){
     '<div class="wn-ing-row">';
   (m.tops || []).forEach(function(x, i){
     html += '<button type="button" class="wn-ing" data-wn-edit="tops:' + i + '">' +
-      weanIngIcon(x.ing, 'wi-sm wi-lead') + esc(weanIngName(x.ing)) + ' <b>' + x.g + 'g</b></button>';
+      weanIngIcon(x.ing, 'wi-sm wi-lead') + esc(weanDisplayName(x.ing)) + ' <b>' + x.g + 'g</b></button>';
   });
   html += '<button type="button" class="wn-ing add" data-wn-edit="tops:-1">+ ' + esc(t('wnTopping')) + '</button></div>';
 
@@ -19551,7 +19595,7 @@ function renderWeanIngPage(){
         esc(bad.length ? t('wnReactNTpl').replace('{n}', bad.length) : t('wnReact_none')) + '</span></div></div>' +
       (inCubes.length ? '<div class="wn-line"><span class="t-label">' + esc(t('wnInCubes')) + '</span>' +
         '<div class="wn-val"><span class="t-value">' +
-        esc(inCubes.map(function(c){ return weanIngName(c.id); }).join(' · ')) +
+        esc(inCubes.map(function(c){ return weanDisplayName(c.id); }).join(' · ')) +
         '</span></div></div>' : '') +
       '</div>');
   /* 단위를 바꾸면 '늘 이만큼' 옆의 단위 글자도 따라간다 */
@@ -19783,7 +19827,7 @@ function weanCubePickable(){
    o.attr     줄 단추의 data- 이름
    o.right    줄 오른쪽 작은 글씨 function(g) */
 function weanPickListHtml(o){
-  var name = function(g){ return state.lang === 'vi' ? (g.vi || g.ko) : g.ko; };
+  var name = function(g){ return g.isBase ? weanDisplayName(g.id) : (state.lang === 'vi' ? (g.vi || g.ko) : g.ko); };
   var row = function(g){
     var on = g.id === o.sel;
     return '<button type="button" class="wn-pick-row" data-' + o.attr + '="' + esc(g.id) +
@@ -19887,7 +19931,7 @@ function openWeanIngPick(kind, idx){
   /* 새로 넣을 때는 찾아서 고르는 전체 화면 */
   if (!cur){ openWeanAddPage(kind); return; }
   document.getElementById('wn-ing-pick-field').hidden = true;
-  document.getElementById('wn-ing-title').textContent = weanIngName(cur.ing);
+  document.getElementById('wn-ing-title').textContent = weanDisplayName(cur.ing);
   document.getElementById('wn-ing-g').value = cur.g;
   document.getElementById('wn-ing-remove').hidden = false;
   openSheet('wn-ing-sheet');
