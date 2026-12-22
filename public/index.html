@@ -9601,21 +9601,7 @@ function typeTextColor(colorCss){
   return hex;
 }
 
-/* ---- THE TRANSLATION SPEAKS IN THE ITEM'S OWN VOICE -------------------
-   A row already carries a colour — the icon, the title on a dark sheet —
-   and the translated note used to add the app blue on top of it, so every
-   row with a note wore two colours that meant two different things
-   ("컬러 너무 많으니까 정신사나워서"). Giving the second line the item's own
-   hue puts the row back to one colour: 수면 is violet all the way down,
-   분유 amber. Only in the record tab — a memo has no type, so its
-   translation keeps the blue.
-
-   It cannot simply BE the item's colour, though. #ff9f0a on a white card is
-   2.1:1 — a caption nobody can read. typeTextColor mixes toward black or
-   white, which is right for a name but turns amber to mud on the way. This
-   one holds the hue and the saturation and moves only the LIGHTNESS, down
-   on a light sheet and up on a dark one, until the line clears 4.2:1. Amber
-   lands on a deep amber, violet stays violet. */
+/* 기록 메모는 하단 아이콘의 색상을 따르고, 원문과 번역의 명도를 구분한다. */
 var INK_COLOR_CACHE = {};
 function _rgbToHsl(c){
   var r=c[0]/255, g=c[1]/255, b=c[2]/255;
@@ -9637,23 +9623,28 @@ function _hslToRgb(x){
   else if (hp < 5){ r=xx; b=c; } else { r=c; b=xx; }
   return [(r+m)*255, (g+m)*255, (b+m)*255];
 }
-function typeInkColor(colorCss){
+function typeInkColor(colorCss, translated){
   var bg = _surfaceRgb || (_surfaceRgb = resolveColor('var(--surface)'));
-  var key = colorCss + '|' + bg.join(',');
+  var key = colorCss + '|' + bg.join(',') + (translated ? '|trans' : '|orig');
   if (INK_COLOR_CACHE[key]) return INK_COLOR_CACHE[key];
-  var base = resolveColor(colorCss);
-  var hsl = _rgbToHsl(base);
-  var step = _lum(bg) > 0.35 ? -0.01 : 0.01;   /* light sheet: go darker */
-  var out = base, l = hsl[2];
-  for (var i = 0; i < 120; i++){
-    out = _hslToRgb([hsl[0], hsl[1], l]);
-    if (_contrast(out, bg) >= 4.2) break;
-    l += step;
-    if (l < 0 || l > 1) break;
+  var hsl = _rgbToHsl(resolveColor(colorCss));
+  var light = _lum(bg) > 0.35;
+  var sat = Math.min(hsl[1], translated ? 0.55 : 0.36);
+  var l = light ? (translated ? 0.42 : 0.32) : (translated ? 0.69 : 0.81);
+  var target = translated ? 5.6 : 7.5;
+  var out;
+  for (var i = 0; i <= 45; i++){
+    out = _hslToRgb([hsl[0], sat, l]).map(Math.round);
+    if (_contrast(out, bg) >= target) break;
+    l = Math.max(0, Math.min(1, l + (light ? -0.01 : 0.01)));
   }
-  var hex = _toHex(out);
-  INK_COLOR_CACHE[key] = hex;
-  return hex;
+  return INK_COLOR_CACHE[key] = _toHex(out);
+}
+function entryNoteHtml(entry, accent){
+  if (!entry.note) return '';
+  return '<div class="e-note" style="color:'+typeInkColor(accent, false)+'">'+esc(entry.note)+'</div>' +
+    (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+typeInkColor(accent, true)+'">'+
+      esc(entry.noteTranslated)+'</div>' : '');
 }
 
 /* an inline color only where there is one to apply — light mode leaves the
@@ -9725,14 +9716,7 @@ function entryRowHtml(e, isCont){
      the row says out loud that the end is the next morning */
   var endNextDay = crossesMidnight(e);
   if (timeEnd && endNextDay) timeEnd = t('nextDayShort') + ' ' + timeEnd;
-  /* the note gets the same detect+mock-translate treatment as the memo tab —
-     original and translated on their own lines, same size, told apart by color */
-  var noteHtml = '';
-  if (e.note){
-    noteHtml = '<div class="e-note">'+esc(e.note)+'</div>' +
-      (e.noteTranslated ? '<div class="e-note-trans" style="color:'+(typeTextColor(accent) || typeInkColor(meta.color))+'">' +
-        esc(e.noteTranslated)+'</div>' : '');
-  }
+  var noteHtml = entryNoteHtml(e, accent);
   /* 밤에 몇 번 깼는지는 줄을 열어보지 않아도 보여야 한다 — 아침에 훑는
      사람에게는 그게 그 밤에 대한 요약이다 */
   var wakeChip = (e.type === 'sleep' && wakesOf(e).length)
@@ -13663,7 +13647,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222f';
+var BUILD = '20261222g';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17777,8 +17761,7 @@ function weanMemosHtml(){
        (.e-meal-summary, 2026-12-20 "그 메모가 달린 것의 식단도 같이 보여줘") */
     return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
       weanEntryMenuHtml(e) +
-      '<div class="e-note">' + esc(e.note) + '</div>' +
-      (e.noteTranslated ? '<div class="e-note-trans">' + esc(e.noteTranslated) + '</div>' : '') + picHtml + '</div>';
+      entryNoteHtml(e, RECORD_TIMELINE_ACCENTS.wean) + picHtml + '</div>';
   }).join('');
   if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
     esc(t('wnMemosMore')) + ' (' + (all.length - lim) + ')</button>';
