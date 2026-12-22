@@ -953,7 +953,7 @@
   .e-title{ font-size:var(--fs-title); font-weight:var(--fw-strong); }
   .e-sub{ font-size:var(--fs-label); color:var(--muted); font-weight:var(--fw-body); }
   /* per-entry note — same detect+mock-translate treatment as the memo tab */
-  .e-note{ font-size:var(--fs-caption); color:var(--fg); margin-top:3px; white-space:pre-wrap; word-break:break-word; }
+  .e-note{ font-size:var(--fs-caption); color:var(--muted); margin-top:3px; white-space:pre-wrap; word-break:break-word; }
   /* the colour is written on the element by typeInkColor — this is only the
      fallback for a row whose type somehow has none */
   .e-note-trans{ font-size:var(--fs-caption); color:var(--muted); margin-top:2px; white-space:pre-wrap; word-break:break-word; }
@@ -9614,7 +9614,7 @@ function typeTextColor(colorCss){
   return hex;
 }
 
-/* 기록 메모는 하단 아이콘의 색상을 따르고, 원문과 번역의 명도를 구분한다. */
+/* 기록 메모 원문은 기록량과 같은 회색, 번역문은 항목별 아이콘 색을 따른다. */
 var INK_COLOR_CACHE = {};
 function _rgbToHsl(c){
   var r=c[0]/255, g=c[1]/255, b=c[2]/255;
@@ -9655,7 +9655,7 @@ function typeInkColor(colorCss, translated){
 }
 function entryNoteHtml(entry, accent){
   if (!entry.note) return '';
-  return '<div class="e-note" style="color:'+typeInkColor(accent, false)+'">'+esc(entry.note)+'</div>' +
+  return '<div class="e-note">'+esc(entry.note)+'</div>' +
     (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+typeInkColor(accent, true)+'">'+
       esc(entry.noteTranslated)+'</div>' : '');
 }
@@ -13660,7 +13660,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222j';
+var BUILD = '20261222k';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
