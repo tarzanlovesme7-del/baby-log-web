@@ -35,6 +35,7 @@
     --record-bowl:#E8C59A;
     --record-bottle:#FAEDCD;
     --record-menu-bg:#FFF7D6;
+    --meal-line:#DDCBB4; --meal-text:#30363C;
     --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #422607);
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
        Flat color layering, not borders or shadows, is how Toss separates surfaces —
@@ -131,6 +132,7 @@
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --record-menu-bg:color-mix(in srgb, #FFDC65 14%, var(--surface));
+      --meal-line:#75634F; --meal-text:var(--fg);
       --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
       --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
@@ -154,7 +156,8 @@
   }
   :root[data-theme="dark"]{
     --record-menu-bg:color-mix(in srgb, #FFDC65 14%, var(--surface));
-    --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
+    --meal-line:#75634F; --meal-text:var(--fg);
+      --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
     --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
     --border: rgba(255,255,255,0.16);
@@ -945,19 +948,40 @@
   /* 아이콘과 항목명은 서로 가운데에서 만난다 */
   .e-head{ display:flex; align-items:center; gap:10px; min-width:0; }
   .e-under{padding-left:19px}
-  /* 이유식 줄의 식단 상자 — 그녀가 받아 온 시안 그대로(2026-12-10) */
-  .e-meal-summary{ margin-top:8px; padding:8px 10px; border-radius:8px;
-    background:var(--record-menu-bg);
-    color:var(--record-menu-ink); line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; }
-  .e-meal-main{ font-size:15px; font-weight:500; }
-  .e-meal-items{ color:var(--muted); font-size:14px; font-weight:400; }
-  .e-meal-items:only-child{ color:inherit; }
-  .e-meal-main + .e-meal-items{ margin-top:2px; }
-  .e-meal-items > span{ display:inline-block; max-width:100%; vertical-align:top; }
-  .e-meal-summary + .e-note{ margin-top:10px; }
-  /* 첫 재료 점 — 식단표 .wr-mark 와 같은 토마토색 6px, 글자 옆에 */
-  .e-meal-summary .e-new-dot{ display:inline-block; vertical-align:middle;
-    margin:0 0 3px 4px; background:var(--wn-newtag, #e04b2d); }
+  /* 식단표·일기·기록 공통. 너비는 메뉴 길이와 부모 영역으로 결정한다. */
+  .e-meal-summary{
+    width:fit-content; max-width:100%; min-width:0; box-sizing:border-box;
+    margin-top:8px; padding:10px 11px; border:1px solid var(--meal-line); border-radius:11px;
+    color:var(--meal-text); font-size:15px; font-weight:530; line-height:1.4;
+    letter-spacing:normal; text-align:left; word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .e-meal-main,.e-meal-item{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+  .e-meal-main + .e-meal-main{margin-top:5px}
+  .e-meal-label{min-width:0}
+  .e-meal-summary .wi{width:21px;height:21px}
+  .e-meal-main .wi{width:25px;height:25px}
+  .e-meal-items{display:flex;flex-wrap:wrap;gap:6px 9px}
+  .e-meal-main + .e-meal-items{margin-top:5px}
+  .e-meal-summary + .e-note{margin-top:10px}
+  .e-meal-summary .wr-mark.e-new-dot{display:inline-block;margin:0 0 5px 3px;background:#e66b4e}
+  .e-meal-plan .e-meal-items{gap:9px 19px}
+  .e-meal-plan .e-meal-main + .e-meal-items{border-top:1px solid color-mix(in srgb,var(--meal-line) 48%,transparent);padding-top:9px}
+  .e-meal-plan .wi{width:26px;height:26px}
+  .e-meal-plan .e-meal-main .wi{width:29px;height:29px}
+  .e-meal-plan.is-solo .wi{width:25px;height:25px}
+  .e-meal-g{display:block;white-space:nowrap;flex:none;font-size:13px;font-weight:480;color:var(--muted)}
+  .e-meal-main .e-meal-g{margin-left:auto;padding-left:5px}
+  @media(max-width:400px){
+    .e-meal-summary{padding:9px}
+    .e-meal-plan .e-meal-items{column-gap:13px}
+    .e-under .e-meal-items{column-gap:7px}
+    .e-under .e-meal-item{gap:3px}
+    .e-under .e-meal-item .wi{width:20px;height:20px}
+  }
+  @media(max-width:380px){
+    .e-under .e-meal-summary{padding:8px}
+    .e-under .e-meal-items{column-gap:6px}
+  }
   .e-title-line{ display:flex; align-items:baseline; flex-wrap:wrap; column-gap:6px; row-gap:0; }
   /* the name of the thing is what the eye lands on first, so it is the
      largest text in the row — there was room going spare next to a
@@ -3632,7 +3656,7 @@
   .gate-foot{ font-size:var(--fs-micro); color:var(--muted-2); margin-top:14px; }.wr-reader{--reader-accent:var(--wn-fg,#355f46);--reader-line:var(--border,#dce4d9);color:var(--fg,#202a25);padding-bottom:84px}
 :where(.wr-reader) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wr-reader button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:-2px}
-.wr-tools,.wr-month,.wr-toggle,.wr-meal header,.wr-base,.wr-firsts{display:flex;align-items:center}
+.wr-tools,.wr-month,.wr-toggle,.wr-meal header,.wr-firsts{display:flex;align-items:center}
 .wr-tools{justify-content:space-between;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .wr-month{gap:0;min-width:0}
 .wr-reader .wr-nav{width:32px;min-height:44px;padding:0;font-size:22px;color:var(--muted)}
@@ -3658,16 +3682,8 @@
 .wr-meal header svg{width:16px;height:16px}.wr-meal h3{font-size:18px;line-height:1.3;margin:0}
 .wr-total{margin-left:auto;font-size:15px;white-space:nowrap}
 .wr-reader .wr-edit{font-size:12px;padding:5px;color:var(--muted)}
-.wr-base{gap:9px;font-size:14px;margin:11px 0 1px;overflow-wrap:anywhere}
-.wr-base small,.wr-topping small{font-size:12.5px;color:var(--muted)}
-.wr-base>span{margin-left:auto;white-space:nowrap}.wr-base .wr-mark{display:inline-block;margin:0 4px 4px}
-.wr-toppings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;margin-top:12px}
-.wr-topping,.wr-test{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-.wr-sticker{position:relative;height:30px;display:block}.wr-sticker img{width:30px;height:30px;object-fit:contain}
-.wr-topping b{font-size:14px;line-height:1.35;overflow-wrap:anywhere;margin:3px 0 1px}
+.wr-test{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
 .wr-mark{width:6px;height:6px;border-radius:50%;background:var(--wn-newtag,#b46a40);flex:none}
-.wr-topping b:has(>.wr-mark){display:flex;align-items:flex-start;gap:4px;min-width:0}
-.wr-topping b>.wr-mark{margin-top:2px}
 .wr-firsts{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin:16px 0}
 .wr-mix,.wr-empty{padding:9px 0;font-size:14px}
 .wr-list-day{scroll-margin-top:72px}
@@ -3806,19 +3822,9 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wr-meal header{border:0;padding:0;min-height:20px;color:var(--sky-ink)}
 .wr-meal header svg{display:none}
 .wr-meal h3,.wr-meal .wr-total{font-size:13px}
-.wr-meal .wr-total{color:var(--muted)}
-.wr-meal .wr-edit{margin:-6px -5px -6px 2px;min-height:32px}
-.wr-meal .wr-base{margin:7px 0 0;gap:6px}
-.wr-meal .wr-base b{font-size:18px;letter-spacing:-.03em;order:-1;min-width:0}
-.wr-meal .wr-base b,.wr-meal .wr-mix{word-break:keep-all;overflow-wrap:anywhere}
-.wr-meal .wr-base small{flex:none}
-.wr-meal .wr-base span{color:var(--muted);font-size:13px}
-.wr-meal .wr-toppings{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
-.wr-meal .wr-topping{display:grid;grid-template-columns:24px auto;gap:1px 6px;text-align:left;max-width:100%}
-.wr-topping .wr-sticker{grid-row:span 2;height:24px}
-.wr-sticker img.wi{width:24px;height:24px}
-.wr-meal .wr-topping b{font-size:13px;font-weight:550;margin:0}
-.wr-meal .wr-topping small{font-size:12px}
+.wr-meal .wr-total{margin-left:7px;color:var(--muted);font-weight:500}
+.wr-meal .wr-edit{margin:-6px -5px -6px auto;min-height:32px}
+.wr-meal .wr-mix{word-break:keep-all;overflow-wrap:anywhere}
 .wr-reader .wr-mark{background:#ed8a5a}
 .wr-reader .wr-firsts{margin:12px 0}
 .wr-reader .wr-title{margin-bottom:12px}
@@ -9791,9 +9797,6 @@ function entryRowHtml(e, isCont){
      장을 눌렀는지는 data-epic 이 들고 있다. 누르면 그 장부터 전체 화면.
      칸은 셋까지다 — 넷 이상이면 둘만 보이고 셋째 자리는 '+N' 칩이 쓴다.
      그 칩은 '셋째 장부터 보라'는 뜻이니 index 2. */
-  /* 이유식은 뭘 먹었는지가 줄에서 보여야 한다 — 식단은 상세에 들어가야만
-     보였다("리스트에서도 카드로 보고 싶거든", 2026-12-10, 디자인은 그녀가
-     받아 온 시안의 .e-meal-summary 그대로). */
   var mealHtml = e.type === 'wean' ? weanEntryMenuHtml(e) : '';
   var pics = (e.photos || []).filter(function(p){ return p && p.id; });
   var shown = pics.length > 3 ? 2 : 3;
@@ -13710,7 +13713,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222v';
+var BUILD = '20261222w';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16900,7 +16903,7 @@ var WEAN_ICON_BY_NAME = {
   '대파':'green-onion', '돼지고기':'pork', '두부':'tofu', '딸기':'strawberry', '땅콩':'peanut',
   '렌틸콩':'lentil', '망고':'mango', '매생이':'green-seaweed', '메밀':'buckwheat', '메추리알':'quail-egg',
   '멸치':'anchovy', '무':'radish', '밀':'wheat-flour', '밀가루':'wheat-flour', '바나나':'banana',
-  '바지락':'clam', '밤':'chestnut', '배':'pear', '배추':'napa-cabbage', '병아리콩':'chickpea',
+  '조개':'clam', '바지락':'clam', '밤':'chestnut', '배':'pear', '배추':'napa-cabbage', '병아리콩':'chickpea',
   '보리':'barley', '복숭아':'peach', '부추':'chives', '브로콜리':'broccoli', '블루베리':'blueberry',
   '비타민':'tatsoi', '비트':'beet', '사과':'apple', '새송이버섯':'king-oyster-mushroom', '새우':'shrimp',
   '샐러리':'celery', '생선':'cod', '셀러리':'celery', '소고기':'beef', '소금':'salt', '수박':'watermelon',
@@ -16960,16 +16963,15 @@ function weanIngIcon(id, cls){
     var g = weanRaw(id) || weanIng(id);
     if (g) f = WEAN_ICON_BY_NAME[weanIconKey(g.ko)];
   }
+  return weanIconImage(f, cls);
+}
+function weanIconImage(f, cls){
   if (!f) return '';
   /* loading="lazy"는 쓰지 않는다 — 대시보드 그림은 첫 화면에 바로 보이는
      것이라, 지연 로딩은 그 자리를 잠깐 빈칸으로 만든다. */
   return '<img class="wi ' + (cls || '') + '" src="icons/' + f + '.svg" alt="" ' +
     'decoding="async" aria-hidden="true" />';
 }
-
-/* 한 끼의 토핑을 스티커 줄로. 베이스죽은 넣지 않는다 — 아홉 가지가 전부
-   같은 그릇 한 장이라 아무것도 구분해 주지 못하고, 바로 아랫줄에 이름이
-   굵게 적혀 있다("베이스죽은 굳이 표시 안 해도 될 듯"). */
 
 function weanIng(id){
   var list = weanIngs();
@@ -17135,45 +17137,56 @@ function weanBaseText(meal){
 function weanTopsText(meal){
   return ((meal && meal.tops) || []).map(function(x){ return weanIngName(x.ing); }).join(' · ');
 }
-/* 기록 줄의 식단 상자 — 첫 줄 베이스죽, 둘째 줄 토핑.
-   저장된 재료(e.ings)에서 만든다: 이름이 지금 언어로 나오고, 식단표가 나중에
-   바뀌어도 그날 먹인 것은 그대로다. 재료가 없는 옛 기록만 글(e.menu)을 쪼갠다. */
+/* 재료별 중량은 계획에만 붙인다. 저장된 섭취량은 기록 제목에 남는다. */
+function weanMenuCardHtml(base, tops, firsts, plan){
+  if (!base.length && !tops.length) return '';
+  var solo = base.length + tops.length === 1;
+  if (solo && !base.length) { base = tops; tops = []; }
+  function item(x, main){
+    var name = x.ing ? weanDisplayName(x.ing) : x.text;
+    var icon = x.ing === 'k_clam' || x.ing === 'clam' ? weanIconImage('clam') : (x.ing ? weanIngIcon(x.ing) : '');
+    if (!icon) {
+      var key = weanIconKey(name);
+      var file = WEAN_ICON_BY_NAME[key];
+      if (!file && (main || /죽$|^cháo/i.test(name))) {
+        var protein = key.match(/소고기|닭고기|돼지고기|두부|계란|달걀|가자미|연어/);
+        if (protein) file = WEAN_ICON_BY_NAME[protein[0] + '죽'];
+        if (!file && /죽$|^cháo/i.test(name)) file = 'rice-porridge';
+      }
+      if (typeof file === 'string') icon = weanIconImage(file);
+    }
+    var fresh = x.ing && firsts.length && weanRawsOf(x.ing).some(function(raw){ return firsts.indexOf(raw) >= 0; });
+    var mark = fresh ? '<i class="wr-mark e-new-dot" role="img" aria-label="' + esc(t('wrFirst')) + '"></i>' : '';
+    var grams = plan ? '<span class="e-meal-g">' + (Number(x.g) || 0) + 'g</span>' : '';
+    return '<div class="' + (main ? 'e-meal-main' : 'e-meal-item') + '">' + icon +
+      '<span class="e-meal-label">' + esc(name) + mark + (main ? '' : grams) + '</span>' +
+      (main ? grams : '') + '</div>';
+  }
+  return '<div class="e-meal-summary' + (plan ? ' e-meal-plan' : '') + (solo ? ' is-solo' : '') + '">' +
+    base.map(function(x){ return item(x, true); }).join('') +
+    (tops.length ? '<div class="e-meal-items">' + tops.map(function(x){ return item(x, false); }).join('') + '</div>' : '') +
+    '</div>';
+}
+
+/* 식단표가 바뀌어도 기록·일기는 저장한 끼니를 표시한다. */
 function weanEntryMenuHtml(e){
-  var items = (e.ings || []).filter(function(x){ return x && x.ing; });
-  var title = '', names = [], sep = ' \u00b7 ';
-  /* 그날 처음 먹는 재료가 든 것엔 빨간 점 — 식단표의 '첫 재료' 점(.wr-mark)과
-     같은 표시(2026-12-11 "빨점으로"). 죽 안에 든 새 재료면 죽 이름 끝에. */
-  var news = e.start ? weanNewOn(toDateValue(e.start)) : [];
-  var dotHtml = '<i class="wr-mark e-new-dot" role="img" aria-label="' + esc(t('wrFirst')) + '"></i>';
-  var isNew = function(id){ return news.length && weanRawsOf(id).some(function(r){ return news.indexOf(r) >= 0; }); };
-  var titleNew = false, newIdx = {};
+  var items = Array.isArray(e.ings) ? e.ings.filter(function(x){ return x && x.ing; }) : [];
   if (items.length){
-    var bases = [];
+    var base = [], tops = [];
     items.forEach(function(x){
       var g = weanIng(x.ing);
-      if (g && g.isBase){ bases.push(weanDisplayName(x.ing)); if (isNew(x.ing)) titleNew = true; }
-      else { if (isNew(x.ing)) newIdx[names.length] = 1; names.push(weanIngName(x.ing)); }
+      (g && g.isBase ? base : tops).push(x);
     });
-    title = bases.join(' + ');
-  } else {
-    var stored = String(e.menu || '').trim();
-    if (!stored) return '';
-    if (stored.indexOf(' / ') >= 0){
-      names = stored.split(' / '); sep = ' / ';
-    } else {
-      names = stored.split(/\s*\u00b7\s*/);
-      if (/\s\d+(?:\.\d+)?g$/i.test(names[0]) || /\uC8FD$|^ch\u00e1o\s/i.test(names[0]))
-        title = names.shift().replace(/\s+\d+(?:\.\d+)?g$/i, '');
-    }
+    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], false);
   }
-  names = names.map(function(n, i){ return { n: String(n).trim(), dot: !!newIdx[i] }; })
-    .filter(function(x){ return x.n; });
-  if (!title && !names.length) return '';
-  return '<div class="e-meal-summary">' +
-    (title ? '<div class="e-meal-main">' + esc(title) + (titleNew ? dotHtml : '') + '</div>' : '') +
-    (names.length ? '<div class="e-meal-items">' + names.map(function(x){
-      return '<span>' + esc(x.n) + (x.dot ? dotHtml : '') + '</span>'; }).join(sep) + '</div>' : '') +
-    '</div>';
+  /* 재료 ID가 없는 예전 기록은 저장된 끼니 구분과 이름을 보존한다. */
+  return String(e.menu || '').split(' / ').map(function(meal){
+    var parts = meal.split(/\s*·\s*/).map(function(text){
+      return { text:text.trim().replace(/\s+\d+(?:\.\d+)?g$/i,'') };
+    }).filter(function(x){ return x.text; });
+    var base = parts.length && (/죽$|^cháo/i.test(parts[0].text) || /^\s*[^·]+\s+\d+(?:\.\d+)?g\s*(?:·|$)/i.test(meal)) ? [parts.shift()] : [];
+    return weanMenuCardHtml(base, parts, [], false);
+  }).join('');
 }
 function weanMealText(meal){
   return [weanBaseText(meal), weanTopsText(meal)].filter(Boolean).join(' · ');
@@ -18327,22 +18340,11 @@ function weanReaderMeal(meal, day, firsts) {
   var edit = isMasterUser() ? '<button class="wr-edit" type="button" data-wn-day="' + esc(day) +
     '" data-wn-daymeal="' + esc(meal.name || '') + '" aria-label="' + esc(weanMealName(meal.name) + ' · ' + t('wrEdit')) +
     '">' + esc(t('wrEdit')) + '</button>' : '';
-  function mark(id) {
-    return weanRawsOf(id).some(function(raw) { return firsts.indexOf(raw) !== -1; })
-      ? '<i class="wr-mark" aria-label="' + esc(t('wrFirst')) + '"></i>' : '';
-  }
   return '<section class="wr-meal ' + weanKindOf(meal.name) + '"><header>' + weanKindIcon(meal.name) +
     '<h3>' + esc(weanMealName(meal.name) || t('wnMeal')) + '</h3><b class="wr-total">' +
-    esc(total + ' g') + '</b>' + edit + '</header>' +
+    esc((state.lang === 'vi' ? 'Tổng ' : '총 ') + total + 'g') + '</b>' + edit + '</header>' +
     (weanIsMix(meal) ? '<div class="wr-mix">' + esc(weanMixLabel(meal)) + '</div>' : '') +
-    base.map(function(x) {
-      return '<div class="wr-base"><small>' + esc(t('wrBase')) + '</small><b>' + esc(weanDisplayName(x.ing)) +
-        mark(x.ing) + '</b><span>' + esc((Number(x.g) || 0) + ' g') + '</span></div>';
-    }).join('') +
-    (tops.length ? '<div class="wr-toppings">' + tops.map(function(x) {
-      return '<div class="wr-topping"><span class="wr-sticker">' + weanIngIcon(x.ing) +
-        '</span><b>' + esc(weanDisplayName(x.ing)) + mark(x.ing) + '</b><small>' + esc((Number(x.g) || 0) + ' g') + '</small></div>';
-    }).join('') + '</div>' : '') + '</section>';
+    weanMenuCardHtml(base, tops, firsts, true) + '</section>';
 }
 
 function weanReaderDay(day, firsts) {
