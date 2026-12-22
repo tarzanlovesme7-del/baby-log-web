@@ -32,11 +32,10 @@
     color-scheme: light dark;
     --brand-sky:#87c9ed;
     --brand-sun:#ffcf58;
-    --record-menu-base:#94A644;
     --record-bowl:#D3E192;
     --record-bottle:#FFFAE9;
-    --record-menu-bg:color-mix(in srgb, var(--record-menu-base) 12%, var(--surface));
-    --record-menu-ink:color-mix(in srgb, var(--record-menu-base) 46%, #002036);
+    --record-menu-bg:color-mix(in srgb, var(--record-bowl) 30%, var(--surface));
+    --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #102904);
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
        Flat color layering, not borders or shadows, is how Toss separates surfaces —
        see foundations "no canonical shadow token... use flat color layering." */
@@ -131,8 +130,8 @@
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --record-menu-bg:color-mix(in srgb, var(--record-menu-base) 16%, var(--surface));
-      --record-menu-ink:color-mix(in srgb, var(--record-menu-base) 65%, white); --record-cont-opacity:1;
+      --record-menu-bg:color-mix(in srgb, var(--record-bowl) 14%, var(--surface));
+      --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
       --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
       --border: rgba(255,255,255,0.16);
@@ -154,8 +153,8 @@
     }
   }
   :root[data-theme="dark"]{
-    --record-menu-bg:color-mix(in srgb, var(--record-menu-base) 16%, var(--surface));
-    --record-menu-ink:color-mix(in srgb, var(--record-menu-base) 65%, white); --record-cont-opacity:1;
+    --record-menu-bg:color-mix(in srgb, var(--record-bowl) 14%, var(--surface));
+    --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
     --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
     --border: rgba(255,255,255,0.16);
@@ -8362,12 +8361,24 @@ function nextMealSlot(entries, nowMs){
   /* 같은 끼니를 나눠 기록해도 다음 차례가 두 번 넘어가지 않게 한다. */
   var sequence = ['feed','wean','feed','wean','feed'];
   var step = 0, lastTime = 0;
+  var mealGap = 120 * 60000;
+  var firstBottle = dayMsAt(start, 6*60);
+  var eveningBottle = evening.getTime() - 60 * 60000;
+  var bottleCount = 0, lastBottle = null;
   meals.sort(function(a,b){ return a.time - b.time; });
   for (var i = 0; i < meals.length; i++){
     var meal = meals[i];
-    if (meal.type === 'feed' && meal.time >= evening.getTime()){
-      morning.setDate(morning.getDate()+1);
-      return { type:'feed', time:morning.getTime(), tomorrow:true };
+    /* 낮 분유 네 차례를 세되, 2시간 미만 간격으로 나눠 먹인 분유는 한 차례로 센다.
+       낮 기록이 빠진 날에도 18시 이후 수유하면 다음 날 아침으로 넘어간다. */
+    if (meal.type === 'feed' && meal.time >= firstBottle){
+      if (lastBottle === null || meal.time - lastBottle >= mealGap){
+        bottleCount++;
+        lastBottle = meal.time;
+      }
+      if (bottleCount >= FEED_PLAN_FALLBACK.times.length || meal.time >= eveningBottle){
+        morning.setDate(morning.getDate()+1);
+        return { type:'feed', time:morning.getTime(), tomorrow:true };
+      }
     }
     if (meal.type === 'feed' && meal.time >= dayMsAt(start, 15*60)){
       step = sequence.length;
@@ -8380,7 +8391,7 @@ function nextMealSlot(entries, nowMs){
     }
   }
   if (!step) return { type:'feed', time:morning.getTime() };
-  var target = lastTime + 120 * 60000;
+  var target = lastTime + mealGap;
   if (step === sequence.length || target >= evening.getTime()){
     return { type:'feed', time:evening.getTime(), final:true };
   }
@@ -13647,7 +13658,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222g';
+var BUILD = '20261222h';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
