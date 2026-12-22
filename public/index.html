@@ -621,8 +621,12 @@
   }
   .d4-sub{display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35;}
   .d4.urgent .d4-big{color:var(--danger-text);}
-  .d4.is-asleep .d4-lab,.d4.is-asleep .d4-big{color:var(--sl-fg)}
-  .d4.is-asleep .d4-lab{font-weight:720}
+  .d4.is-asleep .d4-lab{font-weight:720;color:var(--sl-fg)}
+  .d4-zzz{display:inline-flex;align-items:baseline;gap:1px;line-height:1;
+    font-size:9px;font-weight:800;letter-spacing:0;transform:rotate(-12deg)}
+  .d4-zzz i{font-style:normal}
+  .d4-zzz i:nth-child(2){font-size:11px;transform:translateY(-2px)}
+  .d4-zzz i:last-child{font-size:12px;transform:translateY(-4px)}
   .announce-stack{display:flex;flex-direction:column;}
   /* memo preview — no box: a full-bleed color band, tap jumps to the memo tab */
   .announce-row{
@@ -8522,7 +8526,8 @@ function renderDash4(){
     var meta = typeMeta(cell.icon);
     var status = cell.asleep ? ' is-asleep' : (value.urgent ? ' urgent' : '');
     return '<div class="d4'+status+'" data-d4="'+key+'">' +
-      '<span class="d4-lab"'+(cell.asleep ? '' : colorAttr(recordAccent(meta)))+'>'+typeIconHtml(meta, 'dash-icon')+esc(cell.lab)+'</span>' +
+      '<span class="d4-lab"'+(cell.asleep ? '' : colorAttr(recordAccent(meta)))+'>'+typeIconHtml(meta, 'dash-icon')+esc(cell.lab)+
+        (cell.asleep ? '<span class="d4-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>' : '')+'</span>' +
       '<span class="d4-big">'+esc(value.big)+'</span>' +
       (value.sub ? '<span class="d4-sub">'+esc(value.sub)+'</span>' : '') + '</div>';
   }).join('');
@@ -13733,7 +13738,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222aa';
+var BUILD = '20261222ab';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
