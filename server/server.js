@@ -381,6 +381,7 @@ db.init()
   .then(() => photos.initPhotos())
   .then(() => {
     app.listen(PORT, () => console.log('baby-log listening on :' + PORT));
+    require('./meal-plan-dec29').run(db).catch(() => console.error('[meal-plan] Dec 29 correction failed'));
     sweepOrphanPhotos();
     setInterval(sweepOrphanPhotos, 6 * 60 * 60 * 1000).unref();
   })
