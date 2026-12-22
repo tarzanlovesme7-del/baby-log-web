@@ -7471,9 +7471,9 @@ function scaleGlyph(body, needle){
     '<path fill="'+needle+'" d="m11 12 3.1-4.8c.3-.5 1-.1.8.4L13.3 12Z"/>';
 }
 var RECORD_COLOR_ICONS = {
-  hospital: hospitalGlyph('#E44146', '#787A7A'),
+  hospital: hospitalGlyph('#00C853', '#059F4B'),
   other: otherGlyph('#AEAEAE'),
-  weight: scaleGlyph('#6B86A2', '#474C51'),
+  weight: scaleGlyph('var(--brand-sky)', '#2B789F'),
   feed:
     '<g transform="rotate(30 12 12)"><path fill="var(--record-bottle)" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
     '<path fill="#FFC800" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
@@ -7486,17 +7486,17 @@ var RECORD_COLOR_ICONS = {
     '<path fill="#FFD881" d="M4 12a5 5 0 0 1 6-5 4.6 4.6 0 0 1 6.7 5Z"/>' +
     '<path fill="var(--record-bowl)" d="M2 11.2h20A10 10 0 0 1 15 20l-.4.9a1 1 0 0 1-1 .6h-3.2a1 1 0 0 1-1-.6L9 20a10 10 0 0 1-7-8.8"/>' +
     '<rect fill="#829749" x="1" y="10.6" width="22" height="2.1" rx="1"/>',
-  diaper: diaperGlyph('#B28048', '#865C29'),
+  diaper: diaperGlyph('var(--brand-sky)', '#60AED9'),
   sleep:
-    '<path fill="#FFD22F" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
+    '<path fill="#C593D6" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
     '<g transform="translate(17.3 5.4) scale(4.5)"><path fill="#FCD643" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
-    '</g><circle fill="#C3CED7" cx="17" cy="16.5" r="4"/>' +
-    '<rect fill="#C3CED7" x="10" y="16" width="13" height="5" rx="2.5"/>',
+    '</g><circle fill="#E5CEED" cx="17" cy="16.5" r="4"/>' +
+    '<rect fill="#E5CEED" x="10" y="16" width="13" height="5" rx="2.5"/>',
   play:
     '<rect fill="#A06623" x="10.5" y="1" width="3" height="5" rx="1.5"/>' +
     '<rect fill="#97D673" x="7" y="4" width="10" height="5" rx="2.5"/>' +
     '<rect fill="#3C70E9" x="4.5" y="9" width="15" height="5.5" rx="2.75"/>' +
-    '<rect fill="#EE2823" x="2" y="14.5" width="20" height="6.5" rx="3.25"/>',
+    '<rect fill="#F97775" x="2" y="14.5" width="20" height="6.5" rx="3.25"/>',
   tummy:
     '<circle fill="#FECD34" cx="7" cy="8" r="4.6"/>' +
     '<path fill="#FBC424" d="M4.5 17Q8 12 12 12h3.5l3.2-4q3-2 3.6 1l-3.6 7q-1 2-4 2H5Z"/>' +
@@ -7506,38 +7506,38 @@ var RECORD_COLOR_ICONS = {
     '<g transform="translate(11.9 15.5) scale(4)"><path fill="#fff" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
     '</g>',
   bath:
-    '<circle fill="#B7E2F6" cx="6" cy="9" r="2.8"/>' +
-    '<circle fill="#85B0CA" cx="11.6" cy="6.3" r="3.1"/>' +
-    '<circle fill="#B7E2F6" cx="17.5" cy="9" r="2.1"/>' +
-    '<rect fill="#B7E2F6" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
-    '<path fill="#BCBBB9" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
-    '<rect fill="#BCBBB9" x="6" y="19" width="2.5" height="3" rx="1"/>' +
-    '<rect fill="#BCBBB9" x="15" y="19" width="2.5" height="3" rx="1"/>',
+    '<circle fill="#C1E8FB" cx="6" cy="9" r="2.8"/>' +
+    '<circle fill="#62B6E4" cx="11.6" cy="6.3" r="3.1"/>' +
+    '<circle fill="#C1E8FB" cx="17.5" cy="9" r="2.1"/>' +
+    '<rect fill="#C1E8FB" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
+    '<path fill="var(--brand-sky)" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
+    '<rect fill="var(--brand-sky)" x="6" y="19" width="2.5" height="3" rx="1"/>' +
+    '<rect fill="var(--brand-sky)" x="15" y="19" width="2.5" height="3" rx="1"/>',
   outing:
-    '<path fill="#817C7B" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
-    '<path fill="#BCB3B1" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
-    '<circle fill="#4B4645" cx="6.5" cy="20" r="2.3"/>' +
-    '<circle fill="#4B4645" cx="15" cy="20" r="2.3"/>',
+    '<path fill="#899257" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
+    '<path fill="#BDC492" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
+    '<circle fill="#626B3E" cx="6.5" cy="20" r="2.3"/>' +
+    '<circle fill="#626B3E" cx="15" cy="20" r="2.3"/>',
   probiotic:
-    '<path fill="#02AF15" d="M12 1Q4 10 4 14a8 8 0 0 0 16 0q0-4-8-13"/>' +
+    '<path fill="var(--brand-sun)" d="M12 1Q4 10 4 14a8 8 0 0 0 16 0q0-4-8-13"/>' +
     '<rect fill="#fff" x="10.7" y="10" width="2.6" height="9" rx="1"/>' +
     '<rect fill="#fff" x="7.5" y="13.2" width="9" height="2.6" rx="1"/>',
   nose:
-    '<g transform="rotate(40 12 12)"><path fill="#FED85D" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
-    '<rect fill="#D69918" x="7" y="8" width="10" height="3" rx="1.4"/>' +
-    '<circle fill="#FECA2E" cx="12" cy="16" r="6.6"/>' +
+    '<g transform="rotate(40 12 12)"><path fill="#C5E9FA" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
+    '<rect fill="#51A1D0" x="7" y="8" width="10" height="3" rx="1.4"/>' +
+    '<circle fill="var(--brand-sky)" cx="12" cy="16" r="6.6"/>' +
     '</g>',
   nails:
-    '<circle fill="#F35154" cx="6" cy="17.7" r="4.3"/>' +
-    '<circle fill="#F35154" cx="18" cy="17.7" r="4.3"/>' +
+    '<circle fill="#D6B48D" cx="6" cy="17.7" r="4.3"/>' +
+    '<circle fill="#D6B48D" cx="18" cy="17.7" r="4.3"/>' +
     '<circle fill="#fff" cx="6" cy="17.7" r="2"/>' +
     '<circle fill="#fff" cx="18" cy="17.7" r="2"/>' +
-    '<path fill="#A4BCD2" d="M6 1 19 15h-4L6 6Z"/>' +
-    '<path fill="#A4BCD2" d="M18 1 5 15h4l9-9Z"/>',
+    '<path fill="#E9D3B8" d="M6 1 19 15h-4L6 6Z"/>' +
+    '<path fill="#E9D3B8" d="M18 1 5 15h4l9-9Z"/>',
   temp:
-    '<g transform="rotate(32 12 12)"><rect fill="#F0D0D3" x="8" y="1" width="8" height="17" rx="4"/>' +
-    '<circle fill="#DD3940" cx="12" cy="17" r="5.4"/>' +
-    '<rect fill="#DD3940" x="10.4" y="5" width="3.2" height="13" rx="1.6"/>' +
+    '<g transform="rotate(32 12 12)"><rect fill="#FFC5C5" x="8" y="1" width="8" height="17" rx="4"/>' +
+    '<circle fill="#F53437" cx="12" cy="17" r="5.4"/>' +
+    '<rect fill="#F53437" x="10.4" y="5" width="3.2" height="13" rx="1.6"/>' +
     '<circle fill="#fff" cx="12" cy="17" r="2"/>' +
     '</g>',
   med:
@@ -7549,21 +7549,21 @@ var RECORD_COLOR_ICONS = {
 var RECORD_TIMELINE_ACCENTS = {
   feed:'var(--record-bottle)',
   wean:'var(--record-bowl)',
-  diaper:'#B28048',
-  sleep:'#FFD22F',
-  play:'#EE2823',
+  diaper:'var(--brand-sky)',
+  sleep:'#C593D6',
+  play:'#F97775',
   tummy:'#FBC424',
   massage:'#FDC83B',
-  bath:'#BCBBB9',
-  outing:'#817C7B',
-  probiotic:'#02AF15',
-  nose:'#FECA2E',
-  nails:'#F35154',
-  temp:'#DD3940',
+  bath:'var(--brand-sky)',
+  outing:'#899257',
+  probiotic:'var(--brand-sun)',
+  nose:'var(--brand-sky)',
+  nails:'#D6B48D',
+  temp:'#F53437',
   med:'#F0341A',
-  hospital:'#E44146',
+  hospital:'#00C853',
   other:'#AEAEAE',
-  weight:'#6B86A2'
+  weight:'var(--brand-sky)'
 };
 var RECORD_SOLID_ICONS = {
   hospital: hospitalGlyph('currentColor', 'currentColor'),
@@ -9143,6 +9143,7 @@ function renderQuickActions(){
   var prevScroll = grid.scrollLeft; // preserve swipe position across re-renders
   var html = '';
   allTypesInOrder().forEach(function(b){
+    if (b.id === 'tummy' || b.id === 'massage') return;
     html += quickBtnHtml(b.id, b.label, b.color, b.emoji, b);
   });
   html += '<button type="button" class="qa-btn qa-add" id="qa-add-type">' +
@@ -13651,7 +13652,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222a';
+var BUILD = '20261222b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
