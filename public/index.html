@@ -950,33 +950,35 @@
   .e-under{padding-left:19px}
   /* 식단표·일기·기록 공통. 너비는 메뉴 길이와 부모 영역으로 결정한다. */
   .e-meal-summary{
+    /* 그림 크기는 달라도 두 줄의 아이콘 칸과 이름 앞 간격은 동일하다. */
+    --meal-slot:25px; --meal-gap:4px; --meal-topping:21px;
     width:fit-content; max-width:100%; min-width:0; box-sizing:border-box;
     margin-top:8px; padding:10px 11px; border:1px solid var(--meal-line); border-radius:11px;
     color:var(--meal-text); font-size:15px; font-weight:530; line-height:1.4;
     letter-spacing:normal; text-align:left; word-break:keep-all; overflow-wrap:anywhere;
   }
-  .e-meal-main,.e-meal-item{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+  .e-meal-main,.e-meal-item{display:flex;align-items:center;gap:var(--meal-gap);min-width:0;max-width:100%}
+  .e-meal-summary:not(.is-solo) .e-meal-main{font-weight:650}
+  .e-meal-main ~ .e-meal-items{font-size:14px;font-weight:460;color:var(--muted)}
   .e-meal-main + .e-meal-main{margin-top:5px}
   .e-meal-label{min-width:0}
-  .e-meal-summary .wi{width:21px;height:21px}
-  .e-meal-main .wi{width:25px;height:25px}
+  .e-meal-summary .wi{width:var(--meal-slot);height:var(--meal-slot);object-fit:contain}
+  .e-meal-item .wi{height:var(--meal-topping)}
+  .e-meal-summary:has(.wi) .e-meal-label:first-child{margin-inline-start:calc(var(--meal-slot) + var(--meal-gap))}
   .e-meal-items{display:flex;flex-wrap:wrap;gap:6px 9px}
   .e-meal-main + .e-meal-items{margin-top:5px}
   .e-meal-summary + .e-note{margin-top:10px}
   .e-meal-summary .wr-mark.e-new-dot{display:inline-block;margin:0 0 5px 3px;background:#e66b4e}
   .e-meal-plan .e-meal-items{gap:9px 19px}
   .e-meal-plan .e-meal-main + .e-meal-items{border-top:1px solid color-mix(in srgb,var(--meal-line) 48%,transparent);padding-top:9px}
-  .e-meal-plan .wi{width:26px;height:26px}
-  .e-meal-plan .e-meal-main .wi{width:29px;height:29px}
-  .e-meal-plan.is-solo .wi{width:25px;height:25px}
+  .e-meal-plan:not(.is-solo){--meal-slot:29px;--meal-topping:26px}
   .e-meal-g{display:block;white-space:nowrap;flex:none;font-size:13px;font-weight:480;color:var(--muted)}
   .e-meal-main .e-meal-g{margin-left:auto;padding-left:5px}
   @media(max-width:400px){
     .e-meal-summary{padding:9px}
     .e-meal-plan .e-meal-items{column-gap:13px}
     .e-under .e-meal-items{column-gap:7px}
-    .e-under .e-meal-item{gap:3px}
-    .e-under .e-meal-item .wi{width:20px;height:20px}
+    .e-under .e-meal-summary{--meal-slot:22px;--meal-topping:20px}
   }
   @media(max-width:380px){
     .e-under .e-meal-summary{padding:8px}
@@ -13713,7 +13715,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222w';
+var BUILD = '20261222x';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
