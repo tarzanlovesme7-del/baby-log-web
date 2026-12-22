@@ -958,8 +958,7 @@
     letter-spacing:normal; text-align:left; word-break:keep-all; overflow-wrap:anywhere;
   }
   .e-meal-main,.e-meal-item{display:flex;align-items:center;gap:var(--meal-gap);min-width:0;max-width:100%}
-  .e-meal-summary:not(.is-solo) .e-meal-main{font-weight:650}
-  .e-meal-main ~ .e-meal-items{font-size:14px;font-weight:460;color:var(--muted)}
+  .e-meal-main ~ .e-meal-items{font-size:var(--fs-micro);font-weight:460;color:var(--muted)}
   .e-meal-main + .e-meal-main{margin-top:5px}
   .e-meal-label{min-width:0}
   .e-meal-summary .wi{width:var(--meal-slot);height:var(--meal-slot);object-fit:contain}
@@ -972,7 +971,7 @@
   .e-meal-plan .e-meal-items{gap:9px 19px}
   .e-meal-plan .e-meal-main + .e-meal-items{border-top:1px solid color-mix(in srgb,var(--meal-line) 48%,transparent);padding-top:9px}
   .e-meal-plan:not(.is-solo){--meal-slot:29px;--meal-topping:26px}
-  .e-meal-g{display:block;white-space:nowrap;flex:none;font-size:13px;font-weight:480;color:var(--muted)}
+  .e-meal-g{display:block;white-space:nowrap;flex:none;font-size:min(1em,13px);font-weight:480;color:var(--muted)}
   .e-meal-main .e-meal-g{margin-left:auto;padding-left:5px}
   @media(max-width:400px){
     .e-meal-summary{padding:9px}
@@ -13715,7 +13714,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222x';
+var BUILD = '20261222y';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
