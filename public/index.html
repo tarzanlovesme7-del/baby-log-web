@@ -3209,6 +3209,9 @@
   .wn-memo:first-of-type{ margin-top:10px; }
   .wn-memo-meta{ font-size:var(--fs-micro); color:var(--muted-2); font-variant-numeric:tabular-nums; }
   .wn-memo .e-note{ margin-top:5px; }
+  .wn-memo .e-meal-summary{ margin-top:6px; }
+  .wn-memo .e-meal-summary + .e-note{ margin-top:10px; }
+  .wn-memos{ overflow-anchor:none; }
   .wn-memo .e-note-trans{ color:var(--wn-ink, var(--muted)); }
   .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
     font-size:var(--fs-micro); color:var(--muted); }
@@ -9479,10 +9482,13 @@ function dayHeadHtml(day, today){
 }
 window.addEventListener('resize', measureDayBand);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDayBand);
+function newestEntriesFirst(a,b){
+  return (new Date(b.start).getTime() || 0) - (new Date(a.start).getTime() || 0);
+}
 function renderTimeline(){
   var container = document.getElementById('timeline');
   _surfaceRgb = null;   /* the theme may have changed since the last render */
-  var entries = readEntries().slice().sort(function(a,b){ return new Date(b.start) - new Date(a.start); });
+  var entries = readEntries().slice().sort(newestEntriesFirst);
   var nowIso = new Date().toISOString();
 
   if (!entries.length){
@@ -13660,7 +13666,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222k';
+var BUILD = '20261222l';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17787,7 +17793,7 @@ var WEAN_MEMO_PAGE = 10;
 function weanMemoEntries(){
   return readEntries().filter(function(e){
     return e.type === 'wean' && String(e.note || '').trim();
-  }).sort(function(a, b){ return (Date.parse(b.start) || 0) - (Date.parse(a.start) || 0); });
+  }).sort(newestEntriesFirst);
 }
 function weanMemosHtml(){
   var all = weanMemoEntries();
@@ -17796,7 +17802,7 @@ function weanMemosHtml(){
     esc(t('wnMemos')) + '</div>' + (all.length ? '<span class="stat-badge">' + all.length + '</span>' : '') + '</div>';
   if (!all.length) return html + '<div class="stat-lede">' + esc(t('wnMemosEmpty')) + '</div></div>';
   html += all.slice(0, lim).map(function(e){
-    var ds = Number.isFinite(Date.parse(e.start)) ? toDateValue(e.start) : '';
+    var ds = e.start && Number.isFinite(new Date(e.start).getTime()) ? toDateValue(e.start) : '';
     var md = !ds ? '' : state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
     var meta = [ds && md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', ds && fmtTime(e.start),
       weanMealName(e.mealName), e.author ? localizeAuthorName(e.author) : ''].filter(Boolean).join(' \u00b7 ');
@@ -17813,6 +17819,7 @@ function weanMemosHtml(){
         '</div>'
       : '';
     return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
+      weanEntryMenuHtml(e) +
       entryNoteHtml(e, RECORD_TIMELINE_ACCENTS.wean) + picHtml + '</div>';
   }).join('');
   if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
@@ -20049,7 +20056,10 @@ function wireWean(){
     b.addEventListener('click', function(){
       state.weanView = b.dataset.wn;
       renderWean();
-      if (state.weanView === 'diary') pollState();
+      if (state.weanView === 'diary'){
+        window.scrollTo(0, 0);
+        pollState();
+      }
     });
   });
   var plus = document.getElementById('wn-add');
