@@ -621,10 +621,6 @@
   }
   .d4-sub{display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35;}
   .d4.urgent .d4-big{color:var(--danger-text);}
-  /* Keep both columns aligned and the controls below them stationary. */
-  .d4.is-asleep{position:relative;isolation:isolate}
-  .d4.is-asleep::before{content:"";position:absolute;inset:-8px 4px;z-index:-1;
-    pointer-events:none;background:var(--sl-bg);border-radius:14px}
   .d4.is-asleep .d4-lab,.d4.is-asleep .d4-big{color:var(--sl-fg)}
   .d4.is-asleep .d4-lab{font-weight:720}
   .announce-stack{display:flex;flex-direction:column;}
@@ -13737,7 +13733,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222z';
+var BUILD = '20261222aa';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
