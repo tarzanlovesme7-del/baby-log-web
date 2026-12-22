@@ -33,7 +33,7 @@
     --brand-sky:#87c9ed;
     --brand-sun:#ffcf58;
     --record-bowl:#D3E192;
-    --record-bottle:#FFFAE9;
+    --record-bottle:#FAEDCD;
     --record-menu-bg:color-mix(in srgb, var(--record-bowl) 30%, var(--surface));
     --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #102904);
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
@@ -3209,8 +3209,6 @@
   .wn-memo:first-of-type{ margin-top:10px; }
   .wn-memo-meta{ font-size:var(--fs-micro); color:var(--muted-2); font-variant-numeric:tabular-nums; }
   .wn-memo .e-note{ margin-top:5px; }
-  .wn-memo .e-meal-summary{ margin-top:6px; }
-  .wn-memo .e-meal-summary + .e-note{ margin-top:10px; }
   .wn-memo .e-note-trans{ color:var(--wn-ink, var(--muted)); }
   .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
     font-size:var(--fs-micro); color:var(--muted); }
@@ -4104,6 +4102,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
       <button type="button" data-wn="cubes" aria-pressed="false" data-i18n="wnCubes">재고</button>
       <button type="button" data-wn="ings" aria-pressed="false" data-i18n="wnIngs">재료</button>
       <button type="button" data-wn="stats" aria-pressed="false" data-i18n="tabStats">통계</button>
+      <button type="button" data-wn="diary" aria-pressed="false" data-i18n="wnDiary">일기</button>
     </div>
     <div id="wn-body"></div>
     <!-- 떠 있는 + — 다른 탭의 +(.memo-fab-wrap)와 같은 자리, 탭 줄 위 -->
@@ -5300,7 +5299,7 @@ ko: {
   wnCalOpen:"달력 펴기", wnCalClose:"달력 접기",
   wnNoPlanToday:"오늘 식단이 없어요",
   wnAteRemove:"이 기록 지우기",
-  wnLast7Sub:"막대 하나가 하루, 숫자는 그날 먹은 g이에요. 끼니별로 쌓았어요.", wnAvgTpl:"하루 평균 {g}g", wnMemos:"이유식 메모", wnMemosEmpty:"이유식 기록에 남긴 메모가 여기 모여요.", wnMemosMore:"이전 메모 더 보기", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
+  wnLast7Sub:"막대 하나가 하루, 숫자는 그날 먹은 g이에요. 끼니별로 쌓았어요.", wnAvgTpl:"하루 평균 {g}g", wnDiary:"일기", wnMemos:"이유식 메모", wnMemosEmpty:"이유식 기록에 남긴 메모가 여기 모여요.", wnMemosMore:"이전 메모 더 보기", wnMonthDaysTpl:"{n}일", wnPickColor:"색 고르기",
   wnColorHint:"이 메뉴가 나오는 날은 달력에서 모두 같은 색이에요.",
   wnPickDate:"날짜 골라서 넣기",
   wnNewTpl:"새 재료 · {n}", 
@@ -5631,7 +5630,7 @@ vi: {
   wnCalOpen:"Mở lịch", wnCalClose:"Thu lịch",
   wnNoPlanToday:"Hôm nay chưa có thực đơn",
   wnAteRemove:"Xoá ghi chép này",
-  wnLast7Sub:"Mỗi cột là một ngày, số là gam bé đã ăn. Xếp chồng theo từng bữa.", wnAvgTpl:"TB {g}g/ngày", wnMemos:"Ghi chú ăn dặm", wnMemosEmpty:"Ghi chú trong nhật ký ăn dặm sẽ hiện ở đây.", wnMemosMore:"Xem ghi chú trước đó", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
+  wnLast7Sub:"Mỗi cột là một ngày, số là gam bé đã ăn. Xếp chồng theo từng bữa.", wnAvgTpl:"TB {g}g/ngày", wnDiary:"Nhật ký", wnMemos:"Ghi chú ăn dặm", wnMemosEmpty:"Ghi chú trong nhật ký ăn dặm sẽ hiện ở đây.", wnMemosMore:"Xem ghi chú trước đó", wnMonthDaysTpl:"{n} ngày", wnPickColor:"Chọn màu",
   wnColorHint:"Những ngày có thực đơn này đều cùng một màu trên lịch.",
   wnPickDate:"Chọn ngày để thêm",
   wnNewTpl:"Nguyên liệu mới · {n}", 
@@ -7488,19 +7487,19 @@ var RECORD_COLOR_ICONS = {
     '<path fill="#F0E8D6" d="M4 12a5 5 0 0 1 6-5 4.6 4.6 0 0 1 6.7 5Z"/>' +
     '<path fill="var(--record-bowl)" d="M2 11.2h20A10 10 0 0 1 15 20l-.4.9a1 1 0 0 1-1 .6h-3.2a1 1 0 0 1-1-.6L9 20a10 10 0 0 1-7-8.8"/>' +
     '<rect fill="#B2CB6D" x="1" y="10.6" width="22" height="2.1" rx="1"/>',
-  diaper: diaperGlyph('#E0EECD', '#9DD6AA'),
+  diaper: diaperGlyph('#E8F5E9', '#B7E4C7'),
   sleep:
-    '<path fill="#FFE790" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
-    '<g transform="translate(17.3 5.4) scale(4.5)"><path fill="#FCD643" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
-    '</g><circle fill="#E9C9EC" cx="17" cy="16.5" r="4"/>' +
-    '<rect fill="#E9C9EC" x="10" y="16" width="13" height="5" rx="2.5"/>',
+    '<path fill="#FFE5A6" d="M11 2A9 9 0 0 0 21 13 9.6 9.6 0 1 1 11 2"/>' +
+    '<g transform="translate(17.3 5.4) scale(4.5)"><path fill="#FFE5A6" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
+    '</g><circle fill="#E9D9EC" cx="17" cy="16.5" r="4"/>' +
+    '<rect fill="#E9D9EC" x="10" y="16" width="13" height="5" rx="2.5"/>',
   play:
-    '<g fill="#C58752"><path d="M8 12q-3.6-.1-5.5 2.6c-1.4 2.1 1 4.5 3 3.1L7 16.6Q6 22 12 22t5-5.4l1.5 1.1c2 1.4 4.4-1 3-3.1Q19.6 11.9 16 12Z"/><circle cx="6.3" cy="4.5" r="3.4"/><circle cx="17.7" cy="4.5" r="3.4"/></g>' +
-    '<g fill="#F6C68F"><circle cx="6.3" cy="4.5" r="1.8"/><circle cx="17.7" cy="4.5" r="1.8"/></g>' +
-    '<ellipse fill="#DFA36A" cx="12" cy="18.3" rx="3.5" ry="3"/>' +
-    '<g fill="#DFA36A"><ellipse cx="6" cy="19.5" rx="3.3" ry="3.6"/><ellipse cx="18" cy="19.5" rx="3.3" ry="3.6"/><path d="M12 2.3C7.7 2.3 4.7 5.2 4.7 8.8c0 3.6 3 5.4 7.3 5.4s7.3-1.8 7.3-5.4C19.3 5.2 16.3 2.3 12 2.3Z"/></g>' +
-    '<g fill="#FFE4BA"><ellipse cx="12" cy="10.5" rx="3.3" ry="2.4"/><circle cx="6" cy="19.7" r="1.7"/><circle cx="18" cy="19.7" r="1.7"/></g>' +
-    '<g fill="#553729"><circle cx="8.7" cy="8" r=".94"/><circle cx="15.3" cy="8" r=".94"/><path d="M10.55 9.8c0-1.2 2.9-1.2 2.9 0 0 .65-1 1.4-1.45 1.4s-1.45-.75-1.45-1.4Z"/></g>' +
+    '<g fill="#DDC7AC"><path d="M8 12q-3.6-.1-5.5 2.6c-1.4 2.1 1 4.5 3 3.1L7 16.6Q6 22 12 22t5-5.4l1.5 1.1c2 1.4 4.4-1 3-3.1Q19.6 11.9 16 12Z"/><circle cx="6.3" cy="4.5" r="3.4"/><circle cx="17.7" cy="4.5" r="3.4"/></g>' +
+    '<g fill="#F7EEDC"><circle cx="6.3" cy="4.5" r="1.8"/><circle cx="17.7" cy="4.5" r="1.8"/></g>' +
+    '<ellipse fill="#DDC7AC" cx="12" cy="18.3" rx="3.5" ry="3"/>' +
+    '<g fill="#EDE0DA"><ellipse cx="6" cy="19.5" rx="3.3" ry="3.6"/><ellipse cx="18" cy="19.5" rx="3.3" ry="3.6"/><path d="M12 2.3C7.7 2.3 4.7 5.2 4.7 8.8c0 3.6 3 5.4 7.3 5.4s7.3-1.8 7.3-5.4C19.3 5.2 16.3 2.3 12 2.3Z"/></g>' +
+    '<g fill="#FFF8E7"><ellipse cx="12" cy="10.5" rx="3.3" ry="2.4"/><circle cx="6" cy="19.7" r="1.7"/><circle cx="18" cy="19.7" r="1.7"/></g>' +
+    '<g fill="#BDAA93"><circle cx="8.7" cy="8" r=".94"/><circle cx="15.3" cy="8" r=".94"/><path d="M10.55 9.8c0-1.2 2.9-1.2 2.9 0 0 .65-1 1.4-1.45 1.4s-1.45-.75-1.45-1.4Z"/></g>' +
     '<path fill="#F97775" d="M12 14 9.6 12.9q-1.4-.5-1.4 1v1.8q0 1.5 1.4 1L12 15.6l2.4 1.1q1.4.5 1.4-1v-1.8q0-1.5-1.4-1Z"/>',
   tummy:
     '<circle fill="#FECD34" cx="7" cy="8" r="4.6"/>' +
@@ -7511,26 +7510,26 @@ var RECORD_COLOR_ICONS = {
     '<g transform="translate(11.9 15.5) scale(4)"><path fill="#fff" d="M0 -1Q.13 -.13 1 0Q.13 .13 0 1Q-.13 .13 -1 0Q-.13 -.13 0 -1"/>' +
     '</g>',
   bath:
-    '<circle fill="#C1E8FB" cx="6" cy="9" r="2.8"/>' +
-    '<circle fill="#62B6E4" cx="11.6" cy="6.3" r="3.1"/>' +
-    '<circle fill="#C1E8FB" cx="17.5" cy="9" r="2.1"/>' +
-    '<rect fill="#C1E8FB" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
-    '<path fill="#68C4F6" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
-    '<rect fill="#68C4F6" x="6" y="19" width="2.5" height="3" rx="1"/>' +
-    '<rect fill="#68C4F6" x="15" y="19" width="2.5" height="3" rx="1"/>',
+    '<circle fill="#D6EAFB" cx="6" cy="9" r="2.8"/>' +
+    '<circle fill="#AED6F7" cx="11.6" cy="6.3" r="3.1"/>' +
+    '<circle fill="#D6EAFB" cx="17.5" cy="9" r="2.1"/>' +
+    '<rect fill="#D6EAFB" x="1" y="11" width="22" height="2.8" rx="1.4"/>' +
+    '<path fill="#B2DBF8" d="M3 13h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"/>' +
+    '<rect fill="#B2DBF8" x="6" y="19" width="2.5" height="3" rx="1"/>' +
+    '<rect fill="#B2DBF8" x="15" y="19" width="2.5" height="3" rx="1"/>',
   outing:
-    '<path fill="#859886" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
-    '<path fill="#B5D0B6" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
-    '<circle fill="#859886" cx="6.5" cy="20" r="2.3"/>' +
-    '<circle fill="#859886" cx="15" cy="20" r="2.3"/>',
+    '<path fill="#84A98C" d="M2 11h14l3-5h3v2h-2l-2.5 5A6 6 0 0 1 12 17H8a6 6 0 0 1-6-6"/>' +
+    '<path fill="#C7E7CE" d="M2 9a8 8 0 0 1 8-8v8Z"/>' +
+    '<circle fill="#84A98C" cx="6.5" cy="20" r="2.3"/>' +
+    '<circle fill="#84A98C" cx="15" cy="20" r="2.3"/>',
   probiotic:
     '<path fill="#FED301" d="M12 1Q4 10 4 14a8 8 0 0 0 16 0q0-4-8-13"/>' +
     '<rect fill="#FFF9DB" x="10.7" y="10" width="2.6" height="9" rx="1"/>' +
     '<rect fill="#FFF9DB" x="7.5" y="13.2" width="9" height="2.6" rx="1"/>',
   nose:
-    '<g transform="rotate(40 12 12)"><path fill="#C7E7F6" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
-    '<rect fill="#6BB8E1" x="7" y="8" width="10" height="3" rx="1.4"/>' +
-    '<circle fill="#9DDCED" cx="12" cy="16" r="6.6"/>' +
+    '<g transform="rotate(40 12 12)"><path fill="#B5E3E7" d="M10 2Q12 0 14 2l1 8H9Z"/>' +
+    '<rect fill="#80C4CA" x="7" y="8" width="10" height="3" rx="1.4"/>' +
+    '<circle fill="#B5E3E7" cx="12" cy="16" r="6.6"/>' +
     '</g>',
   nails:
     '<circle fill="#D6B48D" cx="6" cy="17.7" r="4.3"/>' +
@@ -7546,33 +7545,34 @@ var RECORD_COLOR_ICONS = {
     '<circle fill="#fff" cx="12" cy="17" r="2"/>' +
     '</g>',
   med:
-    '<g transform="rotate(43 12 12)"><rect fill="#FFA259" x="6" y="1" width="12" height="22" rx="6"/>' +
-    '<path fill="#FF7E7E" d="M6 12h12v5a6 6 0 1 1-12 0Z"/>' +
+    '<g transform="rotate(43 12 12)"><rect fill="#FFC8A2" x="6" y="1" width="12" height="22" rx="6"/>' +
+    '<path fill="#FFB4A2" d="M6 12h12v5a6 6 0 1 1-12 0Z"/>' +
     '<rect fill="#fff" x="6" y="11" width="12" height="1.6" rx="0.2"/>' +
     '</g>'
 };
 var RECORD_QUICK_ACCENTS = {
   feed:'var(--record-bottle)', wean:'var(--record-bowl)',
-  bath:'#68C4F6', outing:'#859886', nose:'#9DDCED'
+  bath:'#B2DBF8', outing:'#84A98C', nose:'#B5E3E7',
+  play:'#EDE0DA', probiotic:'#FED301', nails:'#D6B48D', temp:'#F56434', hospital:'#DB3C41', weight:'#73D5BD'
 };
 var RECORD_TIMELINE_ACCENTS = {
-  feed:'#FFD758',
-  wean:'#D3EB6D',
-  diaper:'#E0EECD',
-  sleep:'#E9C9EC',
-  play:'#DFA36A',
+  feed:'#FFE286',
+  wean:'#D3E192',
+  diaper:'#B7E4C7',
+  sleep:'#E9D5FF',
+  play:'#DDC7AC',
   tummy:'#FBC424',
   massage:'#FDC83B',
-  bath:'#ACDFF8',
-  outing:'#B5D0B6',
-  probiotic:'#FED301',
-  nose:'#C7E7ED',
-  nails:'#D6B48D',
-  temp:'#F56434',
-  med:'#FFA259',
-  hospital:'#DB3C41',
+  bath:'#BDE0FE',
+  outing:'#84A98C',
+  probiotic:'#FBE67D',
+  nose:'#B5E3E7',
+  nails:'#DEC4A6',
+  temp:'#F7B589',
+  med:'#FFB4A2',
+  hospital:'#F69B9D',
   other:'#AEAEAE',
-  weight:'#73D5BD'
+  weight:'#9EDECE'
 };
 var RECORD_SOLID_ICONS = {
   hospital: hospitalGlyph('currentColor', 'currentColor'),
@@ -13660,7 +13660,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261222i';
+var BUILD = '20261222j';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16708,7 +16708,7 @@ function switchTab(name){
   if (name === 'stats') renderStats();
   if (name === 'memo') renderMemoList();
   if (name === 'stats') syncInsight();
-  if (name === 'wean'){ weanEnsureView(); renderWean(); }
+  if (name === 'wean'){ weanEnsureView(); renderWean(); if (state.weanView === 'diary') pollState(); }
   if (name === 'pay') renderPay();
   if (name === 'settings'){ state.setPage = null; renderSettings(); }
   /* 메모탭에 들어가 있는 동안에는 뱃지를 달아두지 않는다 — 눈앞에 있는 걸
@@ -17669,7 +17669,7 @@ function syncWeanTabs(){
   });
   /* + 는 엄마 폰에서만. 내니 폰은 읽고 기록만 남긴다. */
   var plus = document.getElementById('wn-add');
-  if (plus) plus.hidden = !isMasterUser() || state.weanView === 'stats';
+  if (plus) plus.hidden = !isMasterUser() || state.weanView === 'stats' || state.weanView === 'diary';
 }
 function renderWean(){
   var box = document.getElementById('wn-body');
@@ -17689,14 +17689,14 @@ function renderWean(){
     var sh = '<div class="card stat-card"><div class="stat-head"><div class="stat-h">' + esc(t('wnLast7')) +
       '</div>' + (avg ? '<span class="stat-badge">' + esc(t('wnAvgTpl').replace('{g}', avg)) + '</span>' : '') +
       '</div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
-      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>' + weanMemosHtml();
+      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>';
     if (box.__wnHtml === v + sh && box.firstElementChild) return;
     box.__wnHtml = v + sh;
     box.innerHTML = sh;
     return;
   }
-  if (v === 'shop' || v === 'cubes' || v === 'ings'){
-    var html = v === 'shop' ? weanShopHtml() : v === 'cubes' ? weanCubesHtml() : weanIngsHtml();
+  if (v === 'diary' || v === 'shop' || v === 'cubes' || v === 'ings'){
+    var html = v === 'diary' ? weanMemosHtml() : v === 'shop' ? weanShopHtml() : v === 'cubes' ? weanCubesHtml() : weanIngsHtml();
     if (box.__wnHtml === v + html && box.firstElementChild) return;
     box.__wnHtml = v + html;
     box.innerHTML = html;
@@ -17785,9 +17785,9 @@ function weanWeek7Html(ds){
    없다. 원문과 번역은 기록 줄과 같은 모양(.e-note / .e-note-trans). */
 var WEAN_MEMO_PAGE = 10;
 function weanMemoEntries(){
-  return (appState.entries || []).filter(function(e){
+  return readEntries().filter(function(e){
     return e.type === 'wean' && String(e.note || '').trim();
-  }).sort(function(a, b){ return a.start < b.start ? 1 : -1; });
+  }).sort(function(a, b){ return (Date.parse(b.start) || 0) - (Date.parse(a.start) || 0); });
 }
 function weanMemosHtml(){
   var all = weanMemoEntries();
@@ -17796,9 +17796,9 @@ function weanMemosHtml(){
     esc(t('wnMemos')) + '</div>' + (all.length ? '<span class="stat-badge">' + all.length + '</span>' : '') + '</div>';
   if (!all.length) return html + '<div class="stat-lede">' + esc(t('wnMemosEmpty')) + '</div></div>';
   html += all.slice(0, lim).map(function(e){
-    var ds = toDateValue(e.start);
-    var md = state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
-    var meta = [md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', fmtTime(e.start),
+    var ds = Number.isFinite(Date.parse(e.start)) ? toDateValue(e.start) : '';
+    var md = !ds ? '' : state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
+    var meta = [ds && md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', ds && fmtTime(e.start),
       weanMealName(e.mealName), e.author ? localizeAuthorName(e.author) : ''].filter(Boolean).join(' \u00b7 ');
     /* 붙은 사진도 — 기록 줄과 같은 섬네일(셋까지, 넘으면 '+N'). 누르면 그
        장부터 전체 화면으로 본다. 보는 것뿐이라 '읽기 전용'은 그대로다. */
@@ -17812,10 +17812,7 @@ function weanMemosHtml(){
         (pics.length > shown ? '<span class="e-pic more" data-epic="' + shown + '">+' + (pics.length - shown) + '</span>' : '') +
         '</div>'
       : '';
-    /* 그 메모가 달린 끼니의 식단도 — 기록 줄과 똑같은 초록 상자
-       (.e-meal-summary, 2026-12-20 "그 메모가 달린 것의 식단도 같이 보여줘") */
     return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
-      weanEntryMenuHtml(e) +
       entryNoteHtml(e, RECORD_TIMELINE_ACCENTS.wean) + picHtml + '</div>';
   }).join('');
   if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
@@ -20049,7 +20046,11 @@ function seedWeanIfEmpty(){
 function wireWean(){
 
   $$('#wn-tabs button').forEach(function(b){
-    b.addEventListener('click', function(){ state.weanView = b.dataset.wn; renderWean(); });
+    b.addEventListener('click', function(){
+      state.weanView = b.dataset.wn;
+      renderWean();
+      if (state.weanView === 'diary') pollState();
+    });
   });
   var plus = document.getElementById('wn-add');
   if (plus) plus.addEventListener('click', function(){
