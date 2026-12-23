@@ -1773,6 +1773,11 @@
   /* 헤더 톱니. .ui-ico를 빌려 쓰면 그 클래스가 다른 곳에서 받는 크기 규칙에
      끌려가 점 하나로 쪼그라든다 — 자기 규칙을 갖는다. */
   /* 이름이 정해지지 않은 채로는 기록이 나가지 않는다. 그래도 눈에 보여야 한다 */
+  #btn-profile:not(.no-author),#profile-chip-row .chip[aria-pressed=true],#author-chip-row .chip[aria-pressed=true]{
+    background:var(--sky-pale);color:var(--sky-ink);box-shadow:none;
+  }
+  #btn-profile.has-emoji #profile-pill-text{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  #btn-profile.no-author{background:color-mix(in srgb,var(--danger) 35%,var(--surface));color:var(--danger-text)}
   #btn-profile.no-author{ box-shadow:0 0 0 2px var(--danger); }
   .hd-gear{ border:0; background:transparent; padding:6px; margin-left:2px; color:var(--muted);
     display:inline-flex; align-items:center; flex:0 0 auto; }
@@ -7949,31 +7954,27 @@ function renderHeader(){
 }
 /* identity marker in the header — a small colored initial rather than a
    name pill, so it doesn't read as a second toggle sitting next to KO/VI */
-var AVATAR_PALETTE = ['#f2555a', '#f6a723', '#22b573', '#8b5cf6', '#ec4899', '#0aa88f'];
-var AVATAR_SKY_BLUE = '#38bdf8';
-function avatarColor(name){
-  /* 엄마/Mẹ (author preset index 0) always gets sky blue, by request — everyone
-     else keeps their hash-picked color from the palette above */
-  var ko0 = I18N.ko.authorPresets[0], vi0 = I18N.vi.authorPresets[0];
-  if (name === ko0 || name === vi0) return AVATAR_SKY_BLUE;
-  var hash = 0;
-  for (var i = 0; i < name.length; i++){ hash = (hash * 31 + name.charCodeAt(i)) >>> 0; }
-  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+function profileEmoji(name){
+  if (!name) return '';
+  var idx = authorIndex(name);
+  if (idx >= 0) return ['🐯','🐻','🐰','🐰'][idx] || '';
+  var custom = readCustomAuthors().find(function(c){return c.name === name || c.nameVi === name;});
+  var key = String(custom ? custom.name : name).replace(/\s+/g,'');
+  if (/할아버지|할아부지|할배/.test(key) || /^ông(?:\s|$)/i.test(name)) return '👴';
+  if (/할머니|할무니|할미/.test(key) || /^bà(?:\s|$)/i.test(name)) return '👵';
+  return '';
 }
 function renderProfilePill(){
   var btn = document.getElementById('btn-profile');
   var pill = document.getElementById('profile-pill-text');
   if (!pill || !btn) return;
   var name = state.author ? localizeAuthorName(state.author) : t('whoAmI');
-  /* 이름이 없는 상태가 조용하면 안 된다 — 그대로 하루를 기록해버린 적이 있다 */
-  pill.textContent = state.author ? (name.trim().charAt(0) || '?').toUpperCase() : '!';
+  var emoji = profileEmoji(state.author);
+  pill.textContent = state.author ? emoji || (name.trim().charAt(0) || '?').toUpperCase() : '!';
+  btn.classList.toggle('has-emoji', !!emoji);
   btn.classList.toggle('no-author', !state.author);
   btn.title = name;
-  var hue = state.author ? avatarColor(name) : 'var(--danger)';
-  btn.style.background = 'color-mix(in srgb, '+hue+' 35%, var(--surface))';
-  /* the letter leans toward the theme's text colour, so it stays legible on
-     that pale chip in light mode and on the dark one at night */
-  btn.style.color = 'color-mix(in srgb, '+hue+' 45%, var(--fg))';
+  btn.setAttribute('aria-label',name);
 }
 
 /* ================================================================
@@ -13526,7 +13527,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223f';
+var BUILD = '20261223g';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -13843,8 +13844,10 @@ function renderTrash(){
 function renderAuthorChips(containerId, selected, onPick){
   var box = document.getElementById(containerId);
   box.innerHTML = allAuthorChoices().map(function(c){
+    var emoji = profileEmoji(c.value);
     return '<button type="button" class="chip" data-name="'+esc(c.value)+'" ' +
-      'aria-pressed="'+isSameAuthorName(c.value, selected)+'">'+esc(c.label)+'</button>';
+      'aria-pressed="'+isSameAuthorName(c.value, selected)+'">'+
+      (emoji ? '<span aria-hidden="true">'+emoji+'</span> ' : '')+esc(c.label)+'</button>';
   }).join('');
   $$('.chip', box).forEach(function(chip){
     chip.addEventListener('click', function(){ onPick(chip.dataset.name); });
