@@ -1777,9 +1777,13 @@
   /* 헤더 톱니. .ui-ico를 빌려 쓰면 그 클래스가 다른 곳에서 받는 크기 규칙에
      끌려가 점 하나로 쪼그라든다 — 자기 규칙을 갖는다. */
   /* 이름이 정해지지 않은 채로는 기록이 나가지 않는다. 그래도 눈에 보여야 한다 */
-  #btn-profile:not(.no-author),#profile-chip-row .chip[aria-pressed=true],#author-chip-row .chip[aria-pressed=true]{
-    background:var(--sky-pale);color:var(--sky-ink);box-shadow:none;
-  }
+  [data-profile-tone="mom"]{--face-bg:#FFEB99;--face-ink:#765213}
+  [data-profile-tone="dad"]{--face-bg:#CDEBFF;--face-ink:#235978}
+  [data-profile-tone="nanny"]{--face-bg:#E6DAFF;--face-ink:#604489}
+  [data-profile-tone="other"]{--face-bg:#E5E7EB;--face-ink:#47505B}
+  #btn-profile:not(.no-author),.memo-face{background:var(--face-bg);color:var(--face-ink);box-shadow:none}
+  :is(#profile-chip-row,#author-chip-row) .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px}
+  :is(#profile-chip-row,#author-chip-row) .chip[aria-pressed=true]{background:var(--face-bg);color:var(--face-ink);box-shadow:inset 0 0 0 1px var(--face-ink)}
   .memo-face.has-emoji,#btn-profile.has-emoji #profile-pill-text{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
   #btn-profile.no-author{background:color-mix(in srgb,var(--danger) 35%,var(--surface));color:var(--danger-text)}
   #btn-profile.no-author{ box-shadow:0 0 0 2px var(--danger); }
@@ -3680,8 +3684,11 @@
 }
 #memo-list>.empty-note,#memo-list>.skel-row{padding-inline:16px}
 .memo-row .m-row-head{justify-content:flex-start;gap:8px}
-.memo-face{display:grid;place-items:center;flex:0 0 29px;height:29px;font-size:12px;font-weight:600;border-radius:50%;color:#235978;background:#def2ff}
-.memo-face.butter{background:#fff1c4;color:#815e1e}
+.memo-face{display:grid;place-items:center;width:29px;height:29px;flex:none;font-size:12px;font-weight:600;border-radius:50%}
+.mr-head .memo-face,.chip .memo-face{width:23px;height:23px;font-size:11px}
+.mr-head .memo-face.has-emoji,.chip .memo-face.has-emoji{font-size:17px}
+.m-reply .mr-author{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-reply .mr-time{flex:none}
 .memo-row .m-author{font-size:13px;font-weight:600;color:var(--memo-ink)}
 .memo-time{font-size:12px;color:var(--memo-soft);white-space:nowrap}
 .memo-row .m-new-dot{background:#ffcf51;margin-right:0;width:8px;height:8px}
@@ -8089,11 +8096,21 @@ function profileEmoji(name){
   if (/할머니|할무니|할미/.test(key) || /^bà(?:\s|$)/i.test(name)) return '👵';
   return '';
 }
+function profileTone(name){
+  return ['mom','dad','nanny','nanny'][authorIndex(name)] || 'other';
+}
+function profileFaceHtml(name){
+  var emoji = profileEmoji(name);
+  var label = (localizeAuthorName(name) || '').trim();
+  return '<span aria-hidden="true" class="memo-face'+(emoji ? ' has-emoji' : '')+
+    '" data-profile-tone="'+profileTone(name)+'">'+esc(emoji || Array.from(label)[0] || '?')+'</span>';
+}
 function renderProfilePill(){
   var btn = document.getElementById('btn-profile');
   var pill = document.getElementById('profile-pill-text');
   if (!pill || !btn) return;
   var name = state.author ? localizeAuthorName(state.author) : t('whoAmI');
+  btn.dataset.profileTone = profileTone(state.author);
   var emoji = profileEmoji(state.author);
   pill.textContent = state.author ? emoji || (name.trim().charAt(0) || '?').toUpperCase() : '!';
   btn.classList.toggle('has-emoji', !!emoji);
@@ -13652,7 +13669,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zb';
+var BUILD = '20261223zc';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -13969,10 +13986,10 @@ function renderTrash(){
 function renderAuthorChips(containerId, selected, onPick){
   var box = document.getElementById(containerId);
   box.innerHTML = allAuthorChoices().map(function(c){
-    var emoji = profileEmoji(c.value);
-    return '<button type="button" class="chip" data-name="'+esc(c.value)+'" ' +
+    var tone = profileTone(c.value);
+    return '<button type="button" class="chip" data-profile-tone="'+tone+'" data-name="'+esc(c.value)+'" ' +
       'aria-pressed="'+isSameAuthorName(c.value, selected)+'">'+
-      (emoji ? '<span aria-hidden="true">'+emoji+'</span> ' : '')+esc(c.label)+'</button>';
+      profileFaceHtml(c.value)+esc(c.label)+'</button>';
   }).join('');
   $$('.chip', box).forEach(function(chip){
     chip.addEventListener('click', function(){ onPick(chip.dataset.name); });
@@ -15376,13 +15393,12 @@ function renderMemoList(){
   box.innerHTML = memos.map(function(m){
     var heading = dateBand(m.time);
     var author = localizeAuthorName(m.author) || '';
-    var face = profileEmoji(m.author);
     var isNew = !!memoUnreadShown[m.id];
     var weekly=weeklyView(m);
     return heading+(weekly ? '<div class="memo-row zw">'+weekly.html :
     '<div class="memo-row'+(isNew ? ' unread' : '')+'">' +
       '<div class="m-row-head">' +
-        '<span aria-hidden="true" class="memo-face'+(face ? ' has-emoji' : '')+(authorIndex(m.author) >= 2 ? ' butter' : '')+'">'+esc(face || Array.from(author.trim())[0] || '?')+'</span>'+
+        profileFaceHtml(m.author) +
         '<span class="m-author">'+esc(author)+'</span>'+
         '<span class="memo-time">'+esc(fmtTime(m.time))+'</span>'+
         (isNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
@@ -15410,6 +15426,7 @@ function renderMemoList(){
         return '<div class="m-reply">' +
           '<div class="mr-head">' +
             (rNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
+            profileFaceHtml(r.author) +
             '<span class="mr-author">'+esc(localizeAuthorName(r.author))+'</span>'  +
             '<span class="mr-time">'+esc(fmtDateTime(r.time))+'</span>' +
             kebabBtnHtml('class="ico-btn kebab-btn mr-del" data-kb-reply="'+esc(m.id)+'|'+esc(r.id)+'"').replace('class="ico-btn kebab-btn" ', '') +
