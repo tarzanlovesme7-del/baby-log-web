@@ -4030,7 +4030,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry-body .scrub-chip{background:var(--surface);color:var(--fg)}
 #fp-entry-body .scrub-dot{background:var(--butter)}
 #fp-entry-body .scrub-ends button{color:var(--sky-ink)}
-#f-menu-box.e-under{padding:0}
 #f-menu-box .e-meal-summary:first-child{margin-top:0}
 #fp-entry .fp-foot{border:0;padding-top:9px}
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
@@ -13647,7 +13646,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223s';
+var BUILD = '20261223t';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17133,7 +17132,7 @@ function weanMenuCardHtml(base, tops, firsts, plan){
     }
     var fresh = x.ing && firsts.length && weanRawsOf(x.ing).some(function(raw){ return firsts.indexOf(raw) >= 0; });
     var mark = fresh ? '<i class="wr-mark e-new-dot" role="img" aria-label="' + esc(t('wrFirst')) + '"></i>' : '';
-    var grams = plan ? '<span class="e-meal-g">' + (Number(x.g) || 0) + 'g</span>' : '';
+    var grams = plan && x.g != null && x.g !== "" && Number.isFinite(Number(x.g)) ? '<span class="e-meal-g">' + (Number(x.g) || 0) + 'g</span>' : '';
     return '<div class="' + (main ? 'e-meal-main' : 'e-meal-item') + '">' + icon +
       '<span class="e-meal-label">' + esc(name) + mark + (main ? '' : grams) + '</span>' +
       (main ? grams : '') + '</div>';
@@ -17145,7 +17144,7 @@ function weanMenuCardHtml(base, tops, firsts, plan){
 }
 
 /* 식단표가 바뀌어도 기록·일기는 저장한 끼니를 표시한다. */
-function weanEntryMenuHtml(e){
+function weanEntryMenuHtml(e, showWeights){
   var items = Array.isArray(e.ings) ? e.ings.filter(function(x){ return x && x.ing; }) : [];
   if (items.length){
     var base = [], tops = [];
@@ -17153,15 +17152,16 @@ function weanEntryMenuHtml(e){
       var g = weanIng(x.ing);
       (g && g.isBase ? base : tops).push(x);
     });
-    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], false);
+    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], !!showWeights);
   }
   /* 재료 ID가 없는 예전 기록은 저장된 끼니 구분과 이름을 보존한다. */
   return String(e.menu || '').split(' / ').map(function(meal){
     var parts = meal.split(/\s*·\s*/).map(function(text){
-      return { text:text.trim().replace(/\s+\d+(?:\.\d+)?g$/i,'') };
+      var weight = text.trim().match(/\s+(\d+(?:\.\d+)?)g$/i);
+      return {text:weight ? text.trim().slice(0,weight.index) : text.trim(), g:weight ? Number(weight[1]) : null};
     }).filter(function(x){ return x.text; });
     var base = parts.length && (/죽$|^cháo/i.test(parts[0].text) || /^\s*[^·]+\s+\d+(?:\.\d+)?g\s*(?:·|$)/i.test(meal)) ? [parts.shift()] : [];
-    return weanMenuCardHtml(base, parts, [], false);
+    return weanMenuCardHtml(base, parts, [], !!showWeights);
   }).join('');
 }
 function weanMealText(meal){
@@ -17632,8 +17632,8 @@ function entryMealSource(e){
 }
 function entryMealBanner(e,meal){
   var fromPlan = meal !== e;
-  var card = weanEntryMenuHtml(meal);
-  return '<div class="e-under" id="f-menu-box">' +
+  var card = weanEntryMenuHtml(meal, true);
+  return '<div id="f-menu-box">' +
     (fromPlan ? '<span class="t-caption">'+esc(t('wnFromPlan'))+'</span>' : '') +
     (card || '<span class="t-caption">'+esc(t('wnNoPlanToday'))+'</span>')+'</div>';
 }
