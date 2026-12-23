@@ -3683,13 +3683,32 @@
   border:0; border-bottom:1px solid var(--border); gap:8px; overflow-wrap:anywhere;
 }
 #memo-list>.empty-note,#memo-list>.skel-row{padding-inline:16px}
-.memo-row .m-row-head{justify-content:flex-start;gap:8px}
-.memo-face{display:grid;place-items:center;width:29px;height:29px;flex:none;font-size:12px;font-weight:600;border-radius:50%}
-.mr-head .memo-face,.chip .memo-face{width:23px;height:23px;font-size:11px}
-.mr-head .memo-face.has-emoji,.chip .memo-face.has-emoji{font-size:17px}
-.m-reply .mr-author{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.m-reply .mr-time{flex:none}
-.memo-row .m-author{font-size:13px;font-weight:600;color:var(--memo-ink)}
+.memo-face{display:grid;place-items:center;width:40px;height:40px;flex:none;font-size:16px;font-weight:600;border-radius:50%}
+.memo-face.has-emoji{font-size:27px}
+.chip .memo-face{width:28px;height:28px;font-size:13px}
+.chip .memo-face.has-emoji{font-size:20px}
+.memo-row .m-row-head,.m-reply .mr-head{position:relative;justify-content:flex-start;gap:7px;padding-left:51px;min-height:28px}
+.m-row-head .memo-face,.mr-head .memo-face{position:absolute;left:0;top:0}
+.memo-row .m-author,.m-reply .mr-author{min-width:0;font-size:15px;font-weight:650;color:var(--memo-ink);line-height:1.35;overflow-wrap:anywhere}
+.memo-row:not(.zw)>.m-bilingual{margin:-5px 0 0 51px;min-height:20px}
+.memo-row:not(.zw)>.m-meta{margin-left:51px}
+.memo-row:not(.zw):has(>.m-replies)>.m-bilingual{position:relative}
+.memo-row:not(.zw):has(>.m-replies)>.m-bilingual::before{
+  content:"";position:absolute;left:-32px;top:15px;bottom:0;width:2px;border-radius:2px;background:var(--border)
+}
+.m-replies{padding-left:16px;gap:16px}
+.m-reply .mr-head{padding-left:43px;min-height:26px;margin-bottom:0}
+.mr-head .memo-face{width:33px;height:33px;font-size:14px}
+.mr-head .memo-face.has-emoji{font-size:23px}
+.m-reply .mr-author{font-size:14px}
+.m-reply .mr-time{font-size:12px;color:var(--memo-soft);flex:none}
+.m-reply>.m-bilingual,.m-reply>.rx-row{margin-left:43px}
+.m-reply .mr-del{flex:none}
+@media(max-width:370px){
+  .m-replies{padding-left:6px}
+  .m-reply .mr-head{gap:5px}
+  .m-reply .mr-time{font-size:11px}
+}
 .memo-time{font-size:12px;color:var(--memo-soft);white-space:nowrap}
 .memo-row .m-new-dot{background:#ffcf51;margin-right:0;width:8px;height:8px}
 .m-row-head [data-kb-memo-row]{margin-left:auto;flex-shrink:0}
@@ -8099,11 +8118,17 @@ function profileEmoji(name){
 function profileTone(name){
   return ['mom','dad','nanny','nanny'][authorIndex(name)] || 'other';
 }
+function profileInitial(name,label){
+  var key=String(name || '').trim().replace(/[\s_-]+/g,'').toLowerCase();
+  if (/^(지오로그|ziolog)/.test(key)) return 'Z';
+  if (/^(클로드|claude|챗지피티|chatgpt)/.test(key)) return 'C';
+  return (Array.from(label.trim())[0] || '?').toUpperCase();
+}
 function profileFaceHtml(name){
   var emoji = profileEmoji(name);
   var label = (localizeAuthorName(name) || '').trim();
   return '<span aria-hidden="true" class="memo-face'+(emoji ? ' has-emoji' : '')+
-    '" data-profile-tone="'+profileTone(name)+'">'+esc(emoji || Array.from(label)[0] || '?')+'</span>';
+    '" data-profile-tone="'+profileTone(name)+'">'+esc(emoji || profileInitial(name,label))+'</span>';
 }
 function renderProfilePill(){
   var btn = document.getElementById('btn-profile');
@@ -8112,7 +8137,7 @@ function renderProfilePill(){
   var name = state.author ? localizeAuthorName(state.author) : t('whoAmI');
   btn.dataset.profileTone = profileTone(state.author);
   var emoji = profileEmoji(state.author);
-  pill.textContent = state.author ? emoji || (name.trim().charAt(0) || '?').toUpperCase() : '!';
+  pill.textContent = state.author ? emoji || profileInitial(state.author,name) : '!';
   btn.classList.toggle('has-emoji', !!emoji);
   btn.classList.toggle('no-author', !state.author);
   btn.title = name;
@@ -13669,7 +13694,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zc';
+var BUILD = '20261223zd';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15425,10 +15450,10 @@ function renderMemoList(){
         var rNew = !!memoUnreadShown[r.id];
         return '<div class="m-reply">' +
           '<div class="mr-head">' +
-            (rNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
             profileFaceHtml(r.author) +
             '<span class="mr-author">'+esc(localizeAuthorName(r.author))+'</span>'  +
             '<span class="mr-time">'+esc(fmtDateTime(r.time))+'</span>' +
+            (rNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
             kebabBtnHtml('class="ico-btn kebab-btn mr-del" data-kb-reply="'+esc(m.id)+'|'+esc(r.id)+'"').replace('class="ico-btn kebab-btn" ', '') +
           '</div>' +
           memoLines(r) +
