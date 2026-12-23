@@ -13714,7 +13714,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zh';
+var BUILD = '20261223zi';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16921,10 +16921,10 @@ var WEAN_ICON_FILE = {
   'r_quinoa':'quinoa', 'r_black':'black-rice', 'r_sorghum':'sorghum', 'r_wheat':'wheat-flour',
   /* 알러지 테스트 키트(스푼타임 스타트킷, 2026-11-19) — 재료와 한 봉. 그림은 같다. */
   'milk':'milk', 'soy':'soybean', 'sesame':'sesame', 'buckwheat':'buckwheat',
-  'shrimp':'shrimp', 'crab':'crab', 'clam':'mussel', 'walnut':'walnut',
+  'shrimp':'shrimp', 'crab':'crab', 'clam':'clam', 'walnut':'walnut',
   'k_wheat':'wheat-flour', 'k_egg':'egg', 'k_milk':'milk', 'k_peanut':'peanut',
   'k_soy':'soybean', 'k_sesame':'sesame', 'k_buckwheat':'buckwheat', 'k_fish':'cod',
-  'k_shrimp':'shrimp', 'k_clam':'mussel', 'k_crab':'crab', 'k_walnut':'walnut'
+  'k_shrimp':'shrimp', 'k_clam':'clam', 'k_crab':'crab', 'k_walnut':'walnut'
 };
 
 /* 아직 식단에 안 나온 재료의 그림도 미리 들고 있는다(2026-11-02).
@@ -17181,7 +17181,7 @@ function weanMenuCardHtml(base, tops, firsts, plan){
   if (solo && !base.length) { base = tops; tops = []; }
   function item(x, main){
     var name = x.ing ? weanDisplayName(x.ing) : x.text;
-    var icon = x.ing === 'k_clam' || x.ing === 'clam' ? weanIconImage('clam') : (x.ing ? weanIngIcon(x.ing) : '');
+    var icon = x.ing ? weanIngIcon(x.ing) : '';
     if (!icon) {
       var key = weanIconKey(name);
       var file = WEAN_ICON_BY_NAME[key];
