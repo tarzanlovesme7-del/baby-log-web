@@ -8544,8 +8544,6 @@ function dashFeedCell(nowMs){
 function nextMealSlot(entries, nowMs){
   var morning = new Date(nowMs);
   morning.setHours(7, 0, 0, 0);
-  var evening = new Date(morning);
-  evening.setHours(19);
   var start = startOfDayMs(nowMs);
   var meals = [], recentSolids = false;
   entries.forEach(function(e){
@@ -8561,43 +8559,34 @@ function nextMealSlot(entries, nowMs){
     if (plan.mode !== 'fixed' || plan.times.join() !== FEED_PLAN_FALLBACK.times.join()) return null;
   }
   /* 같은 끼니를 나눠 기록해도 다음 차례가 두 번 넘어가지 않게 한다. */
-  var sequence = ['feed','wean','feed','wean','feed'];
+  var sequence = ['feed','wean','feed','wean','feed','feed'];
   var step = 0, lastTime = 0;
   var mealGap = 120 * 60000;
   var firstBottle = dayMsAt(start, 6*60);
-  var eveningBottle = evening.getTime() - 60 * 60000;
   var bottleCount = 0, lastBottle = null;
   meals.sort(function(a,b){ return a.time - b.time; });
   for (var i = 0; i < meals.length; i++){
     var meal = meals[i];
-    /* 낮 분유 네 차례를 세되, 2시간 미만 간격으로 나눠 먹인 분유는 한 차례로 센다.
-       낮 기록이 빠진 날에도 18시 이후 수유하면 다음 날 아침으로 넘어간다. */
-    if (meal.type === 'feed' && meal.time >= firstBottle){
-      if (lastBottle === null || meal.time - lastBottle >= mealGap){
-        bottleCount++;
-        lastBottle = meal.time;
-      }
-      if (bottleCount >= FEED_PLAN_FALLBACK.times.length || meal.time >= eveningBottle){
+    if (meal.type === 'feed'){
+      if (meal.time < firstBottle) continue;
+      if (lastBottle !== null && meal.time - lastBottle < mealGap) continue;
+      lastBottle = meal.time;
+      bottleCount++;
+      if (step === 5){
         morning.setDate(morning.getDate()+1);
         return { type:'feed', time:morning.getTime(), tomorrow:true };
       }
-    }
-    if (meal.type === 'feed' && meal.time >= dayMsAt(start, 15*60)){
-      step = sequence.length;
-    } else if (meal.type === sequence[step]){
+      /* 이유식 기록이 빠져도 세 번째 분유 다음은 막수다. */
+      step = Math.max(step + (sequence[step] === 'feed' ? 1 : 0), bottleCount * 2 - 1);
       lastTime = meal.time;
-      step++;
-    } else if (meal.type === 'wean' && step === 0){
+    } else if (sequence[step] === 'wean' || step === 0){
       lastTime = meal.time;
-      step = 2;
+      step = step === 0 ? 2 : step + 1;
     }
   }
   if (!step) return { type:'feed', time:morning.getTime() };
-  var target = lastTime + mealGap;
-  if (step === sequence.length || target >= evening.getTime()){
-    return { type:'feed', time:evening.getTime(), final:true };
-  }
-  return { type:sequence[step], time:target };
+  if (step === 5) return { type:'feed', time:lastTime + 240 * 60000, final:true };
+  return { type:sequence[step], time:lastTime + mealGap };
 }
 function mealCell(entries, nowMs){
   var slot = nextMealSlot(entries, nowMs);
@@ -8607,10 +8596,9 @@ function mealCell(entries, nowMs){
   if (slot.tomorrow) sub = t('dashTomorrow') + ' ' + sub;
   if (slot.final){
     label = t('dashLastBottle');
-    sub = '19:00–20:00';
   }
   var minutes = Math.ceil((slot.time - nowMs) / 60000);
-  var overdue = nowMs >= slot.time + (slot.final ? 61 : 1) * 60000;
+  var overdue = nowMs >= slot.time + 60000;
   var big = minutes > 0 ? dashSpan(minutes) + ' ' + t('dashAfter') : t('dashNow');
   return { icon:slot.type, lab:label, v:{ big:overdue ? t('dashFeedDue') : big, sub:sub, urgent:overdue } };
 }
@@ -13716,7 +13704,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zm';
+var BUILD = '20261223zn';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
