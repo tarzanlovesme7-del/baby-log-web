@@ -54,7 +54,8 @@
     --memo-fg: #8a6a00;
     --nf-bg: #ffe7c2;
     --nf-fg: #8a5300;
-    --sl-bg:#f1edff; --sl-fg:#7c58c3; --sl-up-bg:#e4f4ff; --sl-up-fg:#27698e;
+    --secondary-weak-bg:#f1edff; --secondary-weak-fg:#7c58c3;
+    --sl-bg:var(--secondary-weak-bg); --sl-fg:var(--secondary-weak-fg); --sl-up-bg:#e4f4ff; --sl-up-fg:#27698e;
     --nfu-bg:#ffe1e1; --nfu-fg:#b3202e; --nfu-ink:#8f0f1c;
     /* 아침 출근 도장 띠 — 초록(완료/확인). 메모 노랑·수유 주황과 섞이지 않는다 */
     --sb-bg:#e3f2e8; --sb-fg:#177245; --sb-ink:#0f5c37; --sb-btn:#1a9e57;
@@ -138,7 +139,8 @@
       --danger:#d42535; --danger-text:#ff8b95;
       --memo-bg:#40330f; --memo-fg:#ffd84d;
       --nf-bg:#452b0d; --nf-fg:#ffc078;
-      --sl-bg:#322e48; --sl-fg:#d0bfff; --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
+      --secondary-weak-bg:#322e48; --secondary-weak-fg:#d0bfff;
+    --sl-bg:var(--secondary-weak-bg); --sl-fg:var(--secondary-weak-fg); --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
       --nfu-bg:#421a1e; --nfu-fg:#ff9aa2; --nfu-ink:#ffcdd1;
       --sb-bg:#16301f; --sb-fg:#63d497; --sb-ink:#8fe6b8; --sb-btn:#1f9e5c;
       --warn-fg:#e0a53f; --ok-fg:#3ecf8e;
@@ -162,7 +164,8 @@
     --danger:#d42535; --danger-text:#ff8b95;
     --memo-bg:#40330f; --memo-fg:#ffd84d;
     --nf-bg:#452b0d; --nf-fg:#ffc078;
-    --sl-bg:#322e48; --sl-fg:#d0bfff; --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
+    --secondary-weak-bg:#322e48; --secondary-weak-fg:#d0bfff;
+    --sl-bg:var(--secondary-weak-bg); --sl-fg:var(--secondary-weak-fg); --sl-up-bg:#213e51; --sl-up-fg:#9edafa;
     --nfu-bg:#421a1e; --nfu-fg:#ff9aa2; --nfu-ink:#ffcdd1;
     --sb-bg:#16301f; --sb-fg:#63d497; --sb-ink:#8fe6b8; --sb-btn:#1f9e5c;
     --warn-fg:#e0a53f; --ok-fg:#3ecf8e;
@@ -1006,7 +1009,7 @@
   /* a mark this phone put there: filled in the app colour, so you can see at
      a glance which one is yours and tap it again to take it back */
   .rx-chip.is-mine{
-    background:var(--primary-weak-bg); border-color:transparent; color:var(--primary-weak-fg);
+    background:var(--secondary-weak-bg); border-color:transparent; color:var(--secondary-weak-fg);
   }
   .rx-add{ padding:3px 7px; color:var(--muted-2); }
   /* 줄의 맨 아래 — 메모든 사진이든 그 줄에 있는 것 전부에 대한 반응이다.
@@ -1037,7 +1040,7 @@
     display:flex; align-items:center; justify-content:center; color:var(--muted);
   }
   .rx-menu button .rx-ico{ font-size:25px; }
-  .rx-menu button[aria-pressed="true"]{ background:var(--primary-weak-bg); color:var(--primary-weak-fg); }
+  .rx-menu button[aria-pressed="true"]{ background:var(--secondary-weak-bg); color:var(--secondary-weak-fg); }
   /* the row of marks is the widest thing this app ever floats, and it grows
      every time she adds one. On a 320px phone it comes in a size so the
      whole row still opens on screen rather than running off the edge. */
@@ -13527,7 +13530,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223g';
+var BUILD = '20261223h';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
