@@ -13645,7 +13645,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223u';
+var BUILD = '20261223v';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14017,7 +14017,7 @@ function openEntryDetail(entryId){
   var meta = typeMeta(e.type);
   if (!meta) return;
   document.getElementById('fp-entry-title').innerHTML =
-    typeIconHtml(meta, 'qa-ico') + '<span class="detail-name"'+(meta.isWean?' style="color:'+RECORD_TIMELINE_ACCENTS.wean+'"':'')+'>' + esc(meta.label) + '</span>';
+    typeIconHtml(meta, 'qa-ico') + '<span class="detail-name">' + esc(meta.label) + '</span>';
   /* Anyone may edit — the person closing a record is routinely not the one
      who opened it (mom puts him down, dad enters the wake-up). Only DELETE
      stays owner-or-mom: it is the one act that destroys information. */
