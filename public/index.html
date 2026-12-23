@@ -3989,7 +3989,13 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-ink);padding:5px 9px;border-radius:9px}
 .wn-stock-number i{font-size:17px;font-style:normal;margin-left:6px}
 /* Record detail shares the quick-action art, meal card and theme palette. */
-.rt-mark.tick.meal-tick,.pattern-toggles i.tick.meal-tick{height:7px;border-radius:2px}
+/* A spoon also distinguishes solids in the legend and day list. */
+.rt-mark.tick.meal-tick,.pattern-toggles i.meal-tick,.rt-row i.meal-tick{
+  width:15px;height:15px;border-radius:0;
+  --spoon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='rotate(43 10 10)'%3E%3Cellipse cx='10' cy='6' rx='4.5' ry='5.8'/%3E%3Crect x='8.5' y='9' width='3' height='11' rx='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask:var(--spoon) center/contain no-repeat;mask:var(--spoon) center/contain no-repeat;
+}
+.rt-mark.tick.meal-tick{left:50%;right:auto;transform:translate(-50%,-50%);z-index:2;width:min(100%,16px);box-shadow:none}
 #fp-entry .fp-head{padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
 #fp-entry .fp-head h1{max-width:calc(100% - 134px);font-size:17px;gap:5px;top:calc(50% + env(safe-area-inset-top) / 2)}
 #fp-entry-title .detail-name{overflow:hidden;text-overflow:ellipsis}
@@ -4020,12 +4026,8 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry-body .scrub-chip{background:var(--surface);color:var(--fg)}
 #fp-entry-body .scrub-dot{background:var(--butter)}
 #fp-entry-body .scrub-ends button{color:var(--sky-ink)}
-#fp-entry-body .entry-meal{background:var(--butter-soft);border-radius:16px;padding:14px}
-.entry-meal header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--sky-ink);font-size:14px}
-.entry-meal header span{white-space:nowrap;font-size:13px;font-weight:600}
-.entry-meal .e-meal-summary{width:100%;background:transparent;border:0;padding:0;margin-top:10px;color:var(--fg)}
-.entry-meal .e-meal-summary :is(.e-meal-items,.e-meal-g),.entry-meal .entry-empty{color:var(--sky-ink)}
-.entry-meal .entry-empty{padding-top:6px;font-size:14px}
+#f-menu-box.e-under{padding:0}
+#f-menu-box .e-meal-summary:first-child{margin-top:0}
 #fp-entry .fp-foot{border:0;padding-top:9px}
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 </style>
@@ -5464,7 +5466,7 @@ ko: {
   entByTpl:"{who} 기록", entHowMuch:"얼마나 먹었나요", entTodayAmt:"오늘 먹은 양",
   entAmtHint:"숫자를 누르면 직접 적을 수 있어요", entNotRec:"안 적음",
   entPerFeedTpl:"1회 기준 {n}ml", entNthTpl:"이번이 {n}번째",
-  entAteAllTpl:"다 먹음 {n}g", entAteWasTpl:"예전에 '{s}'으로 적혀 있어요 · 숫자를 적으면 숫자가 이겨요",
+  entAteAllTpl:"다 먹음 {n}g",
   entDiaperQ:"어떤 기저귀였나요", entPoopQ:"똥 상태",
   poop_loose:"묽음", poop_normal:"보통", poop_firm:"된편", poop_mucus:"점액", poop_blood:"피",
   entWhenQ:"언제부터 언제까지", entSleptAt:"잠든 시각", entWokeAt:"깬 시각",
@@ -5793,7 +5795,7 @@ vi: {
   entByTpl:"{who} ghi", entHowMuch:"Ăn bao nhiêu", entTodayAmt:"Lượng hôm nay",
   entAmtHint:"Bấm vào số để tự ghi", entNotRec:"Chưa ghi",
   entPerFeedTpl:"Chuẩn 1 cữ {n}ml", entNthTpl:"Đây là cữ thứ {n}",
-  entAteAllTpl:"Hết {n}g", entAteWasTpl:"Trước ghi là '{s}' · ghi số thì số được ưu tiên",
+  entAteAllTpl:"Hết {n}g",
   entDiaperQ:"Tã loại gì", entPoopQ:"Tình trạng phân",
   poop_loose:"Lỏng", poop_normal:"Bình thường", poop_firm:"Đặc", poop_mucus:"Có nhầy", poop_blood:"Có máu",
   entWhenQ:"Từ lúc nào đến lúc nào", entSleptAt:"Lúc ngủ", entWokeAt:"Lúc thức",
@@ -7568,7 +7570,7 @@ var RECORD_COLOR_ICONS = {
   other: otherGlyph('#AEAEAE'),
   weight: scaleGlyph('#73D5BD', '#DA4F4F'),
   feed:
-    '<g transform="rotate(30 12 12)"><path fill="var(--record-bottle)" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
+    '<g transform="rotate(30 12 12)"><path fill="#FAEDCD" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
     '<path fill="#FFD758" d="M8.5 5C9 4 10 4 10 2.7a2 2 0 1 1 4 0C14 4 15 4 15.5 5Z"/>' +
     '<rect fill="#62A9C4" x="6.5" y="5.6" width="11" height="2.9" rx="1.4"/>' +
     '<rect fill="#fff" x="6.5" y="12" width="5" height="1.45" rx="0.7"/>' +
@@ -9782,7 +9784,7 @@ function typeInkColor(colorCss, translated){
 }
 function recordTextInk(accent){
   if (accent === RECORD_TIMELINE_ACCENTS.wean || accent === RECORD_TIMELINE_ACCENTS.feed)
-    return typeInkColor(accent, true);
+    return RECORD_TIMELINE_ACCENTS.wean;
   if (accent === 'var(--sl-fg)') return accent;
   if (!accent) return 'var(--fg)';
   if (Object.values(RECORD_TIMELINE_ACCENTS).indexOf(accent) < 0) return typeInkColor(accent, true);
@@ -9790,7 +9792,8 @@ function recordTextInk(accent){
 }
 function entryNoteHtml(entry, accent){
   if (!entry.note) return '';
-  return '<div class="e-note">'+esc(entry.note)+'</div>' +
+  var tint = entry.type === 'wean' || entry.type === 'feed' ? ' style="color:'+RECORD_TIMELINE_ACCENTS.wean+'"' : '';
+  return '<div class="e-note"'+tint+'>'+esc(entry.note)+'</div>' +
     (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+esc(recordTextInk(accent))+'">'+
       esc(entry.noteTranslated)+'</div>' : '');
 }
@@ -10539,7 +10542,7 @@ function routineSelect(box,days,index){
     day.items.slice().reverse().map(function(item){
       var time = fmtTime(new Date(item.start).toISOString());
       if(item.block) time+=' – '+(item.end===+day.next?'24:00':fmtTime(new Date(item.end).toISOString()));
-      return '<div class="rt-row"><i style="background:'+esc(item.color)+'"></i>'+esc(routineLabel(item.meta))+'<span>'+esc(time)+'</span></div>';
+      return '<div class="rt-row"><i class="'+(item.meta.id==='wean'?'meal-tick':'')+'" style="background:'+esc(item.color)+'"></i>'+esc(routineLabel(item.meta))+'<span>'+esc(time)+'</span></div>';
     }).join('');
 }
 
@@ -13638,7 +13641,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223p';
+var BUILD = '20261223q';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14550,10 +14553,6 @@ function buildEntryFields(meta, e){
     html += entChipsHtml('f-ate', ['full','half','refused'].map(function(k,i){
       return {v:k,label:labels[i]};
     }), choice);
-    if (Number(e.amount) > 0 || e.ate === 'little'){
-      html += '<div class="t-caption" id="f-old-ate">' +
-        esc(t('entAteWasTpl').replace('{s}', Number(e.amount)>0 ? e.amount+'g' : t('wnAte_little'))) + '</div>';
-    }
     var wNew = weanNewOn(wDs);
     if (wNew.length){
       var wAl = wNew.filter(weanCubeAllergen);
@@ -14729,8 +14728,6 @@ function wireEntryFields(meta){
         b.setAttribute('aria-pressed', 'true');
         if (id === 'f-ate'){
           box.dataset.touched = '1';
-          var old = document.getElementById('f-old-ate');
-          if (old) old.hidden = true;
         }
         /* 쉬 기저귀로 바꾸면 똥 상태 질문은 사라진다 */
         if (id === 'f-diaper'){
@@ -17116,7 +17113,7 @@ function weanMenuCardHtml(base, tops, firsts, plan){
 }
 
 /* 식단표가 바뀌어도 기록·일기는 저장한 끼니를 표시한다. */
-function weanEntryMenuHtml(e, showWeights){
+function weanEntryMenuHtml(e){
   var items = Array.isArray(e.ings) ? e.ings.filter(function(x){ return x && x.ing; }) : [];
   if (items.length){
     var base = [], tops = [];
@@ -17124,7 +17121,7 @@ function weanEntryMenuHtml(e, showWeights){
       var g = weanIng(x.ing);
       (g && g.isBase ? base : tops).push(x);
     });
-    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], !!showWeights);
+    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], false);
   }
   /* 재료 ID가 없는 예전 기록은 저장된 끼니 구분과 이름을 보존한다. */
   return String(e.menu || '').split(' / ').map(function(meal){
@@ -17588,7 +17585,7 @@ function weanMealItems(m){
   return weanNewestFirst((m && m.tops) || [])
     .concat(weanNewestFirst((m && m.base) || []));
 }
-/* 상세는 기록에 저장된 한 끼를 식단표와 같은 부품으로 표시한다. */
+/* 상세는 기록에 저장된 한 끼를 기록 목록과 같은 부품으로 표시한다. */
 function entryMealBanner(e){
   var meal = e, fromPlan = false;
   if (!(e.ings && e.ings.length) && !e.menu){
@@ -17601,12 +17598,10 @@ function entryMealBanner(e){
       fromPlan = true;
     }
   }
-  var total = weanEntryTotalG(meal);
-  var title = [fromPlan ? t('wnFromPlan') : t('wnEatenWhat'), weanMealName(meal.mealName)].filter(Boolean).join(' · ');
-  var contents = weanEntryMenuHtml(meal,total>0);
-  return '<section class="entry-meal" id="f-menu-box"><header><strong>'+esc(title)+'</strong>'+
-    (total ? '<span>'+esc((state.lang==='vi'?'Tổng ':'총 ')+total+'g')+'</span>' : '')+'</header>'+
-    (contents || '<div class="entry-empty">'+esc(t('wnNoPlanToday'))+'</div>')+'</section>';
+  var card = weanEntryMenuHtml(meal);
+  return '<div class="e-under" id="f-menu-box">' +
+    (fromPlan ? '<span class="t-caption">'+esc(t('wnFromPlan'))+'</span>' : '') +
+    (card || '<span class="t-caption">'+esc(t('wnNoPlanToday'))+'</span>')+'</div>';
 }
 
 /* 설정 목차에 적히는 한 줄 요약 */
