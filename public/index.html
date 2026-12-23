@@ -3967,6 +3967,36 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wn-memos .wn-memo{padding:14px 16px;border:0;margin:0}
 .wn-memos .wn-memo+.wn-memo{border-top:1px solid var(--border)}
 .wn-memos .wn-memo-meta{font-size:12px;font-weight:550}
+
+#wn-body[data-view="cubes"] .wn-shopdays{margin-top:6px;gap:5px}
+#wn-body[data-view="cubes"] .wn-shopday{min-height:46px;min-width:46px;padding:5px 7px;border-radius:10px}
+#wn-body[data-view="cubes"] .wn-shopday small{font-size:11px}
+#wn-body[data-view="cubes"] .wn-shopday b{font-size:13px;font-weight:600}
+#wn-body[data-view="cubes"] .wn-shopday[aria-pressed=true]{background:var(--sky-pale);border-color:transparent;color:var(--sky-ink)}
+#wn-body[data-view="cubes"] .wn-shopday[aria-pressed=true] small{color:inherit}
+#wn-body[data-view="cubes"] :is(.wn-shopnote,.wn-weeknav){background:var(--band);margin:0 var(--bleed);padding:8px var(--pad);color:var(--muted)}
+#wn-body[data-view="cubes"] .wn-weeknav .log-arrow{width:36px;height:36px;color:var(--sky-ink);font-size:21px}
+#wn-body[data-view="cubes"] .wn-weeknav .t-card{color:var(--fg)}
+#wn-body[data-view="cubes"] .wn-cat{margin:4px 0 0}
+#wn-body[data-view="cubes"] :is(.wn-cat h3,.wn-empty-t,.wn-pot-h b){font-size:14px;font-weight:600;line-height:1.4}
+#wn-body[data-view="cubes"] .wn-cnt{font-size:12px;background:var(--sky-pale);color:var(--sky-ink);border-radius:8px;padding:1px 7px}
+#wn-body[data-view="cubes"] .wn-pot{padding:11px 0}
+#wn-body[data-view="cubes"] .wn-pot:first-child{padding-top:0}
+#wn-body[data-view="cubes"] .wn-pot-r{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+#wn-body[data-view="cubes"] .wn-pot-r span{white-space:normal}
+#wn-body[data-view="cubes"] .wn-pot-m span{font-size:11px;border-radius:7px;padding:3px 7px}
+#wn-body[data-view="cubes"] .wn-pot-m span:not(.past){color:var(--sky-ink);background:var(--butter-soft)}
+#wn-body[data-view="cubes"] .wn-pot-past{font-size:12px}
+#wn-body[data-view="cubes"] .wi-lead{width:20px;height:20px;margin:0;flex:none}
+#wn-body[data-view="cubes"] .wn-form.is-mix{background:var(--sky-pale);color:var(--sky-ink);font-size:11px;padding:3px 6px}
+.wn-stock-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 0;border-top:1px solid var(--border);text-align:left}
+.wn-stock-row:first-child{border-top:0}
+.wn-stock-copy{flex:1;min-width:0}
+.wn-stock-name{display:flex;gap:5px;align-items:center;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.wn-stock-note{display:block;font-size:12px;line-height:1.45;color:var(--muted-2);margin-top:3px}
+.wn-stock-number{font-variant-numeric:tabular-nums;font-size:15px;font-weight:630;white-space:nowrap}
+button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-ink);padding:5px 9px;border-radius:9px}
+.wn-stock-number i{font-size:17px;font-style:normal;margin-left:6px}
 </style>
 </head>
 <body class="booting">
@@ -13578,7 +13608,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223k';
+var BUILD = '20261223l';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -18745,6 +18775,17 @@ function weanShopHtml(){
    만들 것이 다시 주 단위 표로 돌아갔다 — "만들것 누르면 원래 며칠거까지
    만들건지 선택하고 알려주기로 했었잖아". 그 날짜 고르기와 만들 죽·큐브
    계산을 여기로 옮긴다. 살 것은 장보기와 함께 뺐다. */
+function wnStockRow(r,make){
+  var unit = r.mix ? wnText('끼',' bữa') : wnText('칸',' viên');
+  var icon = r.mix ? '<span class="wn-form is-mix">'+esc(t('wnFormMix'))+'</span>' : weanIngIcon(r.ing,'wi-sm wi-lead');
+  var info = wnText('지금 ','Đang có ')+r.have+unit;
+  if(make) info += wnText(' · 필요 ',' · Cần ')+r.need+unit;
+  return (make ? '<button type="button" class="wn-stock-row" data-wn-make="'+esc(r.ing)+'" data-n="'+r.make+'">' : '<div class="wn-stock-row">')+
+    '<span class="wn-stock-copy"><span class="wn-stock-name">'+icon+'<span>'+esc(r.mix?r.label:weanDisplayName(r.ing))+'</span></span>'+
+    '<span class="wn-stock-note">'+esc(info)+'</span></span>'+
+    '<span class="wn-stock-number">'+esc((make?r.make:r.use)+unit)+(make?'<i aria-hidden="true">›</i>':'')+'</span>'+
+    (make?'</button>':'</div>');
+}
 function weanMakeHtml(){
   var today = toDateValue(), end = weanShopEnd();
   var planDays = Object.keys(weanPlan()).filter(function(d){ return d >= today; }).sort();
@@ -18789,13 +18830,7 @@ function weanMakeHtml(){
   if (calc.cubes.length){
     /* 줄을 누르면 그 재료·그 칸 수로 큐브 만들기가 열린다(예전 만들 것과 같다) */
     html += '<div class="wn-cat"><h3>' + esc(t('wnShopCubes')) + '</h3><span class="wn-cnt">' + calc.cubes.length + '</span></div><div class="card">';
-    calc.cubes.forEach(function(c){
-      html += '<button type="button" class="wn-line" data-wn-make="' + esc(c.ing) + '" data-n="' + c.make + '">' +
-        '<span class="t-label">' + weanIngIcon(c.ing, 'wi-sm wi-lead') + '<span>' + esc(weanDisplayName(c.ing)) + '</span></span>' +
-        '<div class="wn-val"><span class="t-value">' + esc(t('wnCubeNTpl').replace('{n}', c.make)) + '</span>' +
-        '<span class="t-caption">' + esc(t('wnHaveNeedTpl').replace('{have}', c.have).replace('{need}', c.need)) + '</span></div>' +
-        '<span class="r-chev">›</span></button>';
-    });
+    calc.cubes.forEach(function(c){ html += wnStockRow(c,true); });
     html += '</div>';
   }
   return html;
@@ -18831,43 +18866,10 @@ function weanCubesHtml(){
         esc(t('wnWeekDaysTpl').replace('{a}', d1).replace('{b}', d2)) + '</div>' : '') +
       '</div><button type="button" class="log-arrow" data-wn-week="1">\u203a</button></div>';
 
-    var rows = cv === 'make' ? wk.rows.filter(function(r){ return r.make > 0; }) : wk.rows;
     html += '<div class="card">';
-    if (!rows.length){
-      html += '<div class="t-caption" style="padding:6px 0">' +
-        esc(t(cv === 'make' ? 'wnWeekMakeNone' : 'wnWeekUseNone')) + '</div></div>';
-      return html;
-    }
-    /* 합계 카드는 세 화면에서 다 뗐다 — '큐브 34칸'은 재료가 다른 것들을
-       더한 수라 그걸 보고 할 일이 정해지지 않는다. 할 일은 아래 줄마다
-       재료 이름과 함께 적혀 있다("셋다 빼야지 뺄거면", 2026-11-03). */
-    rows.forEach(function(r){
-      /* 만들 것은 한 줄이 곧 할 일 하나다 — 누르면 그 재료·그 칸 수로 열린다.
-         쓸 것은 읽기만 하는 숫자라 누를 데가 없다. */
-      /* 죽은 재료별 칸이 아니라 **그 죽 몇 끼**다. 줄 모양은 같고 단위만 다르다. */
-      var nTpl = r.mix ? 'wnMealNTpl' : 'wnCubeNTpl';
-      var nm = r.mix
-        ? '<span class="wn-form is-mix">' + esc(t('wnFormMix')) + '</span>' + esc(r.label)
-        : weanIngIcon(r.ing, 'wi-sm wi-lead') + esc(weanDisplayName(r.ing));
-      if (cv === 'make'){
-        html += '<button type="button" class="wn-line" data-wn-make="' + esc(r.ing) +
-          '" data-n="' + r.make + '">' +
-          '<span class="t-label">' + nm + '</span>' +
-          '<div class="wn-val"><span class="t-value">' + esc(t(nTpl).replace('{n}', r.make)) + '</span>' +
-          '<span class="t-caption">' + esc(t('wnHaveNeedTpl')
-            .replace('{have}', r.have).replace('{need}', r.use)) + '</span></div>' +
-          '<span class="r-chev">\u203a</span></button>';
-      } else {
-        html += '<div class="wn-line" style="cursor:default">' +
-          '<span class="t-label">' + nm + '</span>' +
-          '<div class="wn-val"><span class="t-value">' +
-            esc(t(nTpl).replace('{n}', r.use)) + '</span>' +
-          '<span class="t-caption">' + esc(t('wnHaveNeedTpl')
-            .replace('{have}', r.have).replace('{need}', r.use)) + '</span></div></div>';
-      }
-    });
-    html += '</div>';
-    return html;
+    if (!wk.rows.length) html += '<div class="t-caption" style="padding:6px 0">'+esc(t('wnWeekUseNone'))+'</div>';
+    wk.rows.forEach(function(r){html += wnStockRow(r,false);});
+    return html+'</div>';
   }
 
   /* ── 지금 있는 것 ── */
