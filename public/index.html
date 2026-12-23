@@ -3201,7 +3201,7 @@
   .wn-memo .e-meal-summary{ margin-top:6px; }
   .wn-memo .e-meal-summary + .e-note{ margin-top:10px; }
   .wn-memos{ overflow-anchor:none; }
-  .wn-memo .e-note-trans{ color:var(--wn-ink, var(--muted)); }
+
   .wn-w7-legend{ display:flex; gap:12px; flex-wrap:wrap; padding-top:10px;
     font-size:var(--fs-micro); color:var(--muted); }
   .wn-w7-legend span{ display:inline-flex; align-items:center; gap:5px; }
@@ -9796,9 +9796,10 @@ function recordTextInk(accent){
 }
 function entryNoteHtml(entry, accent){
   if (!entry.note) return '';
-  var tint = entry.type === 'wean' || entry.type === 'feed' ? ' style="color:'+RECORD_TIMELINE_ACCENTS.wean+'"' : '';
+  var ink = entry.type === 'wean' ? 'var(--sky-ink)' : recordTextInk(accent);
+  var tint = entry.type === 'wean' || entry.type === 'feed' ? ' style="color:'+esc(ink)+'"' : '';
   return '<div class="e-note"'+tint+'>'+esc(entry.note)+'</div>' +
-    (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+esc(recordTextInk(accent))+'">'+
+    (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+esc(ink)+'">'+
       esc(entry.noteTranslated)+'</div>' : '');
 }
 
@@ -10456,6 +10457,7 @@ function routineLabel(meta){
 }
 function routineColor(meta){
   var key = meta.recordIcon || meta.id;
+  if (key === 'feed') return RECORD_DOTS.wean;
   return key === 'sleep' ? 'var(--routine-sleep)' : RECORD_DOTS[key] || meta.color || RECORD_DOTS.other;
 }
 function routineFilters(box, ids){
@@ -13645,7 +13647,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223r';
+var BUILD = '20261223s';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14017,7 +14019,7 @@ function openEntryDetail(entryId){
   var meta = typeMeta(e.type);
   if (!meta) return;
   document.getElementById('fp-entry-title').innerHTML =
-    typeIconHtml(meta, 'qa-ico') + '<span class="detail-name">' + esc(meta.label) + '</span>';
+    typeIconHtml(meta, 'qa-ico') + '<span class="detail-name"'+(meta.isWean?' style="color:'+RECORD_TIMELINE_ACCENTS.wean+'"':'')+'>' + esc(meta.label) + '</span>';
   /* Anyone may edit — the person closing a record is routinely not the one
      who opened it (mom puts him down, dad enters the wake-up). Only DELETE
      stays owner-or-mom: it is the one act that destroys information. */
@@ -14601,7 +14603,7 @@ function buildEntryFields(meta, e){
   /* maxlength 없음 — 길이 제한은 두지 않는다(2026-11-02). 줄바꿈은
      textarea 가 그대로 담고, 목록·상세 둘 다 white-space:pre-wrap 이라
      적은 모양대로 보인다. */
-  html += '<textarea id="f-note" rows="3">' + esc(e.note) + '</textarea>' +
+  html += '<textarea id="f-note" rows="3"'+(meta.isWean?' style="color:var(--sky-ink)"':'')+'>'  + esc(e.note) + '</textarea>' +
     (quickWords.length ? '<div class="quick-word-row" id="f-note-quick">' +
       quickWords.map(function(w){ return '<button type="button" class="qw-chip" data-quick-word="' +
         esc(w.text) + '">' + esc(w.text) + '</button>'; }).join('') + '</div>' : '');
