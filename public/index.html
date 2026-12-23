@@ -620,7 +620,8 @@
     line-height:1.16; color:var(--fg); font-variant-numeric:tabular-nums;
   }
   .d4-sub{display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35;}
-  .d4.urgent .d4-big{color:var(--danger-text);}
+  .d4.urgent .d4-big{white-space:nowrap}
+  .d4-bang{display:inline-block;margin-left:.16em;font-size:.84em;font-weight:800;line-height:1;transform:translateY(-.18em) rotate(12deg)}
   .d4.is-asleep .d4-lab{font-weight:720;color:var(--sl-fg)}
   .d4-zzz{display:inline-flex;align-items:baseline;gap:1px;line-height:1;
     font-size:9px;font-weight:800;letter-spacing:0;transform:rotate(-12deg)}
@@ -8529,14 +8530,15 @@ function renderDash4(){
     return '<div class="d4'+status+'" data-d4="'+key+'">' +
       '<span class="d4-lab"'+(cell.asleep ? '' : colorAttr(recordAccent(meta)))+'>'+typeIconHtml(meta, 'dash-icon')+esc(cell.lab)+
         (cell.asleep ? '<span class="d4-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>' : '')+'</span>' +
-      '<span class="d4-big">'+esc(value.big)+'</span>' +
+      '<span class="d4-big">'+esc(value.big)+
+        (value.urgent ? '<span class="d4-bang" aria-hidden="true">!</span>' : '')+'</span>' +
       (value.sub ? '<span class="d4-sub">'+esc(value.sub)+'</span>' : '') + '</div>';
   }).join('');
   if (row.__dashboard !== markup){
     row.innerHTML = markup;
     row.__dashboard = markup;
   }
-  fitDash4(row, cells.map(function(cell){ return cell.v.big; }));
+  fitDash4(row, cells.map(function(cell){ return cell.v.big + (cell.v.urgent ? ' !' : ''); }));
 }
 
 var dash4FitKey = '', dash4Probe = null;
@@ -13739,7 +13741,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223c';
+var BUILD = '20261223d';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
