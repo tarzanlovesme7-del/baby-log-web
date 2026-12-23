@@ -9796,8 +9796,7 @@ function recordTextInk(accent){
 function entryNoteHtml(entry, accent){
   if (!entry.note) return '';
   var ink = entry.type === 'wean' ? 'var(--sky-ink)' : recordTextInk(accent);
-  var tint = entry.type === 'wean' || entry.type === 'feed' ? ' style="color:'+esc(ink)+'"' : '';
-  return '<div class="e-note"'+tint+'>'+esc(entry.note)+'</div>' +
+  return '<div class="e-note">'+esc(entry.note)+'</div>' +
     (entry.noteTranslated ? '<div class="e-note-trans" style="color:'+esc(ink)+'">'+
       esc(entry.noteTranslated)+'</div>' : '');
 }
@@ -13646,7 +13645,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223t';
+var BUILD = '20261223u';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14602,7 +14601,7 @@ function buildEntryFields(meta, e){
   /* maxlength 없음 — 길이 제한은 두지 않는다(2026-11-02). 줄바꿈은
      textarea 가 그대로 담고, 목록·상세 둘 다 white-space:pre-wrap 이라
      적은 모양대로 보인다. */
-  html += '<textarea id="f-note" rows="3"'+(meta.isWean?' style="color:var(--sky-ink)"':'')+'>'  + esc(e.note) + '</textarea>' +
+  html += '<textarea id="f-note" rows="3"'+(meta.isWean?' style="color:var(--muted)"':'')+'>'  + esc(e.note) + '</textarea>' +
     (quickWords.length ? '<div class="quick-word-row" id="f-note-quick">' +
       quickWords.map(function(w){ return '<button type="button" class="qw-chip" data-quick-word="' +
         esc(w.text) + '">' + esc(w.text) + '</button>'; }).join('') + '</div>' : '');
