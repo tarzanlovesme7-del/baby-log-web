@@ -32,8 +32,8 @@
     color-scheme: light dark;
     --brand-sky:#87c9ed; --butter:#F4CE5E; --butter-soft:#FFF7D9; --routine-sleep:#C6B6EF; --now-line:#AF781B;
     --brand-sun:#ffcf58;
-    --record-bowl:#E8C59A;
-    --record-bottle:#FAEDCD;
+    --record-bowl:#EDB719;
+    --record-bottle:#FFE6A0;
     --record-menu-bg:#FFF7D6;
     --meal-line:#E6E8EB; --meal-text:#30363C;
     --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #422607);
@@ -1491,6 +1491,12 @@
   .rt-track::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--border) 1px,transparent 1px) 0 0/100% 12.5%;box-shadow:inset 0 -1px var(--border)}
   .rt-mark{position:absolute;left:var(--inset);right:var(--inset);border-radius:4px;pointer-events:none}
   .rt-mark.block{min-height:2px}
+  #meal-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 14px 16px}
+  #meal-colors button,#meal-custom{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--border);padding:0;overflow:hidden}
+  #meal-colors [aria-pressed=true],#meal-custom.chosen{outline:2px solid var(--fg);outline-offset:1px}
+  #meal-custom::-webkit-color-swatch-wrapper{padding:0}
+  #meal-custom::-webkit-color-swatch{border:none}
+  .meal-sample{display:inline-block;width:17px;height:5px;border-radius:4px;vertical-align:middle;margin-right:5px}
   .rt-mark.tick{height:4px;transform:translateY(-50%);box-shadow:0 0 0 .5px var(--surface);z-index:1}
   .rt-mark.dot,.rt-mark.diamond{width:var(--marker);height:var(--marker);right:auto;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px var(--surface);z-index:2;border-radius:50%}
   .rt-mark.diamond,.pattern-toggles i.diamond{transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}
@@ -2981,6 +2987,9 @@
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   /* 토스트 자체는 pointer-events:none이라 뒤를 가리지 않는다. 되돌리기 버튼만
      다시 켠다 — 아니면 눌리지 않는 버튼을 그려놓는 셈이 된다. */
+  .toast:has(.toast-undo){ display:flex; align-items:center; width:max-content; white-space:normal; border-radius:20px; }
+  .toast .toast-undo{ flex:none; white-space:nowrap; }
+  .toast:not(.show) .toast-undo{ pointer-events:none; }
   .toast-undo{
     pointer-events:auto; margin-left:14px; border:0; background:transparent;
     color:var(--primary-on-dark, #7fb2ff); font-family:inherit;
@@ -3492,8 +3501,13 @@
      '식단표에서' 꼬리표를 카드 위에 얹기 위한 것. */
   .wn-menu-box{ display:flex; align-items:center; gap:11px; width:100%; text-align:left;
     border:0; position:relative; }
-  .wn-menu-box .r-chev{ margin-left:auto; }
-  .wn-menu-box .wn-plan-tag{ position:absolute; top:-9px; left:0; }
+  .entry-meal{ background:color-mix(in srgb,var(--record-bowl) 13%,var(--surface)); border-radius:16px; padding:12px 14px; margin-bottom:12px; color:var(--fg); }
+  .entry-meal .wn-menu-box{ background:transparent; padding:7px 0 0; }
+  .entry-meal .wd-t b{ white-space:normal; overflow-wrap:anywhere; }
+  .entry-meal .wn-plan-tag{position:static; }
+  #f-ate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #f-ate .chip{padding:0 3px;min-height:44px;white-space:normal;font-size:14px}
+
   .wn-menu-box{ background:var(--surface); border-radius:var(--radius-sm); padding:13px 14px; }
   .wn-menu-box .wn-plan-tag{ font-size:var(--fs-micro);
     font-weight:var(--fw-medium); color:var(--wn-fg); background:var(--wn-bg);
@@ -4513,6 +4527,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
             <button type="button" data-theme-opt="dark" data-i18n="themeDark">다크</button>
           </div>
         </div>
+        <div class="row-item">
+          <label for="meal-custom" class="r-label" data-i18n="mealColor">이유식 색상</label>
+          <span class="r-sub"><i class="meal-sample" style="background:#FFDB76"></i><span data-i18n="totalFeedDay">분유</span>　<i id="meal-sample" class="meal-sample"></i><span data-i18n="totalWean">이유식</span></span>
+        </div>
+        <div id="meal-colors"><label for="meal-custom" class="r-sub" data-i18n="mealCustom">직접 선택</label><input type="color" id="meal-custom"></div>
       </div>
       <p class="hint-line" style="text-align:center" data-i18n="shareHint">
         가족 모두와 함께 쓰려면 이 페이지를 "편집 가능"으로 공유해 주세요. 기록은 이 페이지를 여는 모든 사람과 실시간으로 공유됩니다.
@@ -5341,6 +5360,7 @@ ko: {
   wnDayNoTpl:"{n}일차",
   wnFirstDayTpl:"{n} 첫날", wnMeal:"끼니", wnMealMorning:"아침", wnMealLunch:"점심", wnMealDinner:"저녁", wnMealSnack:"간식",
   wnEaten:"먹은 양",
+  mealColor:"이유식 색상", mealCustom:"직접 선택",
   wnAte_full:"다 먹음", wnAte_half:"반", wnAte_little:"조금", wnAte_refused:"거부", wnAteNone:"안 적음",
   wnReact_none:"없음", wnReact_rash:"발진", wnReact_diarrhea:"설사", wnReact_vomit:"토", wnReact_other:"기타",
   wnUnit_g:"g", wnUnit_ea:"개", wnUnit_tbsp:"큰술",
@@ -5571,6 +5591,7 @@ ko: {
   payStartTime:"기준 출근 시각",
   sleepingLabel:"자는 중", wokeBtn:"잠깐 깼어요", wokeUpBtn:"완전 깼어요", wokeUpSavedTpl:"{time}에 일어났어요 · 밤잠 끝",
   wakeNone:"기록 없음",
+  napWakeCountTpl:"낮잠 중 {n}번 깸", napEndedTpl:"{time}에 일어났어요 · 낮잠 끝",
   wakeCountTpl:"밤에 {n}번 깸", wakeLastTpl:"마지막 {time}",
   wakeSavedTpl:"{time} 깸 기록", undoBtn:"되돌리기",
   wakeTooSoon:"방금 기록했어요",
@@ -5672,6 +5693,7 @@ vi: {
   wnDayNoTpl:"ngày {n}",
   wnFirstDayTpl:"{n}: ngày đầu", wnMeal:"Bữa", wnMealMorning:"Sáng", wnMealLunch:"Trưa", wnMealDinner:"Tối", wnMealSnack:"Bữa phụ",
   wnEaten:"Ăn được",
+  mealColor:"Màu ăn dặm", mealCustom:"Tự chọn",
   wnAte_full:"Hết", wnAte_half:"Một nửa", wnAte_little:"Một ít", wnAte_refused:"Không ăn", wnAteNone:"Chưa ghi",
   wnReact_none:"Không", wnReact_rash:"Mẩn đỏ", wnReact_diarrhea:"Tiêu chảy", wnReact_vomit:"Nôn", wnReact_other:"Khác",
   wnUnit_g:"g", wnUnit_ea:"quả", wnUnit_tbsp:"thìa",
@@ -5903,6 +5925,7 @@ vi: {
   payStartTime:"Giờ bắt đầu chuẩn",
   sleepingLabel:"Đang ngủ", wokeBtn:"Thức giấc chút", wokeUpBtn:"Dậy hẳn rồi", wokeUpSavedTpl:"Bé dậy lúc {time} · hết giấc đêm",
   wakeNone:"Chưa có",
+  napWakeCountTpl:"Thức giấc {n} lần khi ngủ ngày", napEndedTpl:"Bé dậy lúc {time} · hết giấc ngủ ngày",
   wakeCountTpl:"Dậy {n} lần", wakeLastTpl:"Lần cuối {time}",
   wakeSavedTpl:"Đã ghi {time}", undoBtn:"Hoàn tác",
   wakeTooSoon:"Vừa ghi rồi",
@@ -7611,8 +7634,8 @@ var RECORD_QUICK_ACCENTS = {
   play:'#EDE0DA', probiotic:'#FED301', nails:'#D6B48D', temp:'#F56434', hospital:'#DB3C41', weight:'#73D5BD'
 };
 var RECORD_TIMELINE_ACCENTS = {
-  "feed": "#FDB004",
-  "wean": "#F58A38",
+  "feed": "#FFDB76",
+  "wean": "#D99D00",
   "sleep": "var(--sl-fg)",
   "diaper": "#397823",
   "med": "#C73745",
@@ -7630,8 +7653,8 @@ var RECORD_TIMELINE_ACCENTS = {
   "other": "#596879"
 };
 var RECORD_DOTS = {
-  "feed": "#FDB004",
-  "wean": "#F58A38",
+  "feed": "#FFDB76",
+  "wean": "#D99D00",
   "sleep": "var(--sl-fg)",
   "diaper": "#69AB31",
   "med": "#ED5361",
@@ -7648,6 +7671,36 @@ var RECORD_DOTS = {
   "massage": "#B377D4",
   "other": "#8796A7"
 };
+function initMealColor(){
+  var box=document.getElementById('meal-colors'), picker=document.getElementById('meal-custom');
+  var colors=['#D99D00','#F58A38','#EC738B','#76AF50','#27B6AC'];
+  function apply(color,save){
+    if (!/^#[0-9a-f]{6}$/i.test(color)) color=colors[0];
+    color=color.toUpperCase();
+    RECORD_TIMELINE_ACCENTS.wean=RECORD_DOTS.wean=color;
+    document.documentElement.style.setProperty('--record-bowl',color);
+    document.getElementById('meal-sample').style.background=color;
+    picker.value=color;
+    picker.classList.toggle('chosen',!colors.includes(color));
+    $$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.color===color));});
+    if(save){
+      try{localStorage.setItem('bbl_meal_color',color);}catch(_){}
+      repaintForTheme();
+      renderPattern();
+    }
+  }
+  colors.forEach(function(c){
+    var b=document.createElement('button');
+    b.type='button';b.dataset.color=c;b.style.background=c;b.setAttribute('aria-label',c);
+    b.onclick=function(){apply(c,true);};
+    box.insertBefore(b,box.querySelector('label'));
+  });
+  picker.oninput=function(){document.getElementById('meal-sample').style.background=picker.value;};
+  picker.onchange=function(){apply(picker.value,true);};
+  var saved;
+  try{saved=localStorage.getItem('bbl_meal_color');}catch(_){}
+  apply(saved,false);
+}
 /* 퀵버튼 그림의 위치와 표시 크기(px). 정렬 순서와 무관하다. */
 var QUICK_SPRITES = {
   feed:[0,42], sleep:[1,46], diaper:[2,42], med:[3,45], wean:[4,46],
@@ -8275,6 +8328,7 @@ function finishActive(){
   appState.entries = [{ id: tempId, type: a.type, start: a.start, end: end,
                         author: a.author || state.author, note: '' }]
     .concat(appState.entries || []);
+  if (a.type==='sleep' && a.wakes) appState.entries[0].wakes=a.wakes.slice();
   appState.active = null;
   renderAll();
   toast(t('recordedToast'));
@@ -8286,6 +8340,7 @@ function finishActive(){
   clearTimeout(adjustSendTimer);
   adjustPendingStart = null; adjustPrevStart = null;
   var finishPayload = { author: state.author, end: end, tempId: tempId };
+  if (a.type==='sleep' && !activeStartTouched) finishPayload.timerStart = a.start;
   if (activeStartTouched) finishPayload.start = a.start;
   activeStartTouched = false;
   apiMutate('finishActive', finishPayload)
@@ -8293,6 +8348,7 @@ function finishActive(){
       /* same trap as quickCreate: the row on screen carries an id this phone
          invented, and tapping it before the server answers would leave the
          open record pointing at nothing */
+      if (!result.entry){ renderAll(); return; }
       remapEntryId(tempId, result.entry.id);
       renderAll();
       flashRow(result.entry.id);
@@ -8711,22 +8767,10 @@ var WAKE_DEDUPE_MS = 3 * 60 * 1000;
 /* 자정을 넘겨 이어지는 밤잠이라도 하루를 넘게 열어두진 않는다 — 종료를 넣는 걸
    잊은 지난 기록이 며칠 뒤까지 "자는 중"으로 떠 있으면 안 된다. */
 var SLEEP_OPEN_MAX_MS = 20 * 3600 * 1000;
-function isOpenSleep(e){
-  if (!e || e.type !== 'sleep') return false;
-  if (e.end && e.end !== e.start) return false;   /* 종료를 넣었으면 끝난 것 */
-  return classifySleep(e) === 'night';            /* 지금은 밤잠만 */
+/* Use the same live sleep as the dashboard, including an unpaused timer. */
+function sleepWakeCount(e){
+  return t(classifySleep(e)==='nap'?'napWakeCountTpl':'wakeCountTpl').replace('{n}',String(wakesOf(e).length));
 }
-function openNightSleep(nowMs){
-  var now = nowMs == null ? Date.now() : nowMs;
-  return readEntries().filter(function(e){
-    if (!isOpenSleep(e)) return false;
-    var t0 = new Date(e.start).getTime();
-    return !isNaN(t0) && t0 <= now && (now - t0) < SLEEP_OPEN_MAX_MS;
-  }).sort(function(a,b){ return new Date(b.start) - new Date(a.start); })[0] || null;
-}
-/* 띠(위의 openNightSleep)는 밤잠만 본다 — 새벽에 깸을 세는 것이 그 일이라서.
-   대시보드의 '잠' 칸은 낮잠도 봐야 한다. 오후 두 시에 자고 있는데 칸이
-   "7분째 깨어 있음"이라고 하면 그건 틀린 말이다. */
 function openAnySleep(nowMs, entries){
   var now = nowMs == null ? Date.now() : nowMs;
   var candidates = entries || readEntries();
@@ -9053,24 +9097,24 @@ function renderSleepBand(){
   var box = document.getElementById('sleep-row');
   if (!box) return;
   var nowMs = Date.now();
-  var e = openNightSleep(nowMs);
+  var e = openAnySleep(nowMs);
   if (!e){ box.hidden = true; syncAnnounceStack(); return; }
   box.hidden = false;
   syncAnnounceStack();
-  box.dataset.entry = e.id;
+  box.dataset.entry = e.id || 'timer';
 
   box.setAttribute('aria-label', t('sleepingLabel'));
   var ws = wakesOf(e);
   var sub = document.getElementById('sl-sub');
   sub.hidden = !ws.length;
-  var count = ws.length ? t('wakeCountTpl').replace('{n}', String(ws.length)) : '';
+  var count = ws.length ? sleepWakeCount(e) : '';
   var last = ws.length ? ' · ' + t('wakeLastTpl').replace('{time}', fmtTime(ws[ws.length-1])) : '';
   if (sub.firstElementChild.textContent !== count) sub.firstElementChild.textContent = count;
   if (sub.lastElementChild.textContent !== last) sub.lastElementChild.textContent = last;
 }
 /* 탭 한 번 = 깸 하나. 확인 창 없이 바로 들어가고, 되돌리기가 몇 초 남는다. */
 function tapWoke(){
-  var e = openNightSleep(Date.now());
+  var e = openAnySleep(Date.now());
   if (!e){ renderSleepBand(); return; }
   var at = new Date().toISOString();
   if (wakeTooClose(e, new Date(at).getTime())){
@@ -9080,14 +9124,15 @@ function tapWoke(){
     return;
   }
   /* 화면 먼저, 서버 나중 — 다른 모든 쓰기와 같은 순서 */
-  var raw = (appState.entries || []).filter(function(x){ return x.id === e.id; })[0];
+  var timerStart = e === getActive() ? e.start : null;
+  var raw = timerStart ? e : (appState.entries || []).filter(function(x){ return x.id === e.id; })[0];
   if (raw){ raw.wakes = (raw.wakes || []).concat([at]).sort(); }
   renderSleepBand(); renderTimeline();
   if (navigator.vibrate) try{ navigator.vibrate(10); }catch(err){}
   toastUndo(t('wakeSavedTpl').replace('{time}', fmtTime(at)), t('undoBtn'), function(){
-    removeWake(e.id, at);
+    removeWake(e.id, at, timerStart);
   });
-  apiMutate('addWake', { id: e.id, at: at, actor: state.author })
+  apiMutate('addWake', { id: e.id, timerStart: timerStart, at: at, actor: state.author })
     .then(function(){ renderSleepBand(); renderTimeline(); })
     .catch(function(err){
       if (raw) raw.wakes = (raw.wakes || []).filter(function(w){ return w !== at; });
@@ -9095,11 +9140,12 @@ function tapWoke(){
       toast(err.message);
     });
 }
-/* 완전 깼어요 = 밤잠을 지금 끝낸다(종료 시각을 지금으로). 깸 하나와 같은
+/* 완전 깼어요 = 수면을 지금 끝낸다(종료 시각을 지금으로). 깸 하나와 같은
    순서 — 화면 먼저, 서버 나중, 확인 창 없이 되돌리기만 몇 초. 되돌리면
    종료 시각이 원래대로(비어 있던 것)라 다시 '자는 중'이 된다. */
 function tapWokeUp(){
-  var e = openNightSleep(Date.now());
+  var e = openAnySleep(Date.now());
+  if (e && e === getActive()) return finishActive();
   if (!e){ renderSleepBand(); return; }
   var at = new Date().toISOString();
   var raw = (appState.entries || []).filter(function(x){ return x.id === e.id; })[0];
@@ -9115,7 +9161,7 @@ function tapWokeUp(){
       .then(function(){ renderAll(); })
       .catch(function(err){ toast(err.message); });
   };
-  toastUndo(t('wokeUpSavedTpl').replace('{time}', fmtTime(at)), t('undoBtn'), restore);
+  toastUndo(t(classifySleep(e)==='nap'?'napEndedTpl':'wokeUpSavedTpl').replace('{time}', fmtTime(at)), t('undoBtn'), restore);
   apiMutate('updateEntry', { id: e.id, end: at })
     .then(function(){ renderAll(); })
     .catch(function(err){
@@ -9124,13 +9170,14 @@ function tapWokeUp(){
       toast(err.message);
     });
 }
-function removeWake(entryId, at){
-  var raw = (appState.entries || []).filter(function(x){ return x.id === entryId; })[0];
+function removeWake(entryId, at, timerStart){
+  var timer = getActive();
+  var raw = timerStart ? (timer && timer.start === timerStart ? timer : null) : (appState.entries || []).filter(function(x){ return x.id === entryId; })[0];
   var prev = raw ? (raw.wakes || []).slice() : null;
   if (raw) raw.wakes = (raw.wakes || []).filter(function(w){ return w !== at; });
   renderSleepBand(); renderTimeline();
   if (state.entryId === entryId) renderWakeCard();
-  apiMutate('deleteWake', { id: entryId, at: at, actor: state.author })
+  apiMutate('deleteWake', { id: entryId, timerStart: timerStart, at: at, actor: state.author })
     .then(function(){ renderSleepBand(); renderTimeline(); if (state.entryId === entryId) renderWakeCard(); })
     .catch(function(err){
       if (raw && prev) raw.wakes = prev;
@@ -9556,12 +9603,13 @@ function dayHeadHtml(day, today){
   var key = day.key;
   var expanded = dayExpansion.has(key) ? dayExpansion.get(key) : key === today;
   var grams = Math.round(day.entries.reduce(function(sum, entry){
-    return entry.type === 'wean' ? sum + (Number(entry.amount) || 0) : sum;
+    return entry.type === 'wean' ? sum + (mealGrams(entry) || 0) : sum;
   }, 0));
-  var total = t('totalAte') + ' ' + (day.feedMl + grams) + 'g';
+  var approx = day.entries.some(estimatedMeal) ? '≈' : '';
+  var total = t('totalAte') + ' ' + approx + (day.feedMl + grams) + 'g';
   var sleep = t('totalSleep') + ' ' + fmtDur(day.nap + day.night);
   var feeding = t('totalFeedDay') + ' ' + day.feedMl + t('ml');
-  if (grams) feeding += ' · ' + t('totalWean') + ' ' + grams + 'g';
+  if (grams) feeding += ' · ' + t('totalWean') + ' ' + approx + grams + 'g';
   var rest = t('totalNap') + ' ' + fmtDur(day.nap) + ' · ' + t('totalNight') + ' ' + fmtDur(day.night);
   return '<button type="button" class="day-head" data-day="'+esc(key)+'" aria-expanded="'+expanded+'">' +
     '<span class="day-title">'+esc(dayHeading(day.date))+
@@ -9834,7 +9882,7 @@ function entryRowHtml(e, isCont){
   /* 밤에 몇 번 깼는지는 줄을 열어보지 않아도 보여야 한다 — 아침에 훑는
      사람에게는 그게 그 밤에 대한 요약이다 */
   var wakeChip = (e.type === 'sleep' && wakesOf(e).length)
-    ? '<div class="e-wake-chip">' + esc(t('wakeCountTpl').replace('{n}', String(wakesOf(e).length))) + '</div>'
+    ? '<div class="e-wake-chip">' + esc(sleepWakeCount(e)) + '</div>'
     : '';
   /* 사진이 붙은 기록은 줄에서도 사진이 보여야 한다 — 안 그러면 사진을
      남겼는지 알 방법이 들어가 보는 것뿐이다. 줄 전체가 <button>이라
@@ -10765,12 +10813,12 @@ function renderPattern(){
   var today = dailyAggregate(todayEntries)[dayKey(now)] || {entries:[], feedMl:0, nap:0};
   var grams = 0, naps = 0;
   today.entries.forEach(function(e){
-    if (e.type === 'wean') grams += Number(e.amount) || 0;
+    if (e.type === 'wean') grams += mealGrams(e) || 0;
     if (e.type === 'sleep' && classifySleep(e) === 'nap') naps++;
   });
   document.getElementById('pattern-summary').innerHTML = today.entries.length ?
     '<div class="care-band">' + esc(t('todayLog')) + '</div><div class="care-line"><span>' + esc(t('summaryMeals')) +
-    '</span><b>' + esc(typeMeta('feed').label + ' ' + today.feedMl + ' ' + t('ml') + ' · ' + t('totalWean') + ' ' + Math.round(grams) + ' g') +
+    '</span><b>' + esc(typeMeta('feed').label + ' ' + today.feedMl + ' ' + t('ml') + ' · ' + t('totalWean') + ' ' + (today.entries.some(estimatedMeal)?'≈':'') + Math.round(grams) + ' g') +
     '</b></div><div class="care-line"><span>' + esc(t('nap')) + '</span><b>' +
     esc(t('countTimes').replace('{n}', naps) + ' · ' + fmtDur(today.nap)) + '</b></div>' : '';
 
@@ -13603,7 +13651,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223m';
+var BUILD = '20261223n';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14370,6 +14418,10 @@ function buildEntryFields(meta, e){
   /* 맨 위 한 줄: 언제 / 누가. 날짜·시작·종료 칸 셋은 접어 둔다 — 고치는
      일은 드물고, 읽을 일은 늘 있다. 누르면 지금처럼 눈금자가 펼쳐진다. */
   /* 맨 윗줄은 늘 읽는 줄이다. 수면에서는 눌러서 시각 칸을 연다. */
+  if (meta.isWean){
+    html += '<section class="entry-meal"><strong class="t-caption">' + esc(t('wnEatenWhat')) +
+      '</strong><div id="f-menu-box" class="wn-menu-box">' + weanMenuBoxHtml(e) + '</div></section>';
+  }
   html += '<button type="button" class="ent-when" id="f-when">' +
     '<b>' + esc(entDateText(e.start)) +
       (isSleep ? '' : '<span>' + esc(fmtTime(e.start)) + '</span>') + '</b>' +
@@ -14389,7 +14441,7 @@ function buildEntryFields(meta, e){
 
      이제 하나다. 윗줄은 **읽는 줄**이고, 두 시각이 탭처럼 동작한다 —
      누른 쪽이 고쳐지는 쪽이고, 편집기는 화면에 언제나 하나뿐이다. */
-  html += entH(hasEnd || isSleep ? t('entWhenQ') : t('entWhenOne'));
+  html += entH(hasEnd || isSleep || meta.isWean ? t('entWhenQ') : t('entWhenOne'));
   html += '<div class="tbox"><div class="tslots" id="f-tslots" data-hasend="' + (hasEnd ? '1' : '') + '">' +
     '<button type="button" class="tslot" data-tslot="start">' +
       '<em>' + esc(isSleep ? t('entSleptAt') : t('entTimeStart')) + '</em><b></b></button>' +
@@ -14501,22 +14553,20 @@ function buildEntryFields(meta, e){
   /* ── 이유식 ── */
   if (meta.isWean){
     var wDs = toDateValue(e.start);
-    /* 먹인 것 — 식단표의 끼니 카드와 같은 부품. 누르면 식단표에서 쓰는 것과
-       같은 '먹은 양' 시트가 올라온다. */
-    html += entH(t('wnEatenWhat'));
-    html += '<button type="button" class="wn-menu-box" id="f-menu-box">' +
-      weanMenuBoxHtml(e) + '</button>';
     html += entH(t('entHowMuch'));
-    var wTotal = weanEntryTotalG(e);
-    html += entAmtHtml('f-amount',
-      (e.amount === null || e.amount === undefined || e.amount === '') ? 0 : Number(e.amount),
-      0, 200, 1, 'g', t('entNotRec'),
-      wTotal > 0 ? t('entAteAllTpl').replace('{n}', String(wTotal)) : t('wnAte_full'), 5);
-    /* 옛 기록은 g 없이 '반'만 적혀 있다. 버리지 않고 그대로 보여주고,
-       g을 적는 순간 g이 이긴다(화면도 그 순서로 읽는다). */
-    if (e.ate && !(Number(e.amount) > 0)){
-      html += '<div class="t-caption" style="padding:6px 2px 0">' +
-        esc(t('entAteWasTpl').replace('{s}', t('wnAte_' + e.ate))) + '</div>';
+    var labels = state.lang === 'vi' ? ['Ăn hết','Ăn một nửa','Không ăn'] : ['다 먹음','반 먹음','안 먹음'];
+    var choice = e.ate || 'full';
+    var total = weanEntryTotalG(e);
+    if (Number(e.amount) > 0 && !e.ate){
+      choice = total && Number(e.amount) === total ? 'full' :
+        total && Number(e.amount) === Math.round(total / 2) ? 'half' : '';
+    }
+    html += entChipsHtml('f-ate', ['full','half','refused'].map(function(k,i){
+      return {v:k,label:labels[i]};
+    }), choice);
+    if (Number(e.amount) > 0 || e.ate === 'little'){
+      html += '<div class="t-caption" id="f-old-ate">' +
+        esc(t('entAteWasTpl').replace('{s}', Number(e.amount)>0 ? e.amount+'g' : t('wnAte_little'))) + '</div>';
     }
     var wNew = weanNewOn(wDs);
     if (wNew.length){
@@ -14580,6 +14630,18 @@ function entMedNames(){
   return out.slice(0, 6);
 }
 /* 이 기록에 붙은 끼니의 총 그램 — 눈금 오른쪽 끝의 '다 먹음' 값 */
+function mealGrams(e){
+  if (Number(e.amount)>0) return Number(e.amount);
+  if (e.ate==='refused') return 0;
+  if (e.ate==='half'||e.ate==='full'){
+    var g=weanEntryTotalG(e);
+    return g>0 ? Math.round(g*(e.ate==='half'?0.5:1)) : null;
+  }
+  return e.amount===0 ? 0 : null;
+}
+function estimatedMeal(e){
+  return e.type==='wean' && !(Number(e.amount)>0) && mealGrams(e)>0;
+}
 function weanEntryTotalG(e){
   return (e.ings || []).reduce(function(sum, x){ return sum + (Number(x.g) || 0); }, 0);
 }
@@ -14672,16 +14734,18 @@ function wireEntryFields(meta){
 
   wireTimeBox();
 
-  var menuBox = document.getElementById('f-menu-box');
-  if (menuBox) menuBox.addEventListener('click', function(){ openWeanAteForEntry(state.entryId); });
-
-  ['f-diaper', 'f-poop', 'f-sleep', 'f-react', 'f-tsite'].forEach(function(id){
+  ['f-ate', 'f-diaper', 'f-poop', 'f-sleep', 'f-react', 'f-tsite'].forEach(function(id){
     var box = document.getElementById(id);
     if (!box) return;
     $$('button', box).forEach(function(b){
       b.addEventListener('click', function(){
         $$('button', box).forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
+        if (id === 'f-ate'){
+          box.dataset.touched = '1';
+          var old = document.getElementById('f-old-ate');
+          if (old) old.hidden = true;
+        }
         /* 쉬 기저귀로 바꾸면 똥 상태 질문은 사라진다 */
         if (id === 'f-diaper'){
           var wrap = document.getElementById('f-poop-wrap');
@@ -14815,7 +14879,13 @@ function saveEntryDetail(){
   var tempEl = document.getElementById('f-temp');
   if (tempEl){ var tNum = numVal(tempEl); payload.temp = isFinite(tNum) ? tNum : 0; }
   var ateSeg = document.getElementById('f-ate');
-  if (ateSeg){ var ap = ateSeg.querySelector('[aria-pressed="true"]'); payload.ate = ap?ap.dataset.val:''; }
+  if (ateSeg && (ateSeg.dataset.touched || (!raw.ate && !(Number(raw.amount)>0)))){
+    var ap = ateSeg.querySelector('[aria-pressed="true"]');
+    if (ap){
+      payload.ate = ap.dataset.val;
+      payload.amount = ap.dataset.val === 'refused' ? 0 : null;
+    }
+  }
   var reactSeg = document.getElementById('f-react');
   if (reactSeg){ var rp = reactSeg.querySelector('[aria-pressed="true"]'); payload.react = rp?rp.dataset.val:'none'; }
   /* 똥 상태 — 쉬 기저귀로 바꿨으면 칸이 숨어 있고, 그러면 값도 비운다 */
@@ -14837,7 +14907,7 @@ function saveEntryDetail(){
   }
   /* 사진 — 이미 올라간 것만 적는다. 올라가는 중이면 아래에서 기다린다. */
   payload.photos = entryPhotoRefs();
-  if (raw.type === 'wean' && !raw.menu){
+  if (raw.type === 'wean' && !raw.menu && !(raw.ings && raw.ings.length)){
     /* 사본을 아직 안 들고 있는 기록(옛 기록)이면 지금 식단표에서 붙여 준다.
        '다르게 줬다'고 재료를 통째로 고치는 길은 뺐다 — 식단을 고치는 자리는
        식단표 한 곳이면 되고, 재료 사전 전체가 칩으로 깔리던 시트가 그
@@ -17573,11 +17643,9 @@ function weanMenuBoxHtml(e){
              weanIsMix(e) ? t('wnFormMix')
                : (list.length ? t('wnCubeNTpl').replace('{n}', list.length) : '')]
             .filter(Boolean).join(' \u00b7 ');
-  if (!list.length) return '<span class="wd-t"><b>' + esc(t('wnNoPlanToday')) + '</b>' +
-    '<span>' + esc(t('wnEditMenu')) + ' \u203a</span></span>';
+  if (!list.length) return '<span class="wd-t"><b>' + esc(e.menu || t('wnNoPlanToday')) + '</b></span>';
   return (fromPlan ? '<span class="wn-plan-tag">' + esc(t('wnFromPlan')) + '</span>' : '') +
-    weanMealCardHtml(list, sub, '', weanFormPillHtml(e)) +
-    '<span class="r-chev">\u203a</span>';
+    weanMealCardHtml(list, sub, '', weanFormPillHtml(e));
 }
 
 /* 설정 목차에 적히는 한 줄 요약 */
@@ -19108,11 +19176,11 @@ function wnPeriod(end){
   (appState.entries||[]).forEach(function(e){
     if(e.type!=='wean'||!e.start)return;
     var day=byDate.get(toDateValue(e.start)); if(!day)return;
-    if(e.ate!=='refused' && !(e.amount!=null && e.amount!=='' && Number(e.amount)===0)){
+    if(mealGrams(e)!==0){
       Object.keys(weanEntryRaws(e)).forEach(function(k){if(k && weanRaw(k))freq.set(k,(freq.get(k)||0)+1);});
     }
-    if(e.amount==null || String(e.amount).trim()==='' || !Number.isFinite(+e.amount) || +e.amount<0)return;
-    var g=+e.amount, idx=weanMealIdx(e.mealName);
+    if(mealGrams(e)==null)return;
+    var g=mealGrams(e), idx=weanMealIdx(e.mealName);
     if(!day.n)covered++;
     day.n++;day.grams+=g;measured++;total+=g;meals[idx<0?4:idx].push(g);
   });
@@ -19122,14 +19190,14 @@ function wnStatsHtml(){
   var end=weanDateAdd(toDateValue(),-1),week=wnPeriod(end),prev=wnPeriod(weanDateAdd(end,-7));
   function grams(x){return x==null?'—':x+'g';}
   function row(name,value){return '<div class="wn-data"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></div>';}
-  var today=weanEntriesOn(toDateValue()).filter(function(e){return e.amount!=null && String(e.amount).trim()!=='' && Number.isFinite(+e.amount) && +e.amount>=0;});
+  var today=weanEntriesOn(toDateValue()).filter(function(e){return mealGrams(e)!=null;});
   var diff=week.avg==null||prev.avg==null?null:week.avg-prev.avg;
   var html='<section class="wn-insight"><header><h3>'+wnText('어제까지 7일','7 ngày đến hôm qua')+'</h3><span>'+esc(weanShortDate(week.days[0].ds)+' – '+weanShortDate(end))+'</span></header>'+
     '<div class="wn-kpis">'+[[wnText('하루 평균','Trung bình/ngày'),grams(week.avg)],[wnText('한 끼 평균','Trung bình/bữa'),grams(week.per)],[wnText('재료 종류','Nguyên liệu'),week.freq.size||'—']].map(function(a){return '<div>'+a[0]+'<b>'+a[1]+'</b></div>';}).join('')+'</div>';
   html+=row(wnText('이전 7일 하루 평균','TB/ngày 7 ngày trước'),grams(prev.avg));
   if(diff!=null)html+=row(wnText('하루 평균 변화','Thay đổi mỗi ngày'),(diff>0?'+':'')+diff+'g');
-  html+='<p>'+wnText('양을 입력한 날 기준 · 이번 '+week.covered+'일, 이전 '+prev.covered+'일','Số ngày có ghi lượng ăn · kỳ này '+week.covered+', kỳ trước '+prev.covered)+'</p>';
-  if(today.length)html+=row(wnText('오늘 현재까지','Hôm nay'),today.length+wnText('끼 · ',' bữa · ')+grams(Math.round(today.reduce(function(sum,e){return sum+Number(e.amount);},0))));
+  html+='<p>'+wnText('식단 중량 기준 추정치 포함 · 이번 '+week.covered+'일, 이전 '+prev.covered+'일','Gồm ước tính theo khẩu phần · kỳ này '+week.covered+', kỳ trước '+prev.covered)+'</p>';
+  if(today.length)html+=row(wnText('오늘 현재까지','Hôm nay'),today.length+wnText('끼 · ',' bữa · ')+grams(Math.round(today.reduce(function(sum,e){return sum+mealGrams(e);},0))));
   if(week.n){
     var max=Math.max(1,...week.days.map(function(d){return d.grams;}));
     html+='<div class="wn-week7">'+week.days.map(function(d){
@@ -20514,6 +20582,7 @@ function wireEvents(){
     b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
   });
 
+  initMealColor();
   $$('#theme-seg button').forEach(function(b){
     b.addEventListener('click', function(){
       state.theme = b.dataset.themeOpt;

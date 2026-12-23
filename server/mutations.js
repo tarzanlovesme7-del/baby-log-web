@@ -602,7 +602,9 @@ function applyMutation(prevState, type, payload, opts) {
        같은 깸을 각자 찍는 것은 같은 사고이고 둘 다 폰 한 대에서는 막을 수
        없다. */
     case 'addWake': {
-      const entry = state.entries.find((e) => e.id === payload.id);
+      const entry = payload.timerStart
+        ? (state.active?.type === 'sleep' && state.active.start === payload.timerStart ? state.active : null)
+        : state.entries.find((e) => e.id === payload.id);
       if (!entry) throw httpError(404, 'entry not found');
       if (entry.type !== 'sleep') throw httpError(400, 'wakes belong to a sleep record');
       const at = payload.at || new Date().toISOString();
@@ -618,7 +620,9 @@ function applyMutation(prevState, type, payload, opts) {
     }
 
     case 'deleteWake': {
-      const entry = state.entries.find((e) => e.id === payload.id);
+      const entry = payload.timerStart
+        ? (state.active?.type === 'sleep' && state.active.start === payload.timerStart ? state.active : null)
+        : state.entries.find((e) => e.id === payload.id);
       if (!entry) throw httpError(404, 'entry not found');
       const before = (entry.wakes || []).length;
       entry.wakes = (entry.wakes || []).filter((w) => w !== payload.at);
@@ -721,6 +725,8 @@ function applyMutation(prevState, type, payload, opts) {
 
     case 'finishActive': {
       const a = state.active;
+      if (payload.timerStart && a && (a.type !== 'sleep' || a.start !== payload.timerStart))
+        throw httpError(409, 'sleep timer changed');
       if (!a) return { state, result: { alreadyFinished: true } };
       /* the phone may still owe the server a start-time nudge from the
          adjust ruler (those are sent once the ruler settles) — the finish
@@ -744,6 +750,7 @@ function applyMutation(prevState, type, payload, opts) {
         id: uid('e_'), type: a.type, start: a.start, end,
         author: a.author || payload.author || '', note: '',
       };
+      if (a.type === 'sleep' && Array.isArray(a.wakes)) entry.wakes = a.wakes.slice();
       state.entries.unshift(entry);
       state.active = null;
       return { state, result: { entry } };
