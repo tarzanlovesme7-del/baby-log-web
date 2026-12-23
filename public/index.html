@@ -1781,6 +1781,7 @@
   [data-profile-tone="dad"]{--face-bg:#CDEBFF;--face-ink:#235978}
   [data-profile-tone="nanny"]{--face-bg:#E6DAFF;--face-ink:#604489}
   [data-profile-tone="zio"]{--face-bg:#fff;--face-ink:#364452}
+  #memo-list .memo-face[data-profile-tone="zio"]{box-shadow:inset 0 0 0 1px #e1e4e8}
   .memo-face[data-profile-tone="zio"] svg,#btn-profile[data-profile-tone="zio"] svg{display:block;width:82%;height:82%}
   #btn-profile[data-profile-tone="zio"] #profile-pill-text{display:grid;place-items:center;width:100%;height:100%}
   [data-profile-tone="other"]{--face-bg:#E5E7EB;--face-ink:#47505B}
@@ -13714,7 +13715,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zj';
+var BUILD = '20261223zk';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
