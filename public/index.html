@@ -30,12 +30,12 @@
 
   :root{
     color-scheme: light dark;
-    --brand-sky:#87c9ed;
+    --brand-sky:#87c9ed; --butter:#F4CE5E; --butter-soft:#FFF7D9; --routine-sleep:#C6B6EF; --now-line:#AF781B;
     --brand-sun:#ffcf58;
     --record-bowl:#E8C59A;
     --record-bottle:#FAEDCD;
     --record-menu-bg:#FFF7D6;
-    --meal-line:#DDCBB4; --meal-text:#30363C;
+    --meal-line:#E6E8EB; --meal-text:#30363C;
     --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #422607);
     /* ---- Toss(TDS)-derived light tokens (verified from toss.im / TDS Mobile docs) ----
        Flat color layering, not borders or shadows, is how Toss separates surfaces —
@@ -47,12 +47,8 @@
     --muted: #48525f;
     --muted-2: #5f6975;
     --border: #e5e8eb;
-    --primary: #1f6feb;
-    --primary-hover: #2272eb;
-    --primary-fg: #ffffff;
-    --primary-weak-bg: #e8f3ff;
-    --primary-weak-fg: #1b64da;
-    --link: #1b64da;
+    --primary:#F4CE5E; --primary-hover:#EBC04A; --primary-fg:#48320A;
+    --primary-weak-bg:#FFF0B9; --primary-weak-fg:#715017; --link:#715017;
     --danger: #d81f2f; --danger-text: #c4162a;
     --memo-bg: #fff3c4;
     --memo-fg: #8a6a00;
@@ -132,13 +128,13 @@
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --record-menu-bg:color-mix(in srgb, #FFDC65 14%, var(--surface));
-      --meal-line:#75634F; --meal-text:var(--fg);
+      --meal-line:#353B45; --meal-text:var(--fg);
       --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
       --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
       --border: rgba(255,255,255,0.16);
-      --primary:#5b98ff; --primary-hover:#7cadff; --primary-fg:#0b0e13;
-      --primary-weak-bg:#17294a; --primary-weak-fg:#9cc4ff; --link:#9cc4ff;
+      --primary:#F4CE5E; --primary-hover:#FFE298; --primary-fg:#392907;
+      --primary-weak-bg:#514321; --primary-weak-fg:#FFE298; --link:#FFE298;
       --danger:#d42535; --danger-text:#ff8b95;
       --memo-bg:#40330f; --memo-fg:#ffd84d;
       --nf-bg:#452b0d; --nf-fg:#ffc078;
@@ -156,13 +152,13 @@
   }
   :root[data-theme="dark"]{
     --record-menu-bg:color-mix(in srgb, #FFDC65 14%, var(--surface));
-    --meal-line:#75634F; --meal-text:var(--fg);
+    --meal-line:#353B45; --meal-text:var(--fg);
       --record-menu-ink:color-mix(in srgb, var(--record-bowl) 82%, white); --record-cont-opacity:1;
       --bg:#0b0e13; --surface:#1a1f28; --surface-2:#272d38;
     --fg:#f7f9fc; --muted:#c6cedb; --muted-2:#9aa4b2;
     --border: rgba(255,255,255,0.16);
-    --primary:#5b98ff; --primary-hover:#7cadff; --primary-fg:#0b0e13;
-    --primary-weak-bg:#17294a; --primary-weak-fg:#9cc4ff; --link:#9cc4ff;
+    --primary:#F4CE5E; --primary-hover:#FFE298; --primary-fg:#392907;
+    --primary-weak-bg:#514321; --primary-weak-fg:#FFE298; --link:#FFE298;
     --danger:#d42535; --danger-text:#ff8b95;
     --memo-bg:#40330f; --memo-fg:#ffd84d;
     --nf-bg:#452b0d; --nf-fg:#ffc078;
@@ -1262,7 +1258,7 @@
   }
   .photo-nav:active{ background:rgba(255,255,255,.3); }
   .memo-row .m-orig{ font-size:var(--fs-body); font-weight:var(--fw-body); line-height:1.5; color:var(--fg); white-space:pre-wrap; word-break:break-word; }
-  .memo-row .m-trans{ font-size:var(--fs-body); font-weight:var(--fw-body); line-height:1.5; color:var(--primary); white-space:pre-wrap; word-break:break-word; }
+  .memo-row .m-trans{ font-size:var(--fs-body); font-weight:var(--fw-body); line-height:1.5; color:var(--primary-weak-fg); white-space:pre-wrap; word-break:break-word; }
   .memo-row .m-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .m-replies{
     display:flex; flex-direction:column; gap:12px;
@@ -1421,7 +1417,7 @@
   .bar-col.is-today .bar{ background:var(--primary); }
   .bar-col:not(.is-today) .bar{ background:var(--primary); opacity:.42; }
   .bar-col.is-today .bar-lbl,
-  .bar-col.is-today .bar-val{ color:var(--primary); font-weight:var(--fw-strong); }
+  .bar-col.is-today .bar-val{ color:var(--primary-weak-fg); font-weight:var(--fw-strong); }
   /* one caption-to-content gap everywhere a section-title sits above its own
      content — was 10px in some spots, 8px in others, and 0 (accidentally
      inheriting the panel's inter-section gap instead) in the stats tab. */
@@ -1478,112 +1474,57 @@
   .pattern-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
   .pattern-head-text{ min-width:0; }
   .pattern-head .seg{ flex:0 0 auto; width:150px; margin-top:1px; }
-  .pattern-chart-card{ padding:16px 14px 14px; display:flex; flex-direction:column; gap:12px; }
-  .pattern-chart-inner{ display:flex; gap:10px; --ptrack-h:456px; }
-  .pattern-axis-v{
-    flex:0 0 22px; display:flex; flex-direction:column; justify-content:space-between;
-    height:var(--ptrack-h); padding:1px 0; text-align:right;
+  #pattern-chart-card{padding:14px 0 0;margin:0;background:none;border:0;box-shadow:none}
+  .pattern-chart-inner{display:flex;gap:9px;--ptrack-h:408px;--rt-head:44px}
+  .pattern-axis-v{flex:0 0 18px;display:flex;flex-direction:column;justify-content:space-between;height:var(--ptrack-h);margin-top:var(--rt-head);text-align:right;font-size:11px;color:var(--muted-2);line-height:0}
+  .pattern-cols{display:flex;flex:1;min-width:0;--inset:6%;--marker:9px}
+  .rt-day{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;padding:0;gap:6px;border:0;background:none;cursor:pointer}
+  .rt-date{height:calc(var(--rt-head) - 6px);width:96%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--muted);font-size:11px;line-height:1.3;border-radius:8px}
+  .rt-date b{font-size:14px}
+  .rt-day.today .rt-date{color:var(--sky-ink)}
+  .rt-day[aria-pressed=true] .rt-date{background:var(--sky-pale);color:var(--sky-ink)}
+  .rt-track{position:relative;width:100%;height:var(--ptrack-h);background:color-mix(in srgb,var(--bg) 33%,var(--surface));box-shadow:inset 1px 0 var(--surface)}
+  .rt-day.today .rt-track{background:color-mix(in srgb,var(--sky-pale) 31%,var(--surface))}
+  .rt-future{position:absolute;inset:0 0 0 1px;background:var(--bg)}
+  .rt-track::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--border) 1px,transparent 1px) 0 0/100% 12.5%;box-shadow:inset 0 -1px var(--border)}
+  .rt-mark{position:absolute;left:var(--inset);right:var(--inset);border-radius:4px;pointer-events:none}
+  .rt-mark.block{min-height:2px}
+  .rt-mark.tick{height:4px;transform:translateY(-50%);box-shadow:0 0 0 .5px var(--surface);z-index:1}
+  .rt-mark.dot,.rt-mark.diamond{width:var(--marker);height:var(--marker);right:auto;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px var(--surface);z-index:2;border-radius:50%}
+  .rt-mark.diamond,.pattern-toggles i.diamond{transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}
+  .rt-now{position:absolute;left:0;right:0;height:2px;z-index:3;background:var(--now-line)}
+  .rt-now::before{content:"";position:absolute;left:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:inherit}
+  .pattern-cols[data-days="14"]{--marker:6px}
+  .pattern-cols[data-days="28"]{--marker:4px;--inset:9%}
+  .pattern-cols:not([data-days="7"]) .rt-date,.pattern-cols:not([data-days="7"]) .rt-date b{font-size:10px}
+  .pattern-cols[data-days="28"] .rt-date b{font-size:9px}
+  .pattern-toggles,.pt-extra{display:flex;flex-wrap:wrap;gap:5px}
+  .pt-extra{width:100%}
+  .pattern-toggles button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;flex:auto;padding:4px 6px;border-radius:9px;font-size:12px;font-weight:600;border:1px solid var(--border);color:var(--muted)}
+  .pattern-toggles button[aria-pressed=true]{border-color:transparent;background:var(--bg);color:var(--fg)}
+  .pattern-toggles button[aria-pressed=false] i{opacity:.42}
+  .pattern-toggles .pt-more{background:var(--butter-soft);color:var(--sky-ink);border-color:transparent}
+  .pattern-toggles i,.rt-row i{width:9px;height:9px;border-radius:50%;flex:none}
+  .pattern-toggles i.block{width:12px;height:10px;border-radius:3px}
+  .pattern-toggles i.tick{width:13px;height:4px;border-radius:2px}
+  .pattern-toggles i.diamond{transform:rotate(45deg)}
+  .rt-head,.rt-row{display:flex;align-items:center;gap:8px;padding:11px 12px;font-size:13px;color:var(--fg)}
+  .rt-head{background:var(--bg);border-radius:10px}
+  .rt-row span,.rt-head span{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  #routine-list{margin-bottom:16px}
+  .rt-date b{white-space:nowrap}
+  .rt-day:focus-visible,.pattern-toggles button:focus-visible{outline:2px solid var(--sky-ink);outline-offset:1px}
+  .pattern-toggles button{white-space:nowrap;max-width:100%}
+  .pt-extra button{white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:390px){
+    .pattern-toggles button{padding-inline:4px;gap:3px}
+    .pattern-toggles,.pt-extra{gap:4px}
   }
-  .pattern-axis-v span{ font-size:var(--fs-micro); color:var(--muted-2); font-variant-numeric:tabular-nums; }
-  /* The week DIVIDES the card's width rather than each day being a fixed 50px
-     in a sideways-scrolling strip. Fixed columns meant the chart's width was
-     whatever seven days happened to add up to — which left a band of empty
-     card to the right of the last day, and put some of the week out of sight
-     behind a scroll on top of that. Seven flexible columns always fill exactly
-     what is there, at any screen size, with nothing to scroll and nothing
-     left over. */
-  .pattern-cols{
-    position:relative;
-    display:flex; flex:1 1 auto; min-width:0; overflow:visible; padding-bottom:1px;
+  @media(max-width:350px){
+    .pattern-toggles button{font-size:11px;padding-inline:3px}
+    .pattern-toggles i.tick,.pattern-toggles i.block{width:10px}
+    .pattern-cols[data-days="14"] .rt-date{font-size:9px}
   }
-  .pattern-col{
-    flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px;
-  }
-  /* the day separator belongs to the TRACK, not the whole column — run it
-     down the label row too and it draws a line through the dates */
-  .pattern-col-track{
-    position:relative; width:100%; height:var(--ptrack-h); background:var(--surface-2);
-    border-left:1px solid var(--bg);
-  }
-  .pattern-col:first-child .pattern-col-track{ border-left:0; }
-  .pattern-grid-line-h{ position:absolute; left:0; right:0; height:1px; background:var(--border); }
-  /* flat full-bleed stripes — edge to edge in the column, square corners,
-     stacked like segments of a bar chart rather than floating pills */
-  .pattern-mark-band{ position:absolute; left:0; right:0; }
-  /* A MOMENT, NOT A STRETCH — but still the full width of its day. The
-     tick used to be inset to 60% of the column so its SHAPE said "this
-     happened at a moment"; against a column of edge-to-edge bands that
-     read as a row of gaps, like missing teeth. What tells the two apart
-     now is weight and colour: a moment is a 4px line at the item's own
-     colour, a stretch is a tall band of the pale wash of it. */
-  .pattern-mark-band.is-point{ height:4px; margin-top:-2px; left:0; right:0; }
-  .pattern-grid-line-h{ z-index:0; }
-  .pattern-mark-band{ z-index:1; }
-  /* ---- WHERE WE ARE IN THE DAY. The chart's question is "what does a day
-     look like", and a day you are standing in the middle of reads better
-     with the standing point drawn on it: above the line is what has
-     happened, below it is the rest of today. It crosses every column
-     because the comparison being made is against this same hour on the
-     other days — weighted over today, with a dot on it. It sits over the
-     bands and under nothing, so it never hides a mark. ---- */
-  .pattern-now-wrap{
-    position:absolute; left:0; right:0; top:0; height:var(--ptrack-h);
-    pointer-events:none; z-index:4;
-  }
-  .pattern-now{ position:absolute; left:0; right:0; height:1px; background:var(--primary); opacity:.28; }
-  .pattern-now-today{
-    position:absolute; right:0; height:2px; margin-top:-.5px;
-    background:var(--primary); border-radius:1px;
-  }
-  .pattern-now-today::before{
-    content:''; position:absolute; left:0; top:50%; width:6px; height:6px;
-    margin:-3px 0 0 -3px; border-radius:50%; background:var(--primary);
-  }
-  .pattern-col-label{
-    font-size:var(--fs-micro); font-weight:var(--fw-medium); color:var(--muted); text-align:center; line-height:1.3;
-    white-space:nowrap;
-  }
-  /* the date line is always present even when it is blank, so a column
-     without a date is exactly as tall as one with it */
-  .pattern-col-label .pattern-col-date{ display:block; min-height:1.3em; color:var(--muted-2); white-space:nowrap; }
-  .pattern-col.today .pattern-col-date{ color:var(--primary); }
-  /* Over 28 days a date under every column would be 28 overlapping labels.
-     Only some columns get one, and that label is allowed to spill over its
-     (10px-wide) neighbours — which are blank by construction. */
-  .pattern-col.today .pattern-col-label{ color:var(--primary); font-weight:var(--fw-strong); }
-  /* ---- the item switches. They are the legend as well: a colour item
-     wears its swatch, an icon item wears its icon, so the row that turns
-     things on is also the row that says what everything means. ---- */
-  .pattern-toggles{ display:flex; flex-wrap:wrap; gap:6px; padding:0 2px; }
-  .pattern-toggles button{
-    display:inline-flex; align-items:center; gap:5px; border-radius:var(--radius-pill);
-    padding:6px 11px 6px 8px; font-size:var(--fs-micro); font-weight:var(--fw-strong);
-    border:1px solid var(--border); background:var(--surface); color:var(--muted);
-  }
-  .pattern-toggles .pt-sw{ width:9px; height:9px; border-radius:3px; flex:0 0 auto; }
-  .pattern-toggles .ty-ico{ width:16px; height:16px; stroke-width:1.7; }
-  .pattern-toggles button[aria-pressed="true"]{ color:var(--fg); border-color:transparent; }
-  .pattern-toggles button[aria-pressed="false"]{ opacity:.45; }
-  .pattern-toggles button[aria-pressed="false"] .pt-sw{ background:var(--muted-2) !important; }
-  .pattern-toggles button[aria-pressed="false"] .ty-ico{ color:var(--muted-2); }
-  /* ---- an icon item rides the track at the time it happened, in a little
-     disc so it stays readable on top of a coloured band. Bare icons were
-     tried and lost against the bands; the disc is what makes them legible.
-     ---- */
-  .pattern-ic{
-    position:absolute; width:21px; height:21px; margin-top:-10.5px; border-radius:50%;
-    background:var(--surface); box-shadow:0 0 0 1px rgba(20,30,50,.10), 0 1px 2px rgba(20,30,50,.12);
-    display:flex; align-items:center; justify-content:center; z-index:3;
-  }
-  /* the disc and the icon in it are sized in renderPattern from the width
-     of one column, so no size is written here */
-  .pattern-ic .ty-ico{ stroke-width:2; }
-  .pattern-legend{ display:flex; flex-wrap:wrap; gap:10px 16px; padding:2px 4px 0; }
-  .pattern-legend-item{ display:inline-flex; align-items:center; gap:6px; font-size:var(--fs-caption); color:var(--muted); }
-  /* feed/sleep: a plain color swatch (no icon) — everything else: the bare
-     icon alone (no swatch behind it), so color and icon never both appear
-     on the same legend key */
-  .pattern-legend-swatch{ width:20px; height:10px; flex:0 0 auto; }
 
   /* term views (수유텀 / 잠텀·깨시) — a vertical timeline, newest at the top
      like the log. Events sit to the right of a thin spine; the intervals —
@@ -2459,7 +2400,7 @@
   .tab-btn .tb-ico circle.dot{ fill:currentColor; stroke:none; }
   .tab-btn[aria-current="true"] .tb-ico{ stroke-width:2; }
   .tab-btn span{ display:none; }
-  .tab-btn[aria-current="true"]{ color:var(--primary); }
+  .tab-btn[aria-current="true"]{ color:var(--primary-weak-fg); }
 
   /* ---------- full pages (announcement / entry detail) ----------
      header/footer are a solid --surface bar over a --bg canvas — the color
@@ -2820,7 +2761,7 @@
     border:0; background:var(--surface-2); color:var(--muted); border-radius:var(--radius-pill);
     padding:6px 11px; font-size:var(--fs-caption); font-weight:var(--fw-strong); flex:0 0 auto;
   }
-  .scrub-chip:active{ background:var(--primary-weak-bg); color:var(--primary); }
+  .scrub-chip:active{ background:var(--primary-weak-bg); color:var(--primary-weak-fg); }
   .scrub-chip.ghost{ background:transparent; color:var(--link); }
   /* absolutely centred rather than flex-centred: the chips flanking it aren't
      the same width, so a flex-centred value drifts off the rail's midpoint —
@@ -2927,7 +2868,7 @@
   .scrub-strip .sv.maj i{ height:12px; opacity:.75; }
   .scrub-strip .sv b{ font-size:10px; font-weight:var(--fw-body); color:var(--muted-2);
     margin-top:3px; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; }
-  .scrub-strip .sv.on b{ color:var(--primary); font-weight:var(--fw-strong); }
+  .scrub-strip .sv.on b{ color:var(--primary-weak-fg); font-weight:var(--fw-strong); }
   .scrub-strip .sv.pad{ flex:0 0 auto; width:auto; }
   .seg{ display:flex; gap:2px; border-radius:14px; background:var(--surface-2); padding:3px; }
   /* 안 고른 칸은 한 단계 연하고 한 단계 가볍다 — 손잡이가 안 보이는
@@ -2942,7 +2883,7 @@
      doesn't set a value, it appends into the text field next to it */
   .quick-word-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
   .qw-chip{ padding:6px 12px; border-radius:var(--radius-pill); background:transparent; box-shadow:inset 0 0 0 1px var(--border); border:0; font-size:var(--fs-caption); font-weight:var(--fw-medium); color:var(--muted); }
-  .qw-chip:active{ background:var(--primary-weak-bg); color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+  .qw-chip:active{ background:var(--primary-weak-bg); color:var(--primary-weak-fg); box-shadow:inset 0 0 0 1px var(--primary); }
   /* quick-word MANAGEMENT chips (Settings) — same pill family as the author
      chips (.chip-row), but each carries its own small round delete button
      instead of relying on a separate text "삭제" button/row */
@@ -3019,7 +2960,7 @@
     color:var(--pick, var(--primary));
   }
 
-  .field-hint{ margin-top:8px; font-size:var(--fs-caption); color:var(--primary); font-weight:var(--fw-strong); }
+  .field-hint{ margin-top:8px; font-size:var(--fs-caption); color:var(--primary-weak-fg); font-weight:var(--fw-strong); }
 
   .confirm-sheet, .sheet.above-fullpage{ z-index:56; }
   .confirm-msg{ font-size:var(--fs-body); line-height:1.62; color:var(--fg); white-space:pre-line; }
@@ -3569,7 +3510,7 @@
   .wn-pick-row + .wn-pick-row{ border-top:1px solid var(--border); }
   .wn-pick-row .wp-nm{ flex:1; min-width:0; }
   .wn-pick-row .wp-g{ font-size:var(--fs-caption); color:var(--muted); font-variant-numeric:tabular-nums; }
-  .wn-pick-row .wp-ck{ width:20px; height:20px; color:var(--primary); stroke:currentColor;
+  .wn-pick-row .wp-ck{ width:20px; height:20px; color:var(--primary-weak-fg); stroke:currentColor;
     fill:none; stroke-width:2.4; }
   .wn-pick-row[aria-pressed="true"]{ background:color-mix(in srgb, var(--primary) 10%, var(--surface));
     font-weight:var(--fw-strong); }
@@ -3707,9 +3648,9 @@
 .wr-reader .wr-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin:14px 0 10px;border-radius:13px;padding:13px;background:var(--wn-band-bg);color:var(--reader-accent);font-size:14px;font-weight:600}
 
 /* Zio Log — sunshine header and bilingual memo feed */
-:root { --sky-ink:#286889;--sky-pale:#e3f4ff;--memo-soft:#697681;--memo-paper:#fafaf8;--memo-line:#ebeeec;--memo-ink:#303840 }
-:root[data-theme="dark"]{--sky-ink:#a6dcff;--sky-pale:#203e52;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky-ink:#a6dcff;--sky-pale:#203e52;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}}
+:root { --sky-ink:#715017;--sky-pale:#FFF0B9;--memo-soft:#697681;--memo-paper:#fafaf8;--memo-line:#ebeeec;--memo-ink:#303840 }
+:root[data-theme="dark"]{--sky-ink:#FFE298;--sky-pale:#514321;--butter-soft:#403619;--routine-sleep:#A996DF;--now-line:#F4CE5E;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky-ink:#FFE298;--sky-pale:#514321;--butter-soft:#403619;--routine-sleep:#A996DF;--now-line:#F4CE5E;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}}
 .baby-id{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;align-items:center;min-width:0}
 .baby-id svg{grid-row:span 2}.baby-id b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.baby-id span{font-size:12px}
 .baby-id .hd-title{display:flex;align-items:center;min-width:0;gap:6px}
@@ -3752,9 +3693,9 @@
 #memo-fab{width:49px;height:49px;box-shadow:0 4px 14px #35678730;background:#82bfe3;color:#163e58}
 @media(max-width:350px){.top-actions{gap:4px}.top .lang-pill button{padding:0 6px}.baby-id{column-gap:3px}header.top{padding-inline:10px}.baby-id svg{width:27px}}
 /* Weekly memo. All content is supplied by the memo, never by the build. */
-#memo-list .memo-row.zw{--paper:#fff6d9;--line:#efdfab;--tile:#fffefa;--ink:#293944;--soft:#715e37;--accent:#306b90;--sky:#e8f5fd;color:var(--ink);gap:0}
-:root[data-theme=dark] #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:#a6dcff;--sky:#203e52}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:#a6dcff;--sky:#203e52}}
+#memo-list .memo-row.zw{--paper:#fff6d9;--line:#efdfab;--tile:#fffefa;--ink:#293944;--soft:#715e37;--accent:var(--sky-ink);--sky:var(--sky-pale);color:var(--ink);gap:0}
+:root[data-theme=dark] #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}}
 .zw .zw-top{display:flex;align-items:center;gap:8px}
 .zw-top svg{flex:none;width:39px;height:39px}
 .zw-top b{display:block;font-size:18px;letter-spacing:-.45px}
@@ -3792,7 +3733,7 @@ section.panel.care-panel>.htabs:first-child button,
 }
 section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #tab-pay #pay-tabs button[aria-pressed=true]{
-  color:var(--sky-ink);border-color:var(--brand-sky);font-weight:700;
+  color:var(--sky-ink);border-color:var(--butter);font-weight:700;
 }
 .care-panel .care-title{
   font-size:var(--display-size);font-weight:720;letter-spacing:-.04em;line-height:1.3;margin:0;
@@ -3817,7 +3758,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 
 #tab-wean{--wn-fg:var(--sky-ink);--wn-band-bg:var(--band)}
 #tab-wean #wn-body:has(>.wr-reader){padding-top:0}
-#tab-wean .wn-fab{background:var(--brand-sky);color:#174b67;box-shadow:none;width:44px;height:44px}
+#tab-wean .wn-fab{background:var(--butter);color:#52390B;box-shadow:none;width:44px;height:44px}
 #tab-wean .t-money.big{font-size:var(--display-size)}
 .wr-reader{--reader-accent:var(--sky-ink);padding-bottom:0}
 .wr-reader .wr-tools{margin:0;min-height:62px;padding:8px 0}
@@ -3925,7 +3866,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #tab-pay #pay-grid .gcal-day{box-shadow:none;padding:3px 0;gap:0;background:none;min-height:44px;font-size:15px;font-weight:600;color:var(--fg)}
 #pay-grid .gcal-day .gcal-num{display:block;line-height:28px;width:28px;height:28px;border-radius:50%}
 #pay-grid .is-today .gcal-num{background:var(--sky-pale);color:var(--sky-ink)}
-#pay-grid .is-sel .gcal-num{box-shadow:inset 0 0 0 1.5px var(--brand-sky);color:var(--sky-ink)}
+#pay-grid .is-sel .gcal-num{box-shadow:inset 0 0 0 1.5px var(--butter);color:var(--sky-ink)}
 #pay-grid .pay-marks{margin:0;height:7px;gap:3px}
 #pay-grid .pay-dot,#pay-legend i{width:7px;height:7px}
 #pay-grid .pay-dot:not(.pending):not(.ot):not(.leave){background:var(--attendance)}
@@ -3943,7 +3884,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #pay-period .pay-money .when span{font-size:12px;background:none;padding:0}
 #pay-period .pay-prog{margin:0 var(--bleed);background:var(--band)}
 #pay-period .pay-prog .bar{height:2px;border-radius:0}
-#pay-period .pay-prog .bar i{background:var(--brand-sky)}
+#pay-period .pay-prog .bar i{background:var(--butter)}
 #pay-period .pay-prog .lab{margin:0;align-items:center;flex-wrap:wrap;padding:8px var(--pad);font-size:12px;color:var(--muted)}
 #pay-period .pay-prog .lab span:first-child{font-size:13px;color:var(--fg);font-weight:650}
 #pay-period .calc{margin:0 var(--bleed);border:0;border-radius:0;padding:0}
@@ -4169,18 +4110,17 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
           <button type="button" data-days="28" aria-pressed="false" data-i18n="range28">28일</button>
         </div>
       </div>
-      <!-- every item, on or off, one tap. What the chart draws is whatever
-           is left switched on — with everything on it is a wall, and the
-           whole complaint was that nothing could be seen in it. -->
+
       <div id="pattern-period" class="care-band"></div>
       <div class="pattern-toggles" id="pattern-toggles"></div>
       <div class="card pattern-chart-card" id="pattern-chart-card">
         <div class="pattern-chart-inner">
-          <div class="pattern-axis-v"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+          <div class="pattern-axis-v"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
           <div class="pattern-cols" id="pattern-cols"></div>
         </div>
       </div>
 <div class="pattern-caption" id="pattern-caption" data-i18n="patternCaption">세로축은 하루 24시간</div>
+      <div id="routine-list" aria-live="polite"></div>
       <div id="pattern-summary"></div>
       <div class="empty-note" id="pattern-empty" hidden data-i18n="patternEmpty">이 기간엔 기록이 없어요</div>
     </div>
@@ -5462,7 +5402,7 @@ ko: {
   feedPlanHintInterval:"마지막 수유 시각부터 간격을 세요. 먹인 양은 보지 않아요 — 이유식을 먹기 시작했으면 이 방식이 맞아요. 아직 안 먹였으면 기준 시각부터.",
   timesUnit:"회",
   todayLog:"오늘 기록",todayAsOf:"오늘 {time} 기준",summaryMeals:"식사",feedToday:"오늘 수유량",feedCountToday:"오늘 수유 횟수",countTimes:"{n}회",
-  patternTitle:"시간대 패턴", patternCaption:"세로축은 하루 24시간 · 항목을 눌러 켜고 끄세요", patternEmpty:"이 기간엔 기록이 없어요",
+  patternTitle:"시간대 패턴", patternCaption:"날짜를 누르면 그날의 기록을 볼 수 있어요", patternEmpty:"이 기간엔 기록이 없어요",
   /* ---- 내니 근무와 급여 ---- */
   tabPay:"급여", payTitle:"급여", payToday:"오늘 근무", payStamp:"출근 도장 찍기",
   paySubStamp:"출근 도장", paySubSettle:"정산",
@@ -5795,7 +5735,7 @@ vi: {
   feedPlanHintInterval:"Tính cách quãng từ cữ bú gần nhất, không tính lượng bú. Chưa bú thì tính từ giờ cữ đầu.",
   timesUnit:" cữ",
   todayLog:"Ghi chép hôm nay",todayAsOf:"Hôm nay lúc {time}",summaryMeals:"Bữa ăn",feedToday:"Lượng sữa hôm nay",feedCountToday:"Số cữ bú hôm nay",countTimes:"{n} lần",
-  patternTitle:"Mẫu hình theo giờ", patternCaption:"Trục dọc là 24 giờ · chạm để bật/tắt từng mục", patternEmpty:"Chưa có nhật ký trong khoảng này",
+  patternTitle:"Mẫu hình theo giờ", patternCaption:"Chạm vào ngày để xem các mục đã ghi", patternEmpty:"Chưa có nhật ký trong khoảng này",
   /* ---- Chấm công và lương ---- */
   tabPay:"Lương", payTitle:"Lương", payToday:"Hôm nay", payStamp:"Điểm danh hôm nay",
   paySubStamp:"Điểm danh", paySubSettle:"Thanh toán",
@@ -10381,118 +10321,115 @@ function statTile(label, valHtml){
   return '<div class="stat-tile"><div class="st-label">'+esc(label)+'</div><div class="st-val">'+valHtml+'</div></div>';
 }
 
-/* ================================================================
-   RENDER: PATTERN (weekly, local) — last 7 days, one column per day,
-   time-of-day (0-24h) on the vertical axis. Sleep draws as a flat
-   start~end stripe (clipped/split across the midnight boundary so an
-   overnight sleep shows on both columns); feed draws as a plain-color
-   stripe with no icon (it repeats too often to stay legible); every
-   other type draws its bare emoji floating on top of its own stripe —
-   no pill/circle shapes anywhere, all muted/pastel tints of the type
-   color rather than the saturated brand hue.
-   ================================================================ */
-/* a muted/pastel tint of the type's brand color — blended toward the
-   track background rather than white, so it stays correct in dark mode
-   too — for the flat stacked-bar-style marks. */
-function patternTint(color){ return 'color-mix(in srgb, '+color+' 46%, var(--surface-2))'; }
-
-/* ================================================================
-   WHAT THE 24-HOUR CHART DRAWS, AND HOW
-
-   Two kinds of item, because they answer two different questions.
-
-   · 분유 · 수면 · 놀이 are the SHAPE of the day — how long, and when.
-     They stay what they always were: a coloured band (or a tick, for a
-     feed, which happens at a moment rather than over one).
-   · 똥 · 터미타임 · 유산균 · 마사지 · 목욕 · 손톱 are things that either
-     happened or did not. Their length says nothing, so they are drawn as
-     their own icon at the hour they happened — 대변's timing is worth
-     reading, and so is the fact that the bath is always at eight.
-
-   Anything else logged (a custom item, 외출, 약, 체온…) keeps the old
-   coloured treatment, so nothing silently disappears from the chart.
-   ================================================================ */
-/* 일과표에서 '띠'가 아니라 '아이콘'으로 서는 항목들 — 얼마나 걸렸는지가
-   아니라 언제 있었는지가 전부인 일들이다. 투약이 여기 빠져 있어서 띠로만
-   그려졌는데, 약은 '몇 시에 먹였나'가 핵심이라 유산균·목욕과 같은 쪽이다. */
-var PATTERN_ICON_TYPES = ['diaper', 'tummy', 'probiotic', 'massage', 'bath', 'nails', 'med'];
-/* 직접 만든 항목(투약·체온·외출…)도 '있었냐 없었냐'인 것은 아이콘으로 그린다.
-   길이가 없는 일을 띠로 그리면 머리카락 한 올짜리 선이 되어, 정작 챙겨야 할
-   투약이 차트에서 제일 안 보인다. 무엇이 길이 없는 일인지는 설정이 아니라
-   기록이 말해 준다 — 그 항목의 기록이 전부 한순간이면 아이콘이다.
-   길게 적는 항목(외출 같은)은 그대로 띠로 남는다. */
-var PATTERN_ICON_CUSTOM = {};
-function patternScanCustom(entries){
-  var seen = {};
-  (entries || []).forEach(function(e){
-    if (!e || typeof e.type !== 'string' || e.type.indexOf('custom:') !== 0) return;
-    var s = new Date(e.start).getTime();
-    if (isNaN(s)) return;
-    var en = e.end ? new Date(e.end).getTime() : s;
-    if (seen[e.type] === undefined) seen[e.type] = true;
-    if (en - s >= PATTERN_MIN_MS) seen[e.type] = false;
-  });
-  PATTERN_ICON_CUSTOM = seen;
+var routineDefaults = ['sleep','feed','wean','play'];
+var routineMore = false, routineDate = null, routineMinute = null;
+function initialRoutineFilters(){
+  try {
+    var saved = JSON.parse(localStorage.getItem('bbl_routine_visible'));
+    if (Array.isArray(saved)) return new Set(saved);
+    var off = JSON.parse(localStorage.getItem('bbl_pattern_off'));
+    if (Array.isArray(off)) return new Set(allTypesInOrder().map(function(m){return m.id;}).filter(function(id){return !off.includes(id);}));
+  } catch(e){}
+  return new Set(routineDefaults);
 }
-function patternIsIconType(id){
-  if (PATTERN_ICON_TYPES.indexOf(id) >= 0) return true;
-  return PATTERN_ICON_CUSTOM[id] === true;
+var routineVisible;
+function routineLabel(meta){
+  return meta.id === 'diaper' ? t('dirty') : meta.label;
 }
-
-/* which items are switched off, kept per phone: 아빠 watching sleep and
-   엄마 watching feeds want different charts, and neither wants to set it
-   up again every time the tab opens */
-var LS_PATTERN_OFF = 'bbl_pattern_off';
-function patternOff(){
-  try { return JSON.parse(localStorage.getItem(LS_PATTERN_OFF) || '[]') || []; }
-  catch(e){ return []; }
+function routineColor(meta){
+  var key = meta.recordIcon || meta.id;
+  return key === 'sleep' ? 'var(--routine-sleep)' : RECORD_DOTS[key] || meta.color || RECORD_DOTS.other;
 }
-function patternIsOn(id){ return patternOff().indexOf(id) < 0; }
-function patternToggle(id){
-  var off = patternOff();
-  var i = off.indexOf(id);
-  if (i >= 0) off.splice(i, 1); else off.push(id);
-  try { localStorage.setItem(LS_PATTERN_OFF, JSON.stringify(off)); } catch(e){}
-  renderPattern();
-}
-/* Two icons within about half an hour of each other would sit on top of one
-   another. The cluster is spread SIDEWAYS instead: the height — which is the
-   time, the whole point of the chart — never moves. */
-function patternSeats(list, step){
-  var out = [], cluster = [];
-  function flush(){
-    if (!cluster.length) return;
-    var n = cluster.length;
-    cluster.forEach(function(e, k){ e.dx = (k - (n - 1) / 2) * step; e.n = n; out.push(e); });
-    cluster = [];
+function routineFilters(box, ids){
+  var vi = state.lang === 'vi';
+  function chip(id){
+    var meta = typeMeta(id), on = routineVisible.has(id);
+    var shape = id === 'sleep' || id === 'outing' ? 'block' : routineDefaults.includes(id) ? 'tick' : id === 'med' ? 'diamond' : 'dot';
+    return '<button type="button" data-pt="'+esc(id)+'" aria-pressed="'+on+'"><i class="'+shape+'" style="background:'+esc(routineColor(meta))+'"></i>'+esc(routineLabel(meta))+'</button>';
   }
-  list.slice().sort(function(a, b){ return a.ms - b.ms; }).forEach(function(e){
-    if (cluster.length && (e.ms - cluster[cluster.length - 1].ms) < 2100000) cluster.push(e);
-    else { flush(); cluster = [e]; }
+  var extra = ids.filter(function(id){return !routineDefaults.includes(id);});
+  var primary = routineDefaults.filter(function(id){return ids.includes(id);});
+  var count = extra.filter(function(id){return routineVisible.has(id);}).length;
+  box.innerHTML = primary.map(chip).join('') + (extra.length ?
+    '<button type="button" class="pt-more" aria-expanded="'+routineMore+'">'+
+      (routineMore ? (vi?'Thu gọn':'접기')+' −' : (vi?'Thêm':'항목 더보기')+' +'+(count||''))+'</button>' +
+    (routineMore ? '<div class="pt-extra">'+extra.map(chip).join('')+'</div>' : '') : '');
+  box.onclick = function(event){
+    var b = event.target.closest('button');
+    if (!b) return;
+    var id = b.dataset.pt;
+    if (!id) routineMore = !routineMore;
+    else {
+      if (routineVisible.has(id)) routineVisible.delete(id); else routineVisible.add(id);
+      try { localStorage.setItem('bbl_routine_visible',JSON.stringify(Array.from(routineVisible))); } catch(e){}
+    }
+    renderPattern();
+  };
+}
+// Group by local calendar date. Only duration blocks span multiple columns.
+function routineDays(entries, now, n){
+  var start = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var days = Array.from({length:n},function(_,j){
+    var date = new Date(start), next = new Date(start);
+    date.setDate(start.getDate()+j-n+1);
+    next.setDate(start.getDate()+j-n+2);
+    return {date:date,next:next,items:[]};
   });
-  flush();
-  return out;
+  var open = openAnySleep(+now,entries);
+  var ids = new Set(), metas = new Map();
+  if (open && !entries.some(function(e){return e.type==='sleep' && e.start===open.start;})) entries=entries.concat(open);
+  entries.forEach(function(e){
+    if (e.type==='diaper' && !['dirty','both'].includes(e.diaper)) return;
+    var s = Date.parse(e.start), end = Date.parse(e.end);
+    if (!Number.isFinite(s) || s>now) return;
+    if (open && e.type==='sleep' && open.start===e.start) end=+now;
+    var block = end>s && (e.type==='sleep' || e.type==='outing' || (e.type.startsWith('custom:') && end-s>=780000));
+    if (s<days[0].date && !(block && end>days[0].date)) return;
+    if (!metas.has(e.type)) metas.set(e.type,typeMeta(e.type));
+    var meta=metas.get(e.type);
+    if (!meta) return;
+    ids.add(e.type);
+    if (!routineVisible.has(e.type)) return;
+    days.forEach(function(day){
+      if (s>=day.next || (block ? end<=day.date : s<day.date)) return;
+      var from=Math.max(s,+day.date), to=block ? Math.min(end,+day.next,+now) : from;
+      day.items.push({meta:meta,start:from,end:to,block:block,color:routineColor(meta)});
+    });
+  });
+  days.forEach(function(d){d.items.sort(function(a,b){return a.start-b.start;});});
+  return {days:days,ids:Array.from(ids)};
 }
-
-/* Only a POO goes on the chart, not every nappy. A wet change happens all
-   day and barely gets logged; drawing them made a brown stripe across every
-   column that said nothing. The legend says 대변 for the same reason. */
-function patternShows(e){
-  if (e.type === 'diaper') return e.diaper === 'dirty' || e.diaper === 'both';
-  return true;
+function routineMarks(day){
+  var previous=-Infinity, lane=0;
+  return day.items.map(function(item){
+    var top=(item.start-day.date)/(day.next-day.date)*100;
+    var style='top:'+top.toFixed(4)+'%;background:'+esc(item.color)+';';
+    var kind='tick';
+    if (item.block){
+      kind='block';
+      style+='height:'+((item.end-item.start)/(day.next-day.date)*100).toFixed(4)+'%;';
+    } else if (!routineDefaults.includes(item.meta.id)){
+      kind=item.meta.id==='med'?'diamond':'dot';
+      lane=item.start-previous<2400000 ? (lane+1)%3 : 0;
+      previous=item.start;
+      style+='left:'+ [50,22,78][lane]+'%;';
+    }
+    return '<i class="rt-mark '+kind+'" style="'+style+'" title="'+esc(routineLabel(item.meta)+' '+fmtTime(new Date(item.start).toISOString()))+'"></i>';
+  }).join('');
 }
-/* ONE ITEM, ONE LOOK. A tick is 4px; on a 456px day that is thirteen
-   minutes. Anything shorter drawn as a band came out THINNER than a tick
-   and, being the pale wash rather than the colour itself, paler too — so a
-   five-minute feed and a tapped feed sat in the same column looking like
-   two different things ("주황색은 뭐고 연한 노란색은 뭐냐"). Below the
-   height of a tick, a tick is the honest mark. */
-var PATTERN_MIN_MS = 13 * 60000;
-/* And some items are moments whatever their stopwatch says. A feed's
-   duration is not what this chart is read for — when he ate is — and half
-   the feeds are tapped (no duration) while half are timed, which is exactly
-   how one item ends up with two appearances. Feeds are always the tick. */
-var PATTERN_MOMENT_TYPES = ['feed'];
+function routineSelect(box,days,index){
+  var day=days[index];
+  routineDate=+day.date;
+  Array.from(box.children).forEach(function(b,i){ b.setAttribute('aria-pressed',String(i===index)); });
+  var vi=state.lang==='vi';
+  document.getElementById('routine-list').innerHTML='<div class="rt-head"><b>'+esc(dayHeading(day.date))+'</b><span>'+
+    (vi ? day.items.length+' mục đã chọn' : '선택한 항목 '+day.items.length+'건')+'</span></div>'+
+    day.items.slice().reverse().map(function(item){
+      var time = fmtTime(new Date(item.start).toISOString());
+      if(item.block) time+=' – '+(item.end===+day.next?'24:00':fmtTime(new Date(item.end).toISOString()));
+      return '<div class="rt-row"><i style="background:'+esc(item.color)+'"></i>'+esc(routineLabel(item.meta))+'<span>'+esc(time)+'</span></div>';
+    }).join('');
+}
 
 /* ---- the term views: 수유텀 and 잠텀(깨시) ------------------------------
    The 24h chart says WHEN things happen; these say HOW FAR APART. Same
@@ -10729,13 +10666,13 @@ function renderPattern(){
   patternLang = state.lang;
   var colsBox = document.getElementById('pattern-cols');
   var togBox = document.getElementById('pattern-toggles');
-  var legendBox = document.getElementById('pattern-legend');
+
   var cardEl = document.getElementById('pattern-chart-card');
   var emptyEl = document.getElementById('pattern-empty');
   if (!colsBox) return;
 
   var entries = readEntries();
-  patternScanCustom(entries);
+
   var now = new Date();
   var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var DAY_MS = 86400000;
@@ -10760,187 +10697,35 @@ function renderPattern(){
     '</b></div><div class="care-line"><span>' + esc(t('nap')) + '</span><b>' +
     esc(t('countTimes').replace('{n}', naps) + ' · ' + fmtDur(today.nap)) + '</b></div>' : '';
 
-  /* THE SWITCHES COME FROM THE RECORDS, not from a fixed list: an item
-     nobody has logged in this window has nothing to switch. */
-  var present = {};
-  entries.forEach(function(e){
-    if (!patternShows(e)) return;
-    var s = new Date(e.start).getTime();
-    if (isNaN(s) || s < windowStart || s >= todayStart.getTime() + DAY_MS) return;
-    var meta = typeMeta(e.type);
-    if (meta) present[e.type] = meta;
+  if (!routineVisible) routineVisible=initialRoutineFilters();
+  var result=routineDays(entries,now,pDays), days=result.days;
+  routineFilters(togBox,result.ids.sort(function(a,b){return typeOrder.indexOf(a)-typeOrder.indexOf(b);}));
+  var hasRecords=result.ids.length>0;
+  togBox.hidden=cardEl.hidden=document.getElementById('pattern-caption').hidden=document.getElementById('routine-list').hidden=!hasRecords;
+  emptyEl.hidden=hasRecords;
+  routineMinute=Math.floor(+now/60000);
+  colsBox.dataset.days=String(pDays);
+  colsBox.innerHTML=days.map(function(day,j){
+    var today=j===days.length-1;
+    var number=pDays<28 || j%2 ? day.date.getDate() : '';
+    var label=pDays<28 ? esc(t('weekday_short')[day.date.getDay()]) : '';
+    var pct=((now-day.date)/(day.next-day.date)*100).toFixed(3);
+    return '<button type="button" class="rt-day'+(today?' today':'')+'" aria-label="'+esc(dayHeading(day.date))+'">'+
+      '<span class="rt-date">'+label+'<b>'+number+'</b></span><span class="rt-track">'+
+      (today?'<span class="rt-future" style="top:'+pct+'%"></span>':'')+routineMarks(day)+
+      (today?'<span class="rt-now" style="top:'+pct+'%"></span>':'')+'</span></button>';
+  }).join('');
+  var selected=days.findIndex(function(day){return +day.date===routineDate;});
+  routineSelect(colsBox,days,selected<0?pDays-1:selected);
+  Array.from(colsBox.children).forEach(function(btn,j){
+    btn.onclick=function(){routineSelect(colsBox,days,j);};
   });
-  var presentIds = Object.keys(present).sort(function(a, b){
-    /* colours first, icons after: the row then reads as its own key —
-       "these three are the shape of the day, these six either happened or
-       did not" — instead of interleaving the two kinds */
-    var ka = patternIsIconType(a) ? 1 : 0, kb = patternIsIconType(b) ? 1 : 0;
-    if (ka !== kb) return ka - kb;
-    return typeOrder.indexOf(a) - typeOrder.indexOf(b);
-  });
-  if (togBox){
-    togBox.innerHTML = presentIds.map(function(id){
-      var m = present[id];
-      var on = patternIsOn(id);
-      /* 기저귀 is called 대변 here — a wet change is not drawn (see
-         patternShows), so calling the switch 기저귀 would promise more
-         than the chart delivers */
-      var label = id === 'diaper' ? t('dirty') : m.label;
-      var face = patternIsIconType(id)
-        ? typeIconHtml(m, '', on ? 'color:' + m.color : '')
-        : '<span class="pt-sw" style="background:' + m.color + '"></span>';
-      return '<button type="button" data-pt="' + esc(id) + '" aria-pressed="' + on + '">' +
-        face + esc(label) + '</button>';
-    }).join('');
-    $$('button[data-pt]', togBox).forEach(function(b){
-      b.addEventListener('click', function(){ patternToggle(b.dataset.pt); });
-    });
-  }
-
-  /* Every column gets a label at a week; a month of them would be 28 dates
-     drawn on top of each other. So: thin them out, and drop the weekday
-     first — which day of the week it was matters less the further back you
-     look, and the date is the part you navigate by. */
-  var labelEvery = pDays > 20 ? 4 : (pDays > 9 ? 2 : 1);
-  var showWeekday = pDays <= 14;
-
-  /* HOW BIG AN ICON MAY BE IS A QUESTION ABOUT THE COLUMN, and the column
-     is (screen − chrome) ÷ days: 43px across a week on a 390px phone, 33 on
-     a 320px one, 21 across a fortnight. A disc is drawn only where one can
-     be read AND two can sit side by side without leaving the column; below
-     that width the icon items fall back to a coloured tick, which is what
-     the chart used to draw for everything. The toggles still isolate one
-     item, and one item's ticks across 28 days is exactly the "when does it
-     happen" question at that range. */
-  var colsW = colsBox.clientWidth || (Math.min(560, window.innerWidth || 390) - 92);
-  var colW = Math.max(8, colsW / pDays);
-  var disc = Math.round(Math.max(12, Math.min(21, colW / 2 - 1)));
-  var iconMode = disc >= 14 ? 'disc' : 'tick';
-  var seatStep = disc;
-  var anyMark = false;
-  var colsHtml = '';
-
-  for (var i = pDays - 1; i >= 0; i--){
-    var dStart = new Date(todayStart.getTime() - i*DAY_MS);
-    var dStartMs = dStart.getTime(), dEndMs = dStartMs + DAY_MS;
-    // collected with a priority rank, then painted lowest-priority-first so
-    // that when two entries land at (nearly) the same time, the one
-    // earlier in the default item order ends up on top
-    var dayMarks = [];
-    var dayIcons = [];
-
-    entries.forEach(function(e){
-      var meta = typeMeta(e.type);
-      if (!meta || !patternShows(e)) return;
-      if (!patternIsOn(e.type)) return;      /* switched off in the row above */
-      var s = new Date(e.start).getTime();
-      if (isNaN(s)) return;
-      var rank = typeOrder.indexOf(e.type);
-      if (rank < 0) rank = typeOrder.length;
-
-      /* AN ITEM THAT EITHER HAPPENED OR DID NOT gets its own icon at the
-         hour it happened. How long a nappy change or a bath took says
-         nothing worth charting; WHEN it happened does — the morning poo,
-         the bath always at eight. */
-      if (patternIsIconType(e.type)){
-        if (s < dStartMs || s >= dEndMs) return;
-        anyMark = true;
-        if (iconMode === 'disc'){ dayIcons.push({ ms: s, meta: meta, rank: rank }); return; }
-        var ipct = (s - dStartMs)/DAY_MS*100;
-        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band is-point" style="top:'+ipct.toFixed(2)+'%;background:'+meta.color+'" title="'+esc(meta.id === 'diaper' ? t('dirty') : meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
-        return;
-      }
-
-      /* the shape of the day — 분유, 수면, 놀이 and anything else logged:
-         a length is a coloured band, a moment is a tick */
-      var tint = patternTint(meta.color);
-      var en = e.end ? new Date(e.end).getTime() : s;
-      if (PATTERN_MOMENT_TYPES.indexOf(e.type) < 0 && en - s >= PATTERN_MIN_MS){
-        var os = Math.max(s, dStartMs), oe = Math.min(en, dEndMs);
-        if (oe <= os) return;
-        var topPct = (os - dStartMs)/DAY_MS*100;
-        var hPct = Math.max((oe-os)/DAY_MS*100, 0.5);
-        anyMark = true;
-        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band" style="top:'+topPct.toFixed(2)+'%;height:'+hPct.toFixed(2)+'%;background:'+tint+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
-      } else {
-        /* something that happened AT a moment rather than over one: a thin
-           line, so a 30-second event never looks like an hour of sleep */
-        if (s < dStartMs || s >= dEndMs) return;
-        var pct = (s - dStartMs)/DAY_MS*100;
-        anyMark = true;
-        dayMarks.push({ rank: rank, html: '<span class="pattern-mark-band is-point" style="top:'+pct.toFixed(2)+'%;background:'+meta.color+'" title="'+esc(meta.label)+' '+esc(fmtTime(e.start))+'"></span>' });
-      }
-    });
-
-  dayMarks.sort(function(a, b){ return b.rank - a.rank; }); // lowest priority (highest rank number) painted first
-
-    var marks = ['<span class="pattern-grid-line-h" style="top:25%"></span>',
-                 '<span class="pattern-grid-line-h" style="top:50%"></span>',
-                 '<span class="pattern-grid-line-h" style="top:75%"></span>']
-      .concat(dayMarks.map(function(m){ return m.html; }));
-
-    /* the icons go on last, above every band, each seated so a cluster
-       spreads sideways instead of stacking */
-    patternSeats(dayIcons, seatStep).forEach(function(ic){
-      var pct = (ic.ms - dStartMs) / DAY_MS * 100;
-      /* three at once is rare and would not fit side by side at any width;
-         they close ranks rather than leave the column */
-      var dx = ic.n > 2 ? ic.dx * (2 / ic.n) : ic.dx;
-      marks.push('<span class="pattern-ic" style="top:' + pct.toFixed(2) +
-        '%;left:calc(50% + ' + dx.toFixed(1) + 'px);transform:translateX(-50%);color:' + ic.meta.color +
-        ';width:' + disc + 'px;height:' + disc + 'px;margin-top:' + (-disc / 2).toFixed(1) + 'px"' +
-        ' title="' + esc(ic.meta.id === 'diaper' ? t('dirty') : ic.meta.label) + ' ' + esc(fmtTime(new Date(ic.ms).toISOString())) + '">' +
-        typeIconHtml(ic.meta, '', 'width:' + (disc - 7) + 'px;height:' + (disc - 7) + 'px') + '</span>');
-    });
-
-    /* counted back from today, so today always carries a label and the rest
-       step away from it evenly */
-    var dateTxt = (i % labelEvery === 0) ? (dStart.getMonth()+1)+'/'+dStart.getDate() : '';
-    var labelHtml = (showWeekday ? esc(t('weekday_short')[dStart.getDay()]) : '') +
-      '<span class="pattern-col-date">'+dateTxt+'</span>';
-
-    colsHtml += '<div class="pattern-col'+(i===0 ? ' today' : '')+'">' +
-      '<div class="pattern-col-track">'+marks.join('')+'</div>' +
-      '<div class="pattern-col-label">'+labelHtml+'</div>' +
-    '</div>';
-  }
-  colsBox.className = 'pattern-cols';
-  colsBox.innerHTML = colsHtml;
-  /* the now-line is a sibling of the columns, not a child of one: it has to
-     cross all of them. Its day is stamped on it so the ticker can tell when
-     midnight has moved the chart out from under it. */
-  var nowWrap = document.createElement('div');
-  nowWrap.className = 'pattern-now-wrap';
-  nowWrap.id = 'pattern-now-wrap';
-  nowWrap.dataset.day = String(todayStart.getTime());
-  nowWrap.innerHTML = '<span class="pattern-now"></span>' +
-    '<span class="pattern-now-today" style="left:' + ((pDays - 1) / pDays * 100).toFixed(4) + '%"></span>';
-  colsBox.appendChild(nowWrap);
-  positionPatternNow();
-  /* nothing to scroll any more — the whole week is on screen by construction */
-
-  /* the switch row IS the key now — a colour item wears its swatch, an icon
-     item wears its icon — so there is no second legend under the chart */
-  if (legendBox){ legendBox.innerHTML = ''; legendBox.hidden = true; }
-  if (togBox) togBox.hidden = !presentIds.length;
-  if (cardEl) cardEl.hidden = !anyMark;
-  if (emptyEl) emptyEl.hidden = anyMark;
 }
-
-/* Moving the line is not re-rendering the chart: it is two style writes,
-   which is why it can run on the same one-second tick as the stopwatch. It
-   does nothing at all while the tab is not on screen. */
 function positionPatternNow(){
-  var wrap = document.getElementById('pattern-now-wrap');
-  if (!wrap || !wrap.offsetParent) return;
-  var now = new Date();
-  var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  /* past midnight the COLUMNS are a day stale, not just the line — redraw
-     rather than slide the marker onto yesterday */
-  if (String(dayStart) !== wrap.dataset.day){ renderPattern(); return; }
-  var pct = (now.getTime() - dayStart) / 86400000 * 100;
-  for (var i = 0; i < wrap.children.length; i++)
-    wrap.children[i].style.top = pct.toFixed(3) + '%';
+  var box=document.getElementById('pattern-cols');
+  if (!box || !box.offsetParent || routineMinute===Math.floor(Date.now()/60000)) return;
+  if (box.lastElementChild && box.lastElementChild.getAttribute('aria-pressed')==='true') routineDate=null;
+  renderPattern();
 }
 
 /* ================================================================
@@ -13741,7 +13526,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223e';
+var BUILD = '20261223f';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
