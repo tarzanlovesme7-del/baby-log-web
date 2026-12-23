@@ -614,6 +614,8 @@
     display:flex; align-items:center; justify-content:center; gap:5px;
     font-size:14px; font-weight:640; color:var(--muted); margin-bottom:6px;
   }
+  .d4-lab .qa-ico{width:19px;height:19px;flex:none}
+  .d4-lab .quick-art{width:23px;height:23px}
   .d4-big{
     font-size:var(--d4-big,21px); font-weight:720; letter-spacing:-.04em;
     line-height:1.16; color:var(--fg); font-variant-numeric:tabular-nums;
@@ -8595,7 +8597,7 @@ function renderDash4(){
     var meta = typeMeta(cell.icon);
     var status = cell.asleep ? ' is-asleep' : (value.urgent ? ' urgent' : '');
     return '<div class="d4'+status+'" data-d4="'+key+'">' +
-      '<span class="d4-lab"'+(cell.asleep ? '' : colorAttr(recordAccent(meta)))+'>'+typeIconHtml(meta, 'dash-icon')+esc(cell.lab)+
+      '<span class="d4-lab"'+(cell.asleep ? '' : colorAttr(recordAccent(meta)))+'>'+typeIconHtml(meta, cell.icon === 'wean' ? 'qa-ico' : 'dash-icon')+esc(cell.lab)+
         (cell.asleep ? '<span class="d4-zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>' :
           value.urgent ? '<span class="d4-bang" aria-hidden="true">!</span>' : '')+'</span>' +
       '<span class="d4-big">'+esc(value.big)+'</span>' +
@@ -13650,7 +13652,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223y';
+var BUILD = '20261223z';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
