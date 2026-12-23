@@ -1492,10 +1492,10 @@
   .rt-mark{position:absolute;left:var(--inset);right:var(--inset);border-radius:4px;pointer-events:none}
   .rt-mark.block{min-height:2px}
   #meal-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 14px 16px}
-  #meal-colors button,#meal-custom{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--border);padding:0;overflow:hidden}
-  #meal-colors [aria-pressed=true],#meal-custom.chosen{outline:2px solid var(--fg);outline-offset:1px}
-  #meal-custom::-webkit-color-swatch-wrapper{padding:0}
-  #meal-custom::-webkit-color-swatch{border:none}
+  #meal-colors button{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--border);padding:0}
+  #meal-colors [aria-pressed=true],#meal-colors label:has(.chosen),#meal-colors label:focus-within{outline:2px solid var(--fg);outline-offset:1px}
+  #meal-colors label{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;flex:1;min-width:68px;font-size:13px;border-radius:18px;background:var(--bg);color:var(--fg);border:1px solid var(--border);overflow:hidden}
+  #meal-custom{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
   .meal-sample{display:inline-block;width:17px;height:5px;border-radius:4px;vertical-align:middle;margin-right:5px}
   .rt-mark.tick{height:4px;transform:translateY(-50%);box-shadow:0 0 0 .5px var(--surface);z-index:1}
   .rt-mark.dot,.rt-mark.diamond{width:var(--marker);height:var(--marker);right:auto;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px var(--surface);z-index:2;border-radius:50%}
@@ -4531,7 +4531,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
           <label for="meal-custom" class="r-label" data-i18n="mealColor">이유식 색상</label>
           <span class="r-sub"><i class="meal-sample" style="background:#FFDB76"></i><span data-i18n="totalFeedDay">분유</span>　<i id="meal-sample" class="meal-sample"></i><span data-i18n="totalWean">이유식</span></span>
         </div>
-        <div id="meal-colors"><label for="meal-custom" class="r-sub" data-i18n="mealCustom">직접 선택</label><input type="color" id="meal-custom"></div>
+        <div id="meal-colors"><label><span data-i18n="mealCustom">직접 선택</span><input type="color" id="meal-custom"></label></div>
       </div>
       <p class="hint-line" style="text-align:center" data-i18n="shareHint">
         가족 모두와 함께 쓰려면 이 페이지를 "편집 가능"으로 공유해 주세요. 기록은 이 페이지를 여는 모든 사람과 실시간으로 공유됩니다.
@@ -13651,7 +13651,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223n';
+var BUILD = '20261223o';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
