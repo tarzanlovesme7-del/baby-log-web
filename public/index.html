@@ -1780,6 +1780,9 @@
   [data-profile-tone="mom"]{--face-bg:#FFEB99;--face-ink:#765213}
   [data-profile-tone="dad"]{--face-bg:#CDEBFF;--face-ink:#235978}
   [data-profile-tone="nanny"]{--face-bg:#E6DAFF;--face-ink:#604489}
+  [data-profile-tone="zio"]{--face-bg:#fff;--face-ink:#364452}
+  .memo-face[data-profile-tone="zio"] svg,#btn-profile[data-profile-tone="zio"] svg{display:block;width:82%;height:82%}
+  #btn-profile[data-profile-tone="zio"] #profile-pill-text{display:grid;place-items:center;width:100%;height:100%}
   [data-profile-tone="other"]{--face-bg:#E5E7EB;--face-ink:#47505B}
   #btn-profile:not(.no-author),.memo-face{background:var(--face-bg);color:var(--face-ink);box-shadow:none}
   :is(#profile-chip-row,#author-chip-row) .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px}
@@ -3697,8 +3700,8 @@
 .memo-row .m-row-head,.m-reply .mr-head{position:relative;justify-content:flex-start;gap:7px;padding-left:51px;min-height:28px}
 .m-row-head .memo-face,.mr-head .memo-face{position:absolute;left:0;top:0}
 .memo-row .m-author,.m-reply .mr-author{min-width:0;font-size:15px;font-weight:650;color:var(--memo-ink);line-height:1.35;overflow-wrap:anywhere}
-.memo-row:not(.zw)>.m-bilingual{margin:-5px 0 0 51px;min-height:20px}
-.memo-row:not(.zw)>.m-meta{margin-left:51px}
+.memo-row:not(.zw)>.m-bilingual,.memo-row>.zw-body{margin:-5px 0 0 51px;min-height:20px}
+.memo-row>.m-meta{margin-left:51px}
 .memo-row:not(.zw):has(>.m-replies)>.m-bilingual{position:relative}
 .memo-row:not(.zw):has(>.m-replies)>.m-bilingual::before{
   content:"";position:absolute;left:-32px;top:15px;bottom:0;width:2px;border-radius:2px;background:var(--border)
@@ -3731,11 +3734,10 @@
 #memo-list .memo-row.zw{--paper:#fff6d9;--line:#efdfab;--tile:#fffefa;--ink:#293944;--soft:#715e37;--accent:var(--sky-ink);--sky:var(--sky-pale);color:var(--ink);gap:0}
 :root[data-theme=dark] #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}}
-.zw .m-row-head{min-height:40px}
 .zw .memo-time{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .zw .m-author{flex:none}
-.zw h2{font-size:17px;line-height:1.42;letter-spacing:-.35px;margin:16px 0 12px;word-break:keep-all}
-.zw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zw h2{font-size:17px;line-height:1.42;letter-spacing:-.35px;margin:0 0 12px;word-break:keep-all}
+.zw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .zw-num{padding:8px 0;font-size:12px;color:var(--soft)}
 .zw-num strong{display:block;margin:4px 0;font-size:23px;color:var(--ink);font-weight:700}
 .zw-num small{font-size:14px;font-weight:500}
@@ -8130,19 +8132,23 @@ function profileEmoji(name){
   return '';
 }
 function profileTone(name){
+  if (/^(지오로그|ziolog)/i.test(String(name || '').replace(/[\s_-]+/g,''))) return 'zio';
   return ['mom','dad','nanny','nanny'][authorIndex(name)] || 'other';
 }
 function profileInitial(name,label){
   var key=String(name || '').trim().replace(/[\s_-]+/g,'').toLowerCase();
-  if (/^(지오로그|ziolog)/.test(key)) return 'Z';
   if (/^(클로드|claude|챗지피티|chatgpt)/.test(key)) return 'C';
   return (Array.from(label.trim())[0] || '?').toUpperCase();
+}
+function profileMark(name,label,emoji){
+  if (profileTone(name)==='zio') return document.querySelector('#btn-egg svg').outerHTML;
+  return esc(emoji || profileInitial(name,label));
 }
 function profileFaceHtml(name){
   var emoji = profileEmoji(name);
   var label = (localizeAuthorName(name) || '').trim();
   return '<span aria-hidden="true" class="memo-face'+(emoji ? ' has-emoji' : '')+
-    '" data-profile-tone="'+profileTone(name)+'">'+esc(emoji || profileInitial(name,label))+'</span>';
+    '" data-profile-tone="'+profileTone(name)+'">'+profileMark(name,label,emoji)+'</span>';
 }
 function renderProfilePill(){
   var btn = document.getElementById('btn-profile');
@@ -8151,7 +8157,7 @@ function renderProfilePill(){
   var name = state.author ? localizeAuthorName(state.author) : t('whoAmI');
   btn.dataset.profileTone = profileTone(state.author);
   var emoji = profileEmoji(state.author);
-  pill.textContent = state.author ? emoji || profileInitial(state.author,name) : '!';
+  pill.innerHTML = state.author ? profileMark(state.author,name,emoji) : '!';
   btn.classList.toggle('has-emoji', !!emoji);
   btn.classList.toggle('no-author', !state.author);
   btn.title = name;
@@ -13708,7 +13714,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zf';
+var BUILD = '20261223zg';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15440,7 +15446,7 @@ function renderMemoList(){
         '<span class="memo-time">'+esc(stamp)+'</span>'+
         (isNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
         kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"') +
-      '</div>' + (weekly ? weekly.html : memoLines(m)) +
+      '</div>' + (weekly ? '<div class="zw-body">'+weekly.html+'</div>' : memoLines(m)) +
       (m.photos.length ? '<div class="e-pics">' +
         m.photos.map(function(ph, i){
           return '<button type="button" class="e-pic" data-photo-memo="'+esc(m.id)+'" data-photo-i="'+i+'">' +
