@@ -3731,11 +3731,9 @@
 #memo-list .memo-row.zw{--paper:#fff6d9;--line:#efdfab;--tile:#fffefa;--ink:#293944;--soft:#715e37;--accent:var(--sky-ink);--sky:var(--sky-pale);color:var(--ink);gap:0}
 :root[data-theme=dark] #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #memo-list .memo-row.zw{--paper:#352e20;--line:#594c34;--tile:#25282c;--ink:#faf6ed;--soft:#ead4a4;--accent:var(--sky-ink);--sky:var(--sky-pale)}}
-.zw .zw-top{display:flex;align-items:center;gap:8px}
-.zw-top svg{flex:none;width:39px;height:39px}
-.zw-top b{display:block;font-size:18px;letter-spacing:-.45px}
-.zw-top small{display:block;color:var(--soft);font-size:12px;margin-top:3px}
-.zw-top>div{flex:1}
+.zw .m-row-head{min-height:40px}
+.zw .memo-time{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.zw .m-author{flex:none}
 .zw h2{font-size:17px;line-height:1.42;letter-spacing:-.35px;margin:16px 0 12px;word-break:keep-all}
 .zw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .zw-num{padding:8px 0;font-size:12px;color:var(--soft)}
@@ -6400,8 +6398,17 @@ function locale(){ return state.lang === 'vi' ? 'vi-VN' : 'ko-KR'; }
    stored name against BOTH preset lists by position and re-render it in the
    language currently on screen. A custom/typed name (no index match) passes
    through unchanged. */
+function aiAuthorLabel(name){
+  if (state.lang !== 'vi') return '';
+  var key=String(name || '').trim().replace(/[\s_-]+/g,'').toLowerCase();
+  if (/^(지오로그|ziolog)(ai|\(ai\))?$/.test(key)) return 'Zio Log';
+  if (/^(클로드|claude)(ai|\(ai\))?$/.test(key)) return 'Claude';
+  return '';
+}
 function localizeAuthorName(name){
   if (!name) return name;
+  var aiName = aiAuthorLabel(name);
+  if (aiName) return aiName;
   /* 옛 '내니'도 여기서 index 2로 풀려 '내니 Vi'로 보인다 — authorIndex 참고 */
   var idx = authorIndex(name);
   if (idx !== -1) return authorLabel(idx);
@@ -6412,7 +6419,7 @@ function localizeAuthorName(name){
     return a.name === name || a.nameVi === name;
   })[0];
   if (custom){
-    if (state.lang === 'vi') return custom.nameVi || custom.name;
+    if (state.lang === 'vi') return aiAuthorLabel(custom.name) || custom.nameVi || custom.name;
     return custom.name;
   }
   return name;
@@ -13701,7 +13708,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223ze';
+var BUILD = '20261223zf';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15321,7 +15328,7 @@ var weeklyOpen = new Set();
 function weeklyView(m){
   var w=m.weeklyReport, vi=state.lang==='vi', lang=vi?'vi':'ko';
   if(!w || w.version!==1 || !w.ko || !w.vi || !Array.isArray(w.metrics) || !w.metrics.length) return null;
-  var data=w[lang], title=vi?'Một tuần của Zio':'지오의 한 주';
+  var data=w[lang];
   function valid(s){ return typeof s==='string' && s.trim().length>0; }
   function number(n){ return Number.isFinite(n) && n>=0; }
   if(!valid(w.period)||!valid(data.headline)||!valid(data.lead)||!Array.isArray(data.sections)||!data.sections.length||
@@ -15340,10 +15347,8 @@ function weeklyView(m){
       bars.map(function(b){return '<div class="zw-bar"><span>'+esc(b.label)+'</span><div><i style="width:'+(b.value/max*100)+'%"></i></div><b>'+b.value+' '+esc(b.unit)+'</b></div>';}).join('')+
       '<p>'+esc(x.body)+'</p></section>';
   }).join('');
-  var open=weeklyOpen.has(m.id), logo=document.querySelector('#btn-egg svg');
-  return {headline:data.headline,html:'<div class="zw-top">'+(logo?logo.outerHTML:'')+'<div><b>'+title+'</b><small>'+esc(w.period)+'</small></div>'+
-    (memoUnreadShown[m.id]?'<span class="m-new-dot"></span>':'')+
-    kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"')+'</div><h2>'+esc(data.headline)+'</h2><div class="zw-grid">'+metrics+'</div><p class="zw-lead">'+esc(data.lead)+'</p>'+
+  var open=weeklyOpen.has(m.id);
+  return {headline:data.headline,html:'<h2>'+esc(data.headline)+'</h2><div class="zw-grid">'+metrics+'</div><p class="zw-lead">'+esc(data.lead)+'</p>'+
     '<button type="button" class="zw-btn" data-week="'+esc(m.id)+'" aria-expanded="'+open+'">'+weeklyLabel(open)+'</button>'+
     '<div class="zw-detail"'+(open?'':' hidden')+'>'+detail+'<button type="button" class="zw-btn" data-week-close>'+weeklyLabel(true)+'</button></div>'};
 }
@@ -15424,18 +15429,18 @@ function renderMemoList(){
   var dateBand = memoDateBands();
   box.innerHTML = memos.map(function(m){
     var heading = dateBand(m.time);
-    var author = localizeAuthorName(m.author) || '';
     var isNew = !!memoUnreadShown[m.id];
     var weekly=weeklyView(m);
-    return heading+(weekly ? '<div class="memo-row zw">'+weekly.html :
-    '<div class="memo-row'+(isNew ? ' unread' : '')+'">' +
+    var author=localizeAuthorName(weekly ? '지오로그' : m.author) || '';
+    var stamp=weekly ? m.weeklyReport.period : fmtTime(m.time);
+    return heading+'<div class="memo-row'+(weekly ? ' zw' : isNew ? ' unread' : '')+'">' +
       '<div class="m-row-head">' +
-        profileFaceHtml(m.author) +
+        profileFaceHtml(weekly ? '지오로그' : m.author) +
         '<span class="m-author">'+esc(author)+'</span>'+
-        '<span class="memo-time">'+esc(fmtTime(m.time))+'</span>'+
+        '<span class="memo-time">'+esc(stamp)+'</span>'+
         (isNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
         kebabBtnHtml('data-kb-memo-row="'+esc(m.id)+'"') +
-      '</div>' + memoLines(m) ) +
+      '</div>' + (weekly ? weekly.html : memoLines(m)) +
       (m.photos.length ? '<div class="e-pics">' +
         m.photos.map(function(ph, i){
           return '<button type="button" class="e-pic" data-photo-memo="'+esc(m.id)+'" data-photo-i="'+i+'">' +
