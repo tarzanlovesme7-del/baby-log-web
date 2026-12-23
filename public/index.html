@@ -3920,9 +3920,9 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #pay-today .pay-todayrow .t span{word-break:keep-all;text-wrap:pretty}
 /* Shared meal sections */
 #tab-wean #wn-body:is([data-view="cubes"],[data-view="ings"]){gap:12px;padding-top:14px}
-#wn-body[data-view="cubes"] .chips-nav button,.wn-filters button,.wn-prefs button{
+#wn-body[data-view="cubes"] .chips-nav button,.wn-filters button{
  font-size:13px;font-weight:550;line-height:1.35;border:0;border-radius:9px;padding:8px 10px;min-height:35px;background:var(--bg);color:var(--muted)}
-#wn-body[data-view="cubes"] .chips-nav button[aria-pressed=true],.wn-filters button[aria-pressed=true],.wn-prefs button[aria-pressed=true]{
+#wn-body[data-view="cubes"] .chips-nav button[aria-pressed=true],.wn-filters button[aria-pressed=true]{
  background:var(--sky-pale);color:var(--sky-ink);font-weight:680}
 #wn-body .cb-row{align-items:center;gap:8px;padding:11px 0}
 #wn-body .cb-head{gap:5px}
@@ -3935,19 +3935,15 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #wn-body .cb-bar{margin-top:6px;gap:2px}
 #wn-body .cb-bar i{flex:0 1 11px;min-width:1px;height:4px}
 #wn-body .cb-bar i:not(.gone){background:var(--butter)}
-.wn-filters,.wn-prefs{display:flex;flex-wrap:wrap;gap:6px}
-.wn-prefs button{flex:1;padding:8px 4px;font-size:12px}
+.wn-filters{display:flex;flex-wrap:wrap;gap:6px}
 .wn-filters button{font-size:12px;flex:auto}
 #wn-body .wn-cat{margin:5px 0 9px}
 #wn-body .wn-cat h3{font-weight:650;font-size:15px}
 #wn-body .gcell{background:var(--bg);border-radius:11px;min-width:0;gap:4px}
 #wn-body .gcell.eat{background:var(--butter-soft)}
 #wn-body .gcell.bad{background:var(--wn-bad)}
-#wn-body .gcell small{font-size:11px;font-weight:600;background:var(--sky-pale);color:var(--sky-ink);padding:2px 6px;border-radius:7px}
 #wn-body .gcell span{font-size:12px}
 #wn-body .gcell .wi{width:30px;height:30px}
-#wn-pref-quick{margin-bottom:20px}
-#wn-pref-quick b{display:block;font-size:14px;margin-bottom:8px}
 .wn-insight h3,.wn-memos .stat-h{margin:21px 0 7px;font-size:16px;line-height:1.4;font-weight:680}
 .wn-insight header,.wn-data{display:flex;justify-content:space-between;align-items:center;gap:9px}
 .wn-insight header h3,.wn-memos .stat-h{margin:0}
@@ -4973,7 +4969,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <span style="width:30px"></span>
     </div>
     <div class="sheet-body">
-      <div id="wn-pref-quick"></div>
       <div class="t-caption" style="margin-bottom:12px" data-i18n="wnReactHint">이 재료를 먹고 탈이 난 적이 있나요? 적어 두면 재료 칸이 붉게 보여요.</div>
       <div class="seg wn-seg5" id="wn-react-seg"></div>
     </div>
@@ -13608,7 +13603,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223l';
+var BUILD = '20261223m';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -18020,7 +18015,6 @@ function openWeanReact(id){
   state.weanReactId = id;
   var ttl = document.getElementById('wn-react-title');
   if (ttl) ttl.textContent = weanRawName(id);
-  document.getElementById('wn-pref-quick').innerHTML='<b>'+wnText('호불호','Sở thích')+'</b>'+wnPrefButtons(g,true);
   var cur = g.reaction || 'none';
   document.getElementById('wn-react-seg').innerHTML = WEAN_REACTS.map(function(k){
     return '<button type="button" data-wn-react="' + k + '" aria-pressed="' +
@@ -19076,24 +19070,6 @@ function splitWeanIfNeeded(){
 }
 
 function wnText(ko,vi){return state.lang==='vi'?vi:ko;}
-function wnPrefLabel(key){
-  if(key==='like') return wnText('좋아해요','Thích');
-  if(key==='dislike') return wnText('싫어해요','Không thích');
-  if(key==='neutral') return wnText('보통','Bình thường');
-  return wnText('미정','Chưa rõ');
-}
-function wnPrefButtons(g,quick){
-  return '<div class="wn-prefs">'+['like','neutral','dislike',''].map(function(k){
-    return '<button type="button" '+(quick?'data-quick-pref':'data-val')+'="'+k+'" aria-pressed="'+((g.preference||'')===k)+'">'+wnPrefLabel(k)+'</button>';
-  }).join('')+'</div>';
-}
-function wnPickPref(value){
-  var g=weanRaw(state.weanReactId);
-  if(!g || !isMasterUser())return;
-  closeSheet('wn-react-sheet');
-  if((g.preference||'')===value)return;
-  apiMutate('setWeanRaw',{id:g.id,preference:value}).then(renderWean).catch(function(e){toast(e.message);});
-}
 function weanIngsHtml(){
   var list=weanRaws(), flag=state.wnFilter||'all', seen=new Set(), bad=new Set();
   if(!list.length)return '<div class="stat-lede">'+esc(t('wnIngEmpty'))+'</div>';
@@ -19105,11 +19081,10 @@ function weanIngsHtml(){
   });
   list.forEach(function(g){if(g.reaction && g.reaction!=='none')bad.add(g.id);});
   var groups={all:list,bad:list.filter(function(g){return bad.has(g.id);})};
-  ['like','dislike','neutral',''].forEach(function(k){groups[k||'unknown']=list.filter(function(g){return (g.preference||'')===k;});});
-  var html='<div class="wn-filters">'+['all','like','dislike','neutral','unknown','bad'].map(function(k){
-    var label=k==='all'?wnText('전체','Tất cả'):k==='bad'?wnText('이상 반응','Phản ứng'):wnPrefLabel(k);
+  var html='<div class="wn-filters">'+['all','bad'].map(function(k){
+    var label=k==='all'?wnText('전체','Tất cả'):wnText('이상 반응','Phản ứng');
     return '<button type="button" data-wn-filter="'+k+'" aria-pressed="'+(flag===k)+'">'+label+' '+groups[k].length+'</button>';
-  }).join('')+'</div><div class="wn-help">'+(isMasterUser()?wnText('재료를 꾹 눌러 호불호나 이상 반응을 기록해요. ','Nhấn giữ để ghi sở thích hoặc phản ứng. '):'')+
+  }).join('')+'</div><div class="wn-help">'+(isMasterUser()?wnText('재료를 꾹 눌러 이상 반응을 기록해요. ','Nhấn giữ để ghi phản ứng. '):'')+
     wnText('노란색은 먹어본 재료, 빨간색은 반응이 기록된 재료 또는 그 끼니에 들어간 재료예요.','Vàng là đã thử. Đỏ là nguyên liệu có ghi nhận phản ứng hoặc có trong bữa có phản ứng.')+'</div>';
   if(!groups[flag].length)return html+'<div class="wn-help">'+wnText('해당하는 재료가 없어요.','Chưa có nguyên liệu phù hợp.')+'</div>';
   WEAN_CATS.forEach(function(cat){
@@ -19119,7 +19094,7 @@ function weanIngsHtml(){
     rows.forEach(function(g){
       var cls=bad.has(g.id)?' bad':seen.has(g.id)?' eat':'';
       html+='<button type="button" class="gcell'+cls+'" data-wn-ing="'+esc(g.id)+'">'+(weanIngIcon(g.id)||'<span class="wi"></span>')+
-        '<span>'+esc(weanRawName(g.id))+'</span>'+(g.preference?'<small>'+wnPrefLabel(g.preference)+'</small>':'')+'</button>';
+        '<span>'+esc(weanRawName(g.id))+'</span></button>';
     });
     html+='</div></section>';
   });
@@ -19172,8 +19147,6 @@ function wnStatsHtml(){
     html+=row(weanRawName(pair[0]),pair[1]+wnText('끼',' bữa'));
   });
   html+='<p>'+wnText('재료가 연결된 기록만 집계해요. 같은 끼니의 중복 재료는 한 번만 세요.','Chỉ tính các bữa có liên kết nguyên liệu, mỗi nguyên liệu một lần mỗi bữa.')+'</p>';
-  var likes=weanRaws().filter(function(g){return g.preference==='like'&&!week.freq.has(g.id)&&!weanRawBad(g.id);});
-  if(week.freq.size && likes.length)html+='<h3>'+wnText('최근 7일 기록에 없는 선호 재료','Món bé thích chưa ghi trong 7 ngày')+'</h3><p>'+esc(likes.map(function(g){return weanRawName(g.id);}).join(' · '))+'</p>';
   return html+'</section>';
 }
 
@@ -19521,7 +19494,6 @@ function renderWeanIngPage(){
         esc(g.always === null || g.always === undefined ? '' : g.always) + '" />' +
       '<span id="wi-always-unit">' + esc(weanUnitLabel(g.unit)) + '</span></div>' +
       '<div class="t-caption" style="margin-top:8px">' + esc(t('wnAlwaysHint')) + '</div></div>' +
-    '<div class="field" id="wi-pref"><label>'+wnText('호불호','Sở thích')+'</label>'+wnPrefButtons(g,false)+'</div>' +
     '<div class="field"><label>' + esc(t('wnAllergen')) + '</label><div class="seg" id="wi-allergen">' +
       '<button type="button" data-val="0" aria-pressed="' + (!g.allergen) + '">' + esc(t('wnNo')) + '</button>' +
       '<button type="button" data-val="1" aria-pressed="' + (!!g.allergen) + '">' + esc(t('wnYes')) + '</button>' +
@@ -19557,7 +19529,7 @@ function renderWeanIngPage(){
       if (u) u.textContent = weanUnitLabel(b.dataset.val);
     });
   });
-  ['#wi-allergen', '#wi-cat', '#wi-pref'].forEach(function(sel){
+  ['#wi-allergen', '#wi-cat'].forEach(function(sel){
     $$(sel + ' button').forEach(function(b){
       b.addEventListener('click', function(){
         $$(sel + ' button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
@@ -19578,7 +19550,6 @@ function saveWeanIng(){
     vi: (document.getElementById('wi-vi').value || '').trim(),
     unit: unitBtn ? unitBtn.dataset.val : 'g',
     always: alwaysRaw === '' ? null : Number(alwaysRaw),
-    preference: $('#wi-pref button[aria-pressed="true"]').dataset.val,
     allergen: alBtn ? alBtn.dataset.val === '1' : false,
     cat: catBtn ? catBtn.dataset.val : 'etc'
   };
@@ -20320,10 +20291,6 @@ function wireWean(){
   var ateDel = document.getElementById('wn-ate-del');
   if (ateDel) ateDel.addEventListener('click', deleteWeanAte);
 
-  document.getElementById('wn-pref-quick').addEventListener('click',function(ev){
-    var b=ev.target.closest('[data-quick-pref]');
-    if(b) wnPickPref(b.dataset.quickPref);
-  });
   var reactSeg2 = document.getElementById('wn-react-seg');
   if (reactSeg2) reactSeg2.addEventListener('click', function(ev){
     var el = ev.target.closest('[data-wn-react]');

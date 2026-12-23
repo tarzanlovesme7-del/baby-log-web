@@ -1760,11 +1760,6 @@ function applyMutation(prevState, type, payload, opts) {
       }
       /* 이 재료로 탈이 난 적. 먹인 기록의 '이상 반응'이 정석이지만, 기록을
          안 남긴 날도 있어서 재료에도 한 줄 남길 수 있게 둔다. */
-      if (payload.preference !== undefined) {
-        if (payload.preference === '') delete row.preference;
-        else if (['like', 'neutral', 'dislike'].includes(payload.preference)) row.preference = payload.preference;
-        else throw httpError(400, 'invalid preference');
-      }
       if (payload.reaction !== undefined) {
         const rx = String(payload.reaction || '');
         if (WEAN_REACTS.indexOf(rx) >= 0) row.reaction = rx; else delete row.reaction;
