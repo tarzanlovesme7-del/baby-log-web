@@ -3653,7 +3653,7 @@
 :root[data-theme="dark"]{--sky-ink:#FFE298;--sky-pale:#514321;--butter-soft:#403619;--routine-sleep:#A996DF;--now-line:#F4CE5E;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky-ink:#FFE298;--sky-pale:#514321;--butter-soft:#403619;--routine-sleep:#A996DF;--now-line:#F4CE5E;--memo-soft:#b1bfca;--memo-paper:var(--bg);--memo-line:var(--border);--memo-ink:var(--fg)}}
 .baby-id{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:7px;align-items:center;min-width:0}
-.baby-id svg{grid-row:span 2}.baby-id b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.baby-id span{font-size:12px}
+.baby-id svg{grid-row:span 2}.baby-id b{color:var(--fg);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.baby-id span{font-size:12px}
 .baby-id .hd-title{display:flex;align-items:center;min-width:0;gap:6px}
 .baby-id .hd-sleep{flex:none;white-space:nowrap;padding:3px 7px;border-radius:7px;font-weight:650;line-height:1.2;background:var(--sl-bg);color:var(--sl-fg)}
 .baby-id .hd-moon{grid-row:span 2;width:35px;height:35px;background-position:25% 0%;transform:scale(1.13)}
@@ -7562,7 +7562,12 @@ function hospitalGlyph(body, handle){
     '<path fill="'+body+'" fill-rule="evenodd" d="M5 6h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm5.5 3.5v2.6H8V15h2.5v2.5h3V15H16v-2.9h-2.5V9.5Z"/>';
 }
 function otherGlyph(body){
-  return '<path fill="'+body+'" fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2.5 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>';
+  return '<rect x="3" y="3.5" width="18" height="19" rx="3" fill="'+body+'"/>'+
+    '<rect x="4" y="5" width="16" height="16" rx="2" fill="#F4D9AD"/>'+
+    '<rect x="4" y="4.5" width="16" height="15.5" rx="2" fill="#FFF4D9"/>'+
+    '<path fill="#FFCD71" d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2H4Z"/>'+
+    '<path d="M7 2v3.3M12 2v3.3M17 2v3.3" stroke="#889CAF" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M7.3 11h9.4M7.3 14h9.4M7.3 17h5.6" stroke="#B68F66" stroke-width="1.15" stroke-linecap="round"/>';
 }
 function scaleGlyph(body, needle){
   return '<path fill="'+body+'" fill-rule="evenodd" d="M6 2.5h12a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-11a4 4 0 0 1 4-4Zm.1 5.2L9 12h6l2.9-4.3a9.6 9.6 0 0 0-11.8 0Z"/>' +
@@ -7570,7 +7575,7 @@ function scaleGlyph(body, needle){
 }
 var RECORD_COLOR_ICONS = {
   hospital: hospitalGlyph('#DB3C41', '#DB3C41'),
-  other: otherGlyph('#AEAEAE'),
+  other: otherGlyph('#E6A04B'),
   weight: scaleGlyph('#73D5BD', '#DA4F4F'),
   feed:
     '<g transform="rotate(30 12 12)"><path fill="#FAEDCD" d="M8 8h8c0 2 1.5 2.2 1.5 4v7a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-7C6.5 10 8 10 8 8"/>' +
@@ -7696,7 +7701,7 @@ var QUICK_SPRITES = {
   play:[5,44], bath:[6,42], outing:[7,44], probiotic:[8,46], nose:[9,47],
   nails:[10,43], temp:[11,46], hospital:[12,41], weight:[13,45]
 };
-var QUICK_EMOJI = {tummy:'🤸', massage:'💆', other:'🏷️'};
+var QUICK_EMOJI = {tummy:'🤸', massage:'💆'};
 var RECORD_SOLID_ICONS = {
   hospital: hospitalGlyph('currentColor', 'currentColor'),
   other: otherGlyph('currentColor'),
@@ -13645,7 +13650,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223w';
+var BUILD = '20261223x';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
