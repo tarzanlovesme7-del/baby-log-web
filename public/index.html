@@ -1780,7 +1780,7 @@
   #btn-profile:not(.no-author),#profile-chip-row .chip[aria-pressed=true],#author-chip-row .chip[aria-pressed=true]{
     background:var(--sky-pale);color:var(--sky-ink);box-shadow:none;
   }
-  #btn-profile.has-emoji #profile-pill-text{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  .memo-face.has-emoji,#btn-profile.has-emoji #profile-pill-text{font:21px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
   #btn-profile.no-author{background:color-mix(in srgb,var(--danger) 35%,var(--surface));color:var(--danger-text)}
   #btn-profile.no-author{ box-shadow:0 0 0 2px var(--danger); }
   .hd-gear{ border:0; background:transparent; padding:6px; margin-left:2px; color:var(--muted);
@@ -13652,7 +13652,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223za';
+var BUILD = '20261223zb';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15376,12 +15376,13 @@ function renderMemoList(){
   box.innerHTML = memos.map(function(m){
     var heading = dateBand(m.time);
     var author = localizeAuthorName(m.author) || '';
+    var face = profileEmoji(m.author);
     var isNew = !!memoUnreadShown[m.id];
     var weekly=weeklyView(m);
     return heading+(weekly ? '<div class="memo-row zw">'+weekly.html :
     '<div class="memo-row'+(isNew ? ' unread' : '')+'">' +
       '<div class="m-row-head">' +
-        '<span aria-hidden="true" class="memo-face'+(authorIndex(m.author) >= 2 ? ' butter' : '')+'">'+esc(Array.from(author.trim())[0] || '?')+'</span>'+
+        '<span aria-hidden="true" class="memo-face'+(face ? ' has-emoji' : '')+(authorIndex(m.author) >= 2 ? ' butter' : '')+'">'+esc(face || Array.from(author.trim())[0] || '?')+'</span>'+
         '<span class="m-author">'+esc(author)+'</span>'+
         '<span class="memo-time">'+esc(fmtTime(m.time))+'</span>'+
         (isNew ? '<span class="m-new-dot" aria-hidden="true"></span>' : '') +
