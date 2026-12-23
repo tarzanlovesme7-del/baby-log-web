@@ -3489,7 +3489,7 @@
   .wn-step b{ min-width:34px; text-align:center; font-size:var(--fs-title);
     font-weight:var(--fw-display); font-variant-numeric:tabular-nums; }
 
-  #f-ate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #f-ate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   #f-ate .chip{white-space:normal}
 
 
@@ -4018,7 +4018,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry-body .tedit{border:0}
 #fp-entry-body .chip{background:var(--band);color:var(--fg);border:0;border-radius:13px;min-height:40px;font-size:14px;padding:9px 13px}
 #fp-entry-body .chip.sm{font-size:13px;padding:8px 11px}
-#fp-entry-body #f-ate .chip{padding:8px 2px;min-height:44px}
+#fp-entry-body #f-ate .chip{padding:8px 2px;min-height:44px;font-size:clamp(12px,3.55vw,14px);line-height:1.35;word-break:keep-all}
+#f-grams-wrap:not([hidden]){display:flex;align-items:center;gap:8px;margin-top:-10px;background:var(--band);border-radius:13px;padding:0 14px}
+#fp-entry-body #f-grams{outline:none;box-shadow:none;flex:1;width:0;min-width:0;font-size:16px;padding:12px 0;background:transparent;line-height:1.4}
+#f-grams-wrap:focus-within{outline:2px solid var(--butter)}
+#f-grams-wrap span{color:var(--muted)}
 #fp-entry-body .chip[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:680}
 #fp-entry-body .scrub{background:transparent}
 #fp-entry-body :is(.ent-unit,.ent-goal,.ent-pics .add){border:0;background:var(--band)}
@@ -13641,7 +13645,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223q';
+var BUILD = '20261223r';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14409,7 +14413,8 @@ function buildEntryFields(meta, e){
      일은 드물고, 읽을 일은 늘 있다. 누르면 지금처럼 눈금자가 펼쳐진다. */
   /* 맨 윗줄은 늘 읽는 줄이다. 수면에서는 눌러서 시각 칸을 연다. */
   if (meta.isWean){
-    html += entryMealBanner(e);
+    var shownMeal = entryMealSource(e);
+    html += entryMealBanner(e,shownMeal);
   }
   html += '<button type="button" class="ent-when" id="f-when">' +
     '<b>' + esc(entDateText(e.start)) +
@@ -14543,16 +14548,21 @@ function buildEntryFields(meta, e){
   if (meta.isWean){
     var wDs = toDateValue(e.start);
     html += entH(t('entHowMuch'));
-    var labels = state.lang === 'vi' ? ['Ăn hết','Ăn một nửa','Không ăn'] : ['다 먹음','반 먹음','안 먹음'];
+    var labels = state.lang === 'vi' ? ['Ăn hết','Ăn nửa','Không ăn','Tự nhập'] : ['다 먹음','반 먹음','안 먹음','직접 입력'];
+    var total = weanEntryTotalG(shownMeal);
     var choice = e.ate || 'full';
-    var total = weanEntryTotalG(e);
-    if (Number(e.amount) > 0 && !e.ate){
+    if (Number(e.amount)>0){
       choice = total && Number(e.amount) === total ? 'full' :
-        total && Number(e.amount) === Math.round(total / 2) ? 'half' : '';
+        total && Number(e.amount) === Math.round(total / 2) ? 'half' : 'custom';
     }
-    html += entChipsHtml('f-ate', ['full','half','refused'].map(function(k,i){
+    html += entChipsHtml('f-ate', ['full','half','refused','custom'].map(function(k,i){
       return {v:k,label:labels[i]};
     }), choice);
+    var gramsLabel = state.lang==='vi' ? 'Lượng đã ăn (g)' : '먹은 양 (g)';
+    html += '<label id="f-grams-wrap"'+(choice==='custom'?'':' hidden')+'>'+
+      '<input id="f-grams" type="text" inputmode="decimal" autocomplete="off" data-total="'+total+
+      '" aria-label="'+gramsLabel+'" placeholder="'+gramsLabel+'" value="'+
+      (choice==='custom'?esc(String(e.amount)):'')+'"><span>g</span></label>';
     var wNew = weanNewOn(wDs);
     if (wNew.length){
       var wAl = wNew.filter(weanCubeAllergen);
@@ -14719,6 +14729,10 @@ function wireEntryFields(meta){
 
   wireTimeBox();
 
+  var gramsInput = document.getElementById('f-grams');
+  if (gramsInput) gramsInput.addEventListener('input',function(){
+    document.getElementById('f-ate').dataset.touched='1';
+  });
   ['f-ate', 'f-diaper', 'f-poop', 'f-sleep', 'f-react', 'f-tsite'].forEach(function(id){
     var box = document.getElementById(id);
     if (!box) return;
@@ -14728,6 +14742,9 @@ function wireEntryFields(meta){
         b.setAttribute('aria-pressed', 'true');
         if (id === 'f-ate'){
           box.dataset.touched = '1';
+          var custom = b.dataset.val === 'custom';
+          document.getElementById('f-grams-wrap').hidden = !custom;
+          if (custom) document.getElementById('f-grams').focus();
         }
         /* 쉬 기저귀로 바꾸면 똥 상태 질문은 사라진다 */
         if (id === 'f-diaper'){
@@ -14862,11 +14879,24 @@ function saveEntryDetail(){
   var tempEl = document.getElementById('f-temp');
   if (tempEl){ var tNum = numVal(tempEl); payload.temp = isFinite(tNum) ? tNum : 0; }
   var ateSeg = document.getElementById('f-ate');
-  if (ateSeg && (ateSeg.dataset.touched || (!raw.ate && !(Number(raw.amount)>0)))){
+  if (ateSeg && (ateSeg.dataset.touched || !(Number(raw.amount)>0))){
     var ap = ateSeg.querySelector('[aria-pressed="true"]');
-    if (ap){
+    var grams = document.getElementById('f-grams');
+    var mealTotal = Number(grams.dataset.total);
+    if (ap && ap.dataset.val === 'custom'){
+      var input = grams.value.trim();
+      var value = numVal(input);
+      if (!/^\d+(?:[.,]\d+)?$/.test(input) || !Number.isFinite(value) || value>Number.MAX_SAFE_INTEGER){
+        toast(state.lang==='vi'?'Nhập số gam đã ăn.':'먹은 양을 숫자로 입력해 줘.');
+        grams.focus();
+        return;
+      }
+      payload.amount = value;
+      payload.ate = value===0 ? 'refused' : '';
+    } else if (ap){
       payload.ate = ap.dataset.val;
-      payload.amount = ap.dataset.val === 'refused' ? 0 : null;
+      payload.amount = payload.ate==='refused' ? 0 : mealTotal>0 ?
+        (payload.ate==='half' ? Math.round(mealTotal/2) : mealTotal) : null;
     }
   }
   var reactSeg = document.getElementById('f-react');
@@ -17586,18 +17616,20 @@ function weanMealItems(m){
     .concat(weanNewestFirst((m && m.base) || []));
 }
 /* 상세는 기록에 저장된 한 끼를 기록 목록과 같은 부품으로 표시한다. */
-function entryMealBanner(e){
-  var meal = e, fromPlan = false;
+function entryMealSource(e){
   if (!(e.ings && e.ings.length) && !e.menu){
     var day = weanDay(toDateValue(e.start));
     var meals = (day && day.meals) || [];
     var match = meals.find(function(m){ return e.mealName && m.name === e.mealName; });
     if (!match && !e.mealName && meals.length === 1) match = meals[0];
     if (match){
-      meal = Object.assign({}, e, {ings:(match.base||[]).concat(match.tops||[]),mealName:match.name});
-      fromPlan = true;
+      return Object.assign({}, e, {ings:(match.base||[]).concat(match.tops||[]),mealName:match.name});
     }
   }
+  return e;
+}
+function entryMealBanner(e,meal){
+  var fromPlan = meal !== e;
   var card = weanEntryMenuHtml(meal);
   return '<div class="e-under" id="f-menu-box">' +
     (fromPlan ? '<span class="t-caption">'+esc(t('wnFromPlan'))+'</span>' : '') +
