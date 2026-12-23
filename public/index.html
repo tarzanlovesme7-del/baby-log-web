@@ -3918,6 +3918,55 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #pay-legend{display:flex;align-items:center;text-align:left;border:0;padding:0}
 #pay-legend i{margin:0}
 #pay-today .pay-todayrow .t span{word-break:keep-all;text-wrap:pretty}
+/* Shared meal sections */
+#tab-wean #wn-body:is([data-view="cubes"],[data-view="ings"]){gap:12px;padding-top:14px}
+#wn-body[data-view="cubes"] .chips-nav button,.wn-filters button,.wn-prefs button{
+ font-size:13px;font-weight:550;line-height:1.35;border:0;border-radius:9px;padding:8px 10px;min-height:35px;background:var(--bg);color:var(--muted)}
+#wn-body[data-view="cubes"] .chips-nav button[aria-pressed=true],.wn-filters button[aria-pressed=true],.wn-prefs button[aria-pressed=true]{
+ background:var(--sky-pale);color:var(--sky-ink);font-weight:680}
+#wn-body .cb-row{align-items:center;gap:8px;padding:11px 0}
+#wn-body .cb-head{gap:5px}
+#wn-body .cb-head b,#wn-body[data-view="cubes"] :is(.t-card,.t-value,.t-label){font-size:14px;font-weight:600;line-height:1.4}
+#wn-body .cb-head .wi{width:20px;height:20px}
+#wn-body .cb-sub,#wn-body[data-view="cubes"] .t-caption{font-size:12px;color:var(--muted-2);line-height:1.45}
+#wn-body .cb-d{font-size:11px;padding:3px 6px}
+#wn-body .wn-step b{font-size:15px;font-weight:630;min-width:29px}
+#wn-body .wn-step button{font-size:16px;font-weight:500;background:var(--bg)}
+#wn-body .cb-bar{margin-top:6px;gap:2px}
+#wn-body .cb-bar i{flex:0 1 11px;min-width:1px;height:4px}
+#wn-body .cb-bar i:not(.gone){background:var(--butter)}
+.wn-filters,.wn-prefs{display:flex;flex-wrap:wrap;gap:6px}
+.wn-prefs button{flex:1;padding:8px 4px;font-size:12px}
+.wn-filters button{font-size:12px;flex:auto}
+#wn-body .wn-cat{margin:5px 0 9px}
+#wn-body .wn-cat h3{font-weight:650;font-size:15px}
+#wn-body .gcell{background:var(--bg);border-radius:11px;min-width:0;gap:4px}
+#wn-body .gcell.eat{background:var(--butter-soft)}
+#wn-body .gcell.bad{background:var(--wn-bad)}
+#wn-body .gcell small{font-size:11px;font-weight:600;background:var(--sky-pale);color:var(--sky-ink);padding:2px 6px;border-radius:7px}
+#wn-body .gcell span{font-size:12px}
+#wn-body .gcell .wi{width:30px;height:30px}
+#wn-pref-quick{margin-bottom:20px}
+#wn-pref-quick b{display:block;font-size:14px;margin-bottom:8px}
+.wn-insight h3,.wn-memos .stat-h{margin:21px 0 7px;font-size:16px;line-height:1.4;font-weight:680}
+.wn-insight header,.wn-data{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.wn-insight header h3,.wn-memos .stat-h{margin:0}
+.wn-insight header span,.wn-help,.wn-insight p{font-size:12px;line-height:1.55;color:var(--muted-2);margin:0}
+.wn-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--butter-soft);padding:15px 3px;margin:12px 0 2px;border-radius:14px;text-align:center;color:var(--sky-ink);font-size:12px}
+.wn-kpis b{display:block;margin-top:6px;font-size:20px;font-weight:660;color:var(--fg)}
+.wn-data{font-size:14px;padding:10px 0;color:var(--muted);border-bottom:1px solid var(--border)}
+.wn-data b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.wn-insight p{margin-top:8px}
+.wn-insight .wn-bar i{background:var(--butter);border-radius:5px}
+.wn-insight .wn-mini b{font-size:11px}
+.wn-insight .wn-bar{background:var(--bg);height:74px}
+#tab-wean #wn-body[data-view="diary"]{padding-top:0}
+#wn-body .wn-memos{margin:0 var(--bleed);padding:0 0 12px}
+.wn-memos .stat-head{padding:14px 16px;margin:0}
+.wn-memos .stat-lede{padding:0 16px}
+.wn-memos .wn-memo{padding:14px 16px;border:0;margin:0}
+.wn-memos .wn-memo+.wn-memo{border-top:1px solid var(--border)}
+.wn-memos .wn-memo-meta{font-size:12px;font-weight:550}
 </style>
 </head>
 <body class="booting">
@@ -4894,6 +4943,7 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
       <span style="width:30px"></span>
     </div>
     <div class="sheet-body">
+      <div id="wn-pref-quick"></div>
       <div class="t-caption" style="margin-bottom:12px" data-i18n="wnReactHint">이 재료를 먹고 탈이 난 적이 있나요? 적어 두면 재료 칸이 붉게 보여요.</div>
       <div class="seg wn-seg5" id="wn-react-seg"></div>
     </div>
@@ -13528,7 +13578,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223j';
+var BUILD = '20261223k';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -15161,6 +15211,23 @@ function wireWeekly(box){
   });
 }
 
+function memoDateBands(){
+  var now = new Date(), yesterday = new Date(now);
+  yesterday.setDate(now.getDate()-1);
+  var todayKey = dayKey(now), yesterdayKey = dayKey(yesterday), prevDay = '';
+  var dateFormat = new Intl.DateTimeFormat(locale(), {month:'long',day:'numeric'});
+  return function(time){
+    var d = new Date(time), key = dayKey(d), heading = '';
+    if (prevDay !== key && !isNaN(d.getTime())){
+      var prefix = key === todayKey ? (state.lang === 'vi' ? 'Hôm nay' : '오늘') :
+        key === yesterdayKey ? (state.lang === 'vi' ? 'Hôm qua' : '어제') : '';
+      var label = d.getFullYear() === now.getFullYear() ? dateFormat.format(d) : d.toLocaleDateString(locale());
+      heading = '<div class="memo-day">'+esc((prefix ? prefix+' · ' : '')+label)+'</div>';
+      prevDay = key;
+    }
+    return heading;
+  };
+}
 function renderMemoList(){
   var box = document.getElementById('memo-list');
   if (!box) return;
@@ -15198,19 +15265,9 @@ function renderMemoList(){
     return '<div class="m-bilingual"><div class="m-orig">'+esc(main)+'</div>'+
       (second ? '<div class="m-trans">'+esc(second)+'</div>' : '')+'</div>';
   }
-  var now = new Date(), yesterday = new Date(now);
-  yesterday.setDate(now.getDate()-1);
-  var todayKey = dayKey(now), yesterdayKey = dayKey(yesterday), prevDay = '';
-  var dateFormat = new Intl.DateTimeFormat(locale(), {month:'long',day:'numeric'});
+  var dateBand = memoDateBands();
   box.innerHTML = memos.map(function(m){
-    var d = new Date(m.time), key = dayKey(d), heading = '';
-    if (prevDay !== key && !isNaN(d.getTime())){
-      var prefix = key === todayKey ? (state.lang === 'vi' ? 'Hôm nay' : '오늘') :
-        key === yesterdayKey ? (state.lang === 'vi' ? 'Hôm qua' : '어제') : '';
-      var label = d.getFullYear() === now.getFullYear() ? dateFormat.format(d) : d.toLocaleDateString(locale());
-      heading = '<div class="memo-day">'+esc((prefix ? prefix+' · ' : '')+label)+'</div>';
-      prevDay = key;
-    }
+    var heading = dateBand(m.time);
     var author = localizeAuthorName(m.author) || '';
     var isNew = !!memoUnreadShown[m.id];
     var weekly=weeklyView(m);
@@ -17560,16 +17617,12 @@ function renderWean(){
      손가락 밑에서 새 단추로 바뀌어 씹혔다. 식단표는 끌어 고르기·스크롤 같은
      화면 상태가 있어 늘 새로 그린다(거기선 탭이 시트를 여는 것뿐이다). */
   var v = state.weanView;
+  box.dataset.view = v;
   /* 재고 숫자를 고치는 중이면 다시 그리지 않는다 — 치던 칸이 사라진다.
      끝나면 editCubeN 이 그린다. */
   if (v === 'cubes' && state.wnCubeEditing) return;
   if (v === 'stats'){
-    /* 지난 7일 — 통계 탭에 있던 카드 그대로 */
-    var avg = weanWeek7Avg(toDateValue());
-    var sh = '<div class="card stat-card"><div class="stat-head"><div class="stat-h">' + esc(t('wnLast7')) +
-      '</div>' + (avg ? '<span class="stat-badge">' + esc(t('wnAvgTpl').replace('{g}', avg)) + '</span>' : '') +
-      '</div><div class="stat-lede">' + esc(t('wnLast7Sub')) + '</div>' +
-      '<div id="wean-week7">' + weanWeek7Html(toDateValue()) + '</div></div>';
+    var sh = wnStatsHtml();
     if (box.__wnHtml === v + sh && box.firstElementChild) return;
     box.__wnHtml = v + sh;
     box.innerHTML = sh;
@@ -17608,56 +17661,7 @@ function weanMealIdx(name){
   }
   return -1;
 }
-/* 막대는 그날 먹은 g을 끼니별로 쌓는다. 예전에는 '먹은 정도'(다 먹음·반…)로
-   그렸는데, 집에서는 그 칸을 안 쓰고 g만 적는다 — 그래서 막대가 늘 바닥에
-   붙은 회색이었다("이유식 통계는 왜 맨날 빈 그래프여?", 2026-12-11).
-   g이 없는 기록만 옛 방식(먹은 정도)으로 작게 선다. */
-function weanWeek7Data(ds){
-  var days = [];
-  for (var i = 6; i >= 0; i--){
-    var d = weanDateAdd(ds, -i), recs = weanEntriesOn(d), segs = [], tot = 0;
-    recs.forEach(function(e, j){
-      var g = Number(e.amount) || 0;
-      var mi = weanMealIdx(e.mealName);
-      segs.push({ g: g, k: mi >= 0 ? mi : Math.min(j, 3), ate: e.ate || '' });
-      tot += g;
-    });
-    days.push({ d: d, recs: recs.length, segs: segs, tot: tot, today: i === 0 });
-  }
-  return days;
-}
-function weanWeek7Html(ds){
-  var days = weanWeek7Data(ds);
-  var max = days.reduce(function(m, x){ return Math.max(m, x.tot); }, 0);
-  var html = '<div class="wn-week7">';
-  days.forEach(function(x){
-    var bar = '';
-    if (x.tot > 0){
-      /* 아래부터 아침·점심·저녁 순으로 쌓는다 */
-      x.segs.slice().sort(function(a, b){ return a.k - b.k; }).forEach(function(sg){
-        if (!sg.g) return;
-        bar += '<i class="m' + sg.k + '" style="height:' + (sg.g / max * 100).toFixed(1) + '%"></i>';
-      });
-    } else if (x.recs){
-      var H = { full: 100, half: 50, little: 25, refused: 12 };
-      var a = x.segs[0].ate;
-      bar = '<i class="' + esc(a || 'none') + '" style="height:' + (H[a] || 18) + '%"></i>';
-    }
-    var lab = x.tot > 0 ? String(Math.round(x.tot)) : (x.recs ? (x.segs[0].ate ? weanAteLabel(x.segs[0].ate) : '\u2713') : '\u2014');
-    html += '<div class="wn-mini' + (x.today ? ' today' : '') + '">' +
-      '<span class="wn-bar">' + bar + '</span>' +
-      '<b>' + esc(lab) + '</b>' +
-      '<span class="wn-dd">' + esc(Number(x.d.slice(8))) + '</span></div>';
-  });
-  html += '</div>';
-  /* 범례 — 실제로 쌓인 끼니만 */
-  var used = {};
-  days.forEach(function(x){ x.segs.forEach(function(sg){ if (sg.g) used[sg.k] = 1; }); });
-  var keys = Object.keys(used).map(Number).sort();
-  if (keys.length > 1) html += '<div class="wn-w7-legend">' + keys.map(function(k){
-    return '<span><i class="m' + k + '"></i>' + esc(t(WEAN_MEAL_NAMES[k])) + '</span>'; }).join('') + '</div>';
-  return html;
-}
+
 /* 이유식 일기 — 메모나 사진을 남긴 끼니를 모아 최신순으로(2026-12-11
    "이유식 최근 메모들만 묶어서 보여줄래? 수정은 불가하고 view만").
    내니가 매 끼니 "뭘 잘 먹고 뭘 싫어했는지"를 적는다 — 식단을 짤 때 그걸
@@ -17676,10 +17680,10 @@ function weanMemosHtml(){
   var html = '<div class="card stat-card wn-memos"><div class="stat-head"><div class="stat-h">' +
     esc(t('wnMemos')) + '</div>' + (all.length ? '<span class="stat-badge">' + all.length + '</span>' : '') + '</div>';
   if (!all.length) return html + '<div class="stat-lede">' + esc(t('wnMemosEmpty')) + '</div></div>';
+  var dateBand=memoDateBands();
   html += all.slice(0, lim).map(function(e){
     var ds = e.start && Number.isFinite(new Date(e.start).getTime()) ? toDateValue(e.start) : '';
-    var md = !ds ? '' : state.lang === 'vi' ? ds.slice(8) + '/' + ds.slice(5, 7) : weanShortDate(ds);
-    var meta = [ds && md + ' (' + weanReaderDate(ds, { weekday: 'short' }) + ')', ds && fmtTime(e.start),
+    var meta = [ds && fmtTime(e.start),
       weanMealName(e.mealName), e.author ? localizeAuthorName(e.author) : ''].filter(Boolean).join(' \u00b7 ');
     /* 붙은 사진도 — 기록 줄과 같은 섬네일(셋까지, 넘으면 '+N'). 누르면 그
        장부터 전체 화면으로 본다. 보는 것뿐이라 '읽기 전용'은 그대로다. */
@@ -17693,19 +17697,13 @@ function weanMemosHtml(){
         (pics.length > shown ? '<span class="e-pic more" data-epic="' + shown + '">+' + (pics.length - shown) + '</span>' : '') +
         '</div>'
       : '';
-    return '<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
+    return dateBand(e.start)+'<div class="wn-memo" data-wn-memo-entry="' + esc(e.id) + '"><div class="wn-memo-meta">' + esc(meta) + '</div>' +
       weanEntryMenuHtml(e) +
       (String(e.note || '').trim() ? entryNoteHtml(e, RECORD_TIMELINE_ACCENTS.wean) : '') + picHtml + '</div>';
   }).join('');
   if (all.length > lim) html += '<button type="button" class="gmore" data-wn-memo-more>' +
     esc(t('wnMemosMore')) + ' (' + (all.length - lim) + ')</button>';
   return html + '</div>';
-}
-/* 하루 평균 g — 기록(g)이 있는 날만 센다. 오늘은 아직 끝나지 않았으니 뺀다. */
-function weanWeek7Avg(ds){
-  var ds6 = weanWeek7Data(ds).filter(function(x){ return !x.today && x.tot > 0; });
-  if (!ds6.length) return 0;
-  return Math.round(ds6.reduce(function(n, x){ return n + x.tot; }, 0) / ds6.length);
 }
 
 /* ---- 식단표 ---- */
@@ -17992,6 +17990,7 @@ function openWeanReact(id){
   state.weanReactId = id;
   var ttl = document.getElementById('wn-react-title');
   if (ttl) ttl.textContent = weanRawName(id);
+  document.getElementById('wn-pref-quick').innerHTML='<b>'+wnText('호불호','Sở thích')+'</b>'+wnPrefButtons(g,true);
   var cur = g.reaction || 'none';
   document.getElementById('wn-react-seg').innerHTML = WEAN_REACTS.map(function(k){
     return '<button type="button" data-wn-react="' + k + '" aria-pressed="' +
@@ -19074,25 +19073,106 @@ function splitWeanIfNeeded(){
   }).catch(function(){ state.weanSplitting = false; });
 }
 
+function wnText(ko,vi){return state.lang==='vi'?vi:ko;}
+function wnPrefLabel(key){
+  if(key==='like') return wnText('좋아해요','Thích');
+  if(key==='dislike') return wnText('싫어해요','Không thích');
+  if(key==='neutral') return wnText('보통','Bình thường');
+  return wnText('미정','Chưa rõ');
+}
+function wnPrefButtons(g,quick){
+  return '<div class="wn-prefs">'+['like','neutral','dislike',''].map(function(k){
+    return '<button type="button" '+(quick?'data-quick-pref':'data-val')+'="'+k+'" aria-pressed="'+((g.preference||'')===k)+'">'+wnPrefLabel(k)+'</button>';
+  }).join('')+'</div>';
+}
+function wnPickPref(value){
+  var g=weanRaw(state.weanReactId);
+  if(!g || !isMasterUser())return;
+  closeSheet('wn-react-sheet');
+  if((g.preference||'')===value)return;
+  apiMutate('setWeanRaw',{id:g.id,preference:value}).then(renderWean).catch(function(e){toast(e.message);});
+}
 function weanIngsHtml(){
-  var list = weanRaws();
-  var html = '<div class="t-caption" style="padding:0 2px">' + esc(t('wnIngGridHint')) + '</div>';
-  if (!list.length) return html + '<div class="card"><div class="t-caption" style="padding:16px">' +
-    esc(t('wnIngEmpty')) + '</div></div>';
-  WEAN_CATS.forEach(function(cat){
-    var rows = list.filter(function(g){ return weanCatOf(g) === cat; });
-    if (!rows.length) return;
-    html += '<div class="wn-cat"><h3>' + esc(t('wnCat_' + cat)) + '</h3>' +
-      '<span class="wn-cnt">' + rows.length + '</span></div><div class="ggrid">';
-    rows.forEach(function(g){
-      var cls = weanRawBad(g.id) ? ' bad' : (weanRawAte(g.id) ? ' eat' : '');
-      html += '<button type="button" class="gcell' + cls + '" data-wn-ing="' + esc(g.id) + '">' +
-        (weanIngIcon(g.id) || '<span class="wi"></span>') +
-        '<span>' + esc(state.lang === 'vi' ? (g.vi || g.ko) : g.ko) + '</span></button>';
+  var list=weanRaws(), flag=state.wnFilter||'all', seen=new Set(), bad=new Set();
+  if(!list.length)return '<div class="stat-lede">'+esc(t('wnIngEmpty'))+'</div>';
+  (appState.entries||[]).forEach(function(e){
+    if(e.type!=='wean')return;
+    Object.keys(weanEntryRaws(e)).forEach(function(k){
+      seen.add(k); if(e.react && e.react!=='none')bad.add(k);
     });
-    html += '</div>';
+  });
+  list.forEach(function(g){if(g.reaction && g.reaction!=='none')bad.add(g.id);});
+  var groups={all:list,bad:list.filter(function(g){return bad.has(g.id);})};
+  ['like','dislike','neutral',''].forEach(function(k){groups[k||'unknown']=list.filter(function(g){return (g.preference||'')===k;});});
+  var html='<div class="wn-filters">'+['all','like','dislike','neutral','unknown','bad'].map(function(k){
+    var label=k==='all'?wnText('전체','Tất cả'):k==='bad'?wnText('이상 반응','Phản ứng'):wnPrefLabel(k);
+    return '<button type="button" data-wn-filter="'+k+'" aria-pressed="'+(flag===k)+'">'+label+' '+groups[k].length+'</button>';
+  }).join('')+'</div><div class="wn-help">'+(isMasterUser()?wnText('재료를 꾹 눌러 호불호나 이상 반응을 기록해요. ','Nhấn giữ để ghi sở thích hoặc phản ứng. '):'')+
+    wnText('노란색은 먹어본 재료, 빨간색은 반응이 기록된 재료 또는 그 끼니에 들어간 재료예요.','Vàng là đã thử. Đỏ là nguyên liệu có ghi nhận phản ứng hoặc có trong bữa có phản ứng.')+'</div>';
+  if(!groups[flag].length)return html+'<div class="wn-help">'+wnText('해당하는 재료가 없어요.','Chưa có nguyên liệu phù hợp.')+'</div>';
+  WEAN_CATS.forEach(function(cat){
+    var rows=groups[flag].filter(function(g){return weanCatOf(g)===cat;});
+    if(!rows.length)return;
+    html+='<section><div class="wn-cat"><h3>'+esc(t('wnCat_'+cat))+'</h3><span class="wn-cnt">'+rows.length+'</span></div><div class="ggrid">';
+    rows.forEach(function(g){
+      var cls=bad.has(g.id)?' bad':seen.has(g.id)?' eat':'';
+      html+='<button type="button" class="gcell'+cls+'" data-wn-ing="'+esc(g.id)+'">'+(weanIngIcon(g.id)||'<span class="wi"></span>')+
+        '<span>'+esc(weanRawName(g.id))+'</span>'+(g.preference?'<small>'+wnPrefLabel(g.preference)+'</small>':'')+'</button>';
+    });
+    html+='</div></section>';
   });
   return html;
+}
+// Full local calendar days. Keep missing weights distinct from a recorded zero.
+function wnPeriod(end){
+  var days=[],meals=[[],[],[],[],[]],freq=new Map(),total=0,measured=0,covered=0;
+  for(var i=6;i>=0;i--)days.push({ds:weanDateAdd(end,-i),grams:0,n:0});
+  var byDate=new Map(days.map(function(d){return [d.ds,d];}));
+  (appState.entries||[]).forEach(function(e){
+    if(e.type!=='wean'||!e.start)return;
+    var day=byDate.get(toDateValue(e.start)); if(!day)return;
+    if(e.ate!=='refused' && !(e.amount!=null && e.amount!=='' && Number(e.amount)===0)){
+      Object.keys(weanEntryRaws(e)).forEach(function(k){if(k && weanRaw(k))freq.set(k,(freq.get(k)||0)+1);});
+    }
+    if(e.amount==null || String(e.amount).trim()==='' || !Number.isFinite(+e.amount) || +e.amount<0)return;
+    var g=+e.amount, idx=weanMealIdx(e.mealName);
+    if(!day.n)covered++;
+    day.n++;day.grams+=g;measured++;total+=g;meals[idx<0?4:idx].push(g);
+  });
+  return {days:days,meals:meals,freq:freq,covered:covered,n:measured,avg:covered?Math.round(total/covered):null,per:measured?Math.round(total/measured):null};
+}
+function wnStatsHtml(){
+  var end=weanDateAdd(toDateValue(),-1),week=wnPeriod(end),prev=wnPeriod(weanDateAdd(end,-7));
+  function grams(x){return x==null?'—':x+'g';}
+  function row(name,value){return '<div class="wn-data"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></div>';}
+  var today=weanEntriesOn(toDateValue()).filter(function(e){return e.amount!=null && String(e.amount).trim()!=='' && Number.isFinite(+e.amount) && +e.amount>=0;});
+  var diff=week.avg==null||prev.avg==null?null:week.avg-prev.avg;
+  var html='<section class="wn-insight"><header><h3>'+wnText('어제까지 7일','7 ngày đến hôm qua')+'</h3><span>'+esc(weanShortDate(week.days[0].ds)+' – '+weanShortDate(end))+'</span></header>'+
+    '<div class="wn-kpis">'+[[wnText('하루 평균','Trung bình/ngày'),grams(week.avg)],[wnText('한 끼 평균','Trung bình/bữa'),grams(week.per)],[wnText('재료 종류','Nguyên liệu'),week.freq.size||'—']].map(function(a){return '<div>'+a[0]+'<b>'+a[1]+'</b></div>';}).join('')+'</div>';
+  html+=row(wnText('이전 7일 하루 평균','TB/ngày 7 ngày trước'),grams(prev.avg));
+  if(diff!=null)html+=row(wnText('하루 평균 변화','Thay đổi mỗi ngày'),(diff>0?'+':'')+diff+'g');
+  html+='<p>'+wnText('양을 입력한 날 기준 · 이번 '+week.covered+'일, 이전 '+prev.covered+'일','Số ngày có ghi lượng ăn · kỳ này '+week.covered+', kỳ trước '+prev.covered)+'</p>';
+  if(today.length)html+=row(wnText('오늘 현재까지','Hôm nay'),today.length+wnText('끼 · ',' bữa · ')+grams(Math.round(today.reduce(function(sum,e){return sum+Number(e.amount);},0))));
+  if(week.n){
+    var max=Math.max(1,...week.days.map(function(d){return d.grams;}));
+    html+='<div class="wn-week7">'+week.days.map(function(d){
+      var pct=100*d.grams/max;
+      return '<div class="wn-mini"><b>'+(d.n?Math.round(d.grams)+'g':'—')+'</b><span class="wn-bar"><i style="height:'+pct+'%"></i></span><span class="wn-dd">'+Number(d.ds.slice(-2))+'</span></div>';
+    }).join('')+'</div><h3>'+wnText('끼니별 평균','Trung bình theo bữa')+'</h3>';
+    week.meals.forEach(function(values,k){
+      if(!values.length)return;
+      var name=k===4?wnText('끼니 미지정','Chưa phân loại'):t(WEAN_MEAL_NAMES[k]);
+      html+=row(name+' · '+values.length+wnText('회',' lần'),grams(Math.round(values.reduce(function(a,b){return a+b;},0)/values.length)));
+    });
+  }else html+='<p>'+wnText('먹은 양을 g으로 기록하면 끼니별 평균이 보여요.','Ghi lượng ăn theo gam để xem trung bình từng bữa.')+'</p>';
+  html+='<h3>'+wnText('자주 쓴 재료','Nguyên liệu thường dùng')+'</h3>';
+  Array.from(week.freq).sort(function(a,b){return b[1]-a[1];}).slice(0,5).forEach(function(pair){
+    html+=row(weanRawName(pair[0]),pair[1]+wnText('끼',' bữa'));
+  });
+  html+='<p>'+wnText('재료가 연결된 기록만 집계해요. 같은 끼니의 중복 재료는 한 번만 세요.','Chỉ tính các bữa có liên kết nguyên liệu, mỗi nguyên liệu một lần mỗi bữa.')+'</p>';
+  var likes=weanRaws().filter(function(g){return g.preference==='like'&&!week.freq.has(g.id)&&!weanRawBad(g.id);});
+  if(week.freq.size && likes.length)html+='<h3>'+wnText('최근 7일 기록에 없는 선호 재료','Món bé thích chưa ghi trong 7 ngày')+'</h3><p>'+esc(likes.map(function(g){return weanRawName(g.id);}).join(' · '))+'</p>';
+  return html+'</section>';
 }
 
 /* ================================================================
@@ -19439,6 +19519,7 @@ function renderWeanIngPage(){
         esc(g.always === null || g.always === undefined ? '' : g.always) + '" />' +
       '<span id="wi-always-unit">' + esc(weanUnitLabel(g.unit)) + '</span></div>' +
       '<div class="t-caption" style="margin-top:8px">' + esc(t('wnAlwaysHint')) + '</div></div>' +
+    '<div class="field" id="wi-pref"><label>'+wnText('호불호','Sở thích')+'</label>'+wnPrefButtons(g,false)+'</div>' +
     '<div class="field"><label>' + esc(t('wnAllergen')) + '</label><div class="seg" id="wi-allergen">' +
       '<button type="button" data-val="0" aria-pressed="' + (!g.allergen) + '">' + esc(t('wnNo')) + '</button>' +
       '<button type="button" data-val="1" aria-pressed="' + (!!g.allergen) + '">' + esc(t('wnYes')) + '</button>' +
@@ -19474,7 +19555,7 @@ function renderWeanIngPage(){
       if (u) u.textContent = weanUnitLabel(b.dataset.val);
     });
   });
-  ['#wi-allergen', '#wi-cat'].forEach(function(sel){
+  ['#wi-allergen', '#wi-cat', '#wi-pref'].forEach(function(sel){
     $$(sel + ' button').forEach(function(b){
       b.addEventListener('click', function(){
         $$(sel + ' button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
@@ -19495,6 +19576,7 @@ function saveWeanIng(){
     vi: (document.getElementById('wi-vi').value || '').trim(),
     unit: unitBtn ? unitBtn.dataset.val : 'g',
     always: alwaysRaw === '' ? null : Number(alwaysRaw),
+    preference: $('#wi-pref button[aria-pressed="true"]').dataset.val,
     allergen: alBtn ? alBtn.dataset.val === '1' : false,
     cat: catBtn ? catBtn.dataset.val : 'etc'
   };
@@ -19939,6 +20021,9 @@ function wireWean(){
   var body = document.getElementById('wn-body');
   if (body) body.addEventListener('click', function(ev){
     var el;
+    if ((el=ev.target.closest('[data-wn-filter]'))){
+      state.wnFilter=el.dataset.wnFilter; renderWean(); return;
+    }
     var memoRow = ev.target.closest('[data-wn-memo-entry]');
     if (memoRow){ openRowPhoto(ev.target, memoRow.dataset.wnMemoEntry); return; }
     if (ev.target.closest('[data-wn-memo-more]')){
@@ -20233,6 +20318,10 @@ function wireWean(){
   var ateDel = document.getElementById('wn-ate-del');
   if (ateDel) ateDel.addEventListener('click', deleteWeanAte);
 
+  document.getElementById('wn-pref-quick').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-quick-pref]');
+    if(b) wnPickPref(b.dataset.quickPref);
+  });
   var reactSeg2 = document.getElementById('wn-react-seg');
   if (reactSeg2) reactSeg2.addEventListener('click', function(ev){
     var el = ev.target.closest('[data-wn-react]');
