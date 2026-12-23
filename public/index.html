@@ -32,8 +32,8 @@
     color-scheme: light dark;
     --brand-sky:#87c9ed; --butter:#F4CE5E; --butter-soft:#FFF7D9; --routine-sleep:#C6B6EF; --now-line:#AF781B;
     --brand-sun:#ffcf58;
-    --record-bowl:#EDB719;
-    --record-bottle:#FFE6A0;
+    --record-bowl:#FDB004;
+    --record-bottle:#D99D00;
     --record-menu-bg:#FFF7D6;
     --meal-line:#E6E8EB; --meal-text:#30363C;
     --record-menu-ink:color-mix(in srgb, var(--record-bowl) 32%, #422607);
@@ -103,7 +103,7 @@
 
     /* category accents (extension — not part of the TDS doc, chosen to stay legible
        as both flat icon chips and weak-tint badges alongside the Toss blue) */
-    --c-feed:#ff9f0a; --c-diaper:#69AB31; --c-bath:#1ec8d8; --c-sleep:var(--sl-fg);
+    --c-feed:var(--record-bottle); --c-diaper:#69AB31; --c-bath:#1ec8d8; --c-sleep:var(--sl-fg);
     --c-med:#26b876; --c-probiotic:#0aa88f; --c-play:#3182f6; --c-tummy:#ff5673; --c-nose:#3ba9e8;
     --c-nails:#e8b100; --c-temp:#ff6b5e; --c-massage:#f472b6; --c-custom:#8b95a1;
     --c-outing:#2fae5f;
@@ -1491,12 +1491,6 @@
   .rt-track::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--border) 1px,transparent 1px) 0 0/100% 12.5%;box-shadow:inset 0 -1px var(--border)}
   .rt-mark{position:absolute;left:var(--inset);right:var(--inset);border-radius:4px;pointer-events:none}
   .rt-mark.block{min-height:2px}
-  #meal-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 14px 16px}
-  #meal-colors button{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--border);padding:0}
-  #meal-colors [aria-pressed=true],#meal-colors label:has(.chosen),#meal-colors label:focus-within{outline:2px solid var(--fg);outline-offset:1px}
-  #meal-colors label{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;flex:1;min-width:68px;font-size:13px;border-radius:18px;background:var(--bg);color:var(--fg);border:1px solid var(--border);overflow:hidden}
-  #meal-custom{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-  .meal-sample{display:inline-block;width:17px;height:5px;border-radius:4px;vertical-align:middle;margin-right:5px}
   .rt-mark.tick{height:4px;transform:translateY(-50%);box-shadow:0 0 0 .5px var(--surface);z-index:1}
   .rt-mark.dot,.rt-mark.diamond{width:var(--marker);height:var(--marker);right:auto;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px var(--surface);z-index:2;border-radius:50%}
   .rt-mark.diamond,.pattern-toggles i.diamond{transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}
@@ -3495,23 +3489,9 @@
   .wn-step b{ min-width:34px; text-align:center; font-size:var(--fs-title);
     font-weight:var(--fw-display); font-variant-numeric:tabular-nums; }
 
-  /* 기록 상세의 '먹인 것' 칸. 기록 상세는 회색 바닥이라 흰 칸으로 띄운다 —
-     #fp-entry-body의 입력칸이 흰색인 것과 같은 이유. */
-  /* 기록 화면의 '먹인 것' — 식단표 카드와 같은 모양. position:relative 는
-     '식단표에서' 꼬리표를 카드 위에 얹기 위한 것. */
-  .wn-menu-box{ display:flex; align-items:center; gap:11px; width:100%; text-align:left;
-    border:0; position:relative; }
-  .entry-meal{ background:color-mix(in srgb,var(--record-bowl) 13%,var(--surface)); border-radius:16px; padding:12px 14px; margin-bottom:12px; color:var(--fg); }
-  .entry-meal .wn-menu-box{ background:transparent; padding:7px 0 0; }
-  .entry-meal .wd-t b{ white-space:normal; overflow-wrap:anywhere; }
-  .entry-meal .wn-plan-tag{position:static; }
   #f-ate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #f-ate .chip{padding:0 3px;min-height:44px;white-space:normal;font-size:14px}
+  #f-ate .chip{white-space:normal}
 
-  .wn-menu-box{ background:var(--surface); border-radius:var(--radius-sm); padding:13px 14px; }
-  .wn-menu-box .wn-plan-tag{ font-size:var(--fs-micro);
-    font-weight:var(--fw-medium); color:var(--wn-fg); background:var(--wn-bg);
-    border-radius:20px; padding:2px 9px; }
 
   /* 다섯 칸짜리 세그먼트 — 390px에서 글자가 두 줄로 접히지 않게 한 단 줄인다 */
   .wn-seg5 button{ font-size:var(--fs-micro); padding:10px 2px; }
@@ -3739,8 +3719,9 @@
 .zw>.m-meta{border-top:1px solid var(--line);padding-top:3px}
 .zw .m-replies{margin-top:6px}
 /* Compact display type and edge-to-edge navigation shared by the care views. */
+section.panel.care-panel,#fp-entry{--band:color-mix(in srgb,var(--surface-2) 56%,var(--surface))}
 section.panel.care-panel{
-  --display-size:21px;--band:color-mix(in srgb,var(--surface-2) 56%,var(--surface));
+  --display-size:21px;
   --bleed:calc(-1 * var(--pad));background:var(--surface);gap:0;
 }
 section.panel.care-panel>.htabs:first-child{
@@ -4007,6 +3988,46 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wn-stock-number{font-variant-numeric:tabular-nums;font-size:15px;font-weight:630;white-space:nowrap}
 button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-ink);padding:5px 9px;border-radius:9px}
 .wn-stock-number i{font-size:17px;font-style:normal;margin-left:6px}
+/* Record detail shares the quick-action art, meal card and theme palette. */
+.rt-mark.tick.meal-tick,.pattern-toggles i.tick.meal-tick{height:7px;border-radius:2px}
+#fp-entry .fp-head{padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+#fp-entry .fp-head h1{max-width:calc(100% - 134px);font-size:17px;gap:5px;top:calc(50% + env(safe-area-inset-top) / 2)}
+#fp-entry-title .detail-name{overflow:hidden;text-overflow:ellipsis}
+#fp-entry-title .qa-ico{width:34px;height:34px;flex:none}
+#fp-entry-title .quick-art{transform:scale(.8)}
+#fp-entry .fp-back{font-size:28px;font-weight:450;height:44px}
+#fp-entry-delete{min-height:44px;font-size:14px}
+#fp-entry-body{padding-top:8px;padding-bottom:22px}
+#fp-entry-body .ent-when{border:0;padding:2px 0;align-items:center;flex-wrap:wrap;row-gap:4px}
+#fp-entry-body .ent-when b{font-size:14px;font-weight:600}
+#fp-entry-body .ent-when b span,#fp-entry-body .tslot em{color:var(--muted)}
+#fp-entry-body .ent-h{color:var(--fg);font-weight:630;font-size:15px;line-height:1.45}
+#fp-entry-body :is(.tbox,.amt,#f-note,input[type=text],input[type=number]:not(.scrub-exact)){
+  background:var(--band);border:0;border-radius:15px;color:var(--fg)}
+#fp-entry-body .tslots{padding:9px;gap:6px}
+#fp-entry-body .tslot{padding:7px 3px;border:0;min-height:44px}
+#fp-entry-body .tslot.add{padding:8px 10px;background:var(--surface);color:var(--sky-ink)}
+#fp-entry-body .tslot.on,#fp-entry-body .dur{background:var(--sky-pale);color:var(--sky-ink)}
+#fp-entry-body .tslot.on :is(b,em){color:inherit}
+#fp-entry-body .tedit{border:0}
+#fp-entry-body .chip{background:var(--band);color:var(--fg);border:0;border-radius:13px;min-height:40px;font-size:14px;padding:9px 13px}
+#fp-entry-body .chip.sm{font-size:13px;padding:8px 11px}
+#fp-entry-body #f-ate .chip{padding:8px 2px;min-height:44px}
+#fp-entry-body .chip[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:680}
+#fp-entry-body .scrub{background:transparent}
+#fp-entry-body :is(.ent-unit,.ent-goal,.ent-pics .add){border:0;background:var(--band)}
+#fp-entry-body .ent-goal .bar{background:var(--surface)}
+#fp-entry-body .scrub-chip{background:var(--surface);color:var(--fg)}
+#fp-entry-body .scrub-dot{background:var(--butter)}
+#fp-entry-body .scrub-ends button{color:var(--sky-ink)}
+#fp-entry-body .entry-meal{background:var(--butter-soft);border-radius:16px;padding:14px}
+.entry-meal header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--sky-ink);font-size:14px}
+.entry-meal header span{white-space:nowrap;font-size:13px;font-weight:600}
+.entry-meal .e-meal-summary{width:100%;background:transparent;border:0;padding:0;margin-top:10px;color:var(--fg)}
+.entry-meal .e-meal-summary :is(.e-meal-items,.e-meal-g),.entry-meal .entry-empty{color:var(--sky-ink)}
+.entry-meal .entry-empty{padding-top:6px;font-size:14px}
+#fp-entry .fp-foot{border:0;padding-top:9px}
+#fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 </style>
 </head>
 <body class="booting">
@@ -4527,11 +4548,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
             <button type="button" data-theme-opt="dark" data-i18n="themeDark">다크</button>
           </div>
         </div>
-        <div class="row-item">
-          <label for="meal-custom" class="r-label" data-i18n="mealColor">이유식 색상</label>
-          <span class="r-sub"><i class="meal-sample" style="background:#FFDB76"></i><span data-i18n="totalFeedDay">분유</span>　<i id="meal-sample" class="meal-sample"></i><span data-i18n="totalWean">이유식</span></span>
-        </div>
-        <div id="meal-colors"><label><span data-i18n="mealCustom">직접 선택</span><input type="color" id="meal-custom"></label></div>
       </div>
       <p class="hint-line" style="text-align:center" data-i18n="shareHint">
         가족 모두와 함께 쓰려면 이 페이지를 "편집 가능"으로 공유해 주세요. 기록은 이 페이지를 여는 모든 사람과 실시간으로 공유됩니다.
@@ -5360,7 +5376,6 @@ ko: {
   wnDayNoTpl:"{n}일차",
   wnFirstDayTpl:"{n} 첫날", wnMeal:"끼니", wnMealMorning:"아침", wnMealLunch:"점심", wnMealDinner:"저녁", wnMealSnack:"간식",
   wnEaten:"먹은 양",
-  mealColor:"이유식 색상", mealCustom:"직접 선택",
   wnAte_full:"다 먹음", wnAte_half:"반", wnAte_little:"조금", wnAte_refused:"거부", wnAteNone:"안 적음",
   wnReact_none:"없음", wnReact_rash:"발진", wnReact_diarrhea:"설사", wnReact_vomit:"토", wnReact_other:"기타",
   wnUnit_g:"g", wnUnit_ea:"개", wnUnit_tbsp:"큰술",
@@ -5693,7 +5708,6 @@ vi: {
   wnDayNoTpl:"ngày {n}",
   wnFirstDayTpl:"{n}: ngày đầu", wnMeal:"Bữa", wnMealMorning:"Sáng", wnMealLunch:"Trưa", wnMealDinner:"Tối", wnMealSnack:"Bữa phụ",
   wnEaten:"Ăn được",
-  mealColor:"Màu ăn dặm", mealCustom:"Tự chọn",
   wnAte_full:"Hết", wnAte_half:"Một nửa", wnAte_little:"Một ít", wnAte_refused:"Không ăn", wnAteNone:"Chưa ghi",
   wnReact_none:"Không", wnReact_rash:"Mẩn đỏ", wnReact_diarrhea:"Tiêu chảy", wnReact_vomit:"Nôn", wnReact_other:"Khác",
   wnUnit_g:"g", wnUnit_ea:"quả", wnUnit_tbsp:"thìa",
@@ -7634,8 +7648,8 @@ var RECORD_QUICK_ACCENTS = {
   play:'#EDE0DA', probiotic:'#FED301', nails:'#D6B48D', temp:'#F56434', hospital:'#DB3C41', weight:'#73D5BD'
 };
 var RECORD_TIMELINE_ACCENTS = {
-  "feed": "#FFDB76",
-  "wean": "#D99D00",
+  "feed": "#D99D00",
+  "wean": "#FDB004",
   "sleep": "var(--sl-fg)",
   "diaper": "#397823",
   "med": "#C73745",
@@ -7653,8 +7667,8 @@ var RECORD_TIMELINE_ACCENTS = {
   "other": "#596879"
 };
 var RECORD_DOTS = {
-  "feed": "#FFDB76",
-  "wean": "#D99D00",
+  "feed": "#D99D00",
+  "wean": "#FDB004",
   "sleep": "var(--sl-fg)",
   "diaper": "#69AB31",
   "med": "#ED5361",
@@ -7671,36 +7685,6 @@ var RECORD_DOTS = {
   "massage": "#B377D4",
   "other": "#8796A7"
 };
-function initMealColor(){
-  var box=document.getElementById('meal-colors'), picker=document.getElementById('meal-custom');
-  var colors=['#D99D00','#F58A38','#EC738B','#76AF50','#27B6AC'];
-  function apply(color,save){
-    if (!/^#[0-9a-f]{6}$/i.test(color)) color=colors[0];
-    color=color.toUpperCase();
-    RECORD_TIMELINE_ACCENTS.wean=RECORD_DOTS.wean=color;
-    document.documentElement.style.setProperty('--record-bowl',color);
-    document.getElementById('meal-sample').style.background=color;
-    picker.value=color;
-    picker.classList.toggle('chosen',!colors.includes(color));
-    $$('button',box).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.color===color));});
-    if(save){
-      try{localStorage.setItem('bbl_meal_color',color);}catch(_){}
-      repaintForTheme();
-      renderPattern();
-    }
-  }
-  colors.forEach(function(c){
-    var b=document.createElement('button');
-    b.type='button';b.dataset.color=c;b.style.background=c;b.setAttribute('aria-label',c);
-    b.onclick=function(){apply(c,true);};
-    box.insertBefore(b,box.querySelector('label'));
-  });
-  picker.oninput=function(){document.getElementById('meal-sample').style.background=picker.value;};
-  picker.onchange=function(){apply(picker.value,true);};
-  var saved;
-  try{saved=localStorage.getItem('bbl_meal_color');}catch(_){}
-  apply(saved,false);
-}
 /* 퀵버튼 그림의 위치와 표시 크기(px). 정렬 순서와 무관하다. */
 var QUICK_SPRITES = {
   feed:[0,42], sleep:[1,46], diaper:[2,42], med:[3,45], wean:[4,46],
@@ -9797,6 +9781,8 @@ function typeInkColor(colorCss, translated){
   return INK_COLOR_CACHE[key] = _toHex(out);
 }
 function recordTextInk(accent){
+  if (accent === RECORD_TIMELINE_ACCENTS.wean || accent === RECORD_TIMELINE_ACCENTS.feed)
+    return typeInkColor(accent, true);
   if (accent === 'var(--sl-fg)') return accent;
   if (!accent) return 'var(--fg)';
   if (Object.values(RECORD_TIMELINE_ACCENTS).indexOf(accent) < 0) return typeInkColor(accent, true);
@@ -10470,6 +10456,7 @@ function routineFilters(box, ids){
   function chip(id){
     var meta = typeMeta(id), on = routineVisible.has(id);
     var shape = id === 'sleep' || id === 'outing' ? 'block' : routineDefaults.includes(id) ? 'tick' : id === 'med' ? 'diamond' : 'dot';
+    if (id === 'wean') shape += ' meal-tick';
     return '<button type="button" data-pt="'+esc(id)+'" aria-pressed="'+on+'"><i class="'+shape+'" style="background:'+esc(routineColor(meta))+'"></i>'+esc(routineLabel(meta))+'</button>';
   }
   var extra = ids.filter(function(id){return !routineDefaults.includes(id);});
@@ -10529,7 +10516,7 @@ function routineMarks(day){
   return day.items.map(function(item){
     var top=(item.start-day.date)/(day.next-day.date)*100;
     var style='top:'+top.toFixed(4)+'%;background:'+esc(item.color)+';';
-    var kind='tick';
+    var kind=item.meta.id==='wean' ? 'tick meal-tick' : 'tick';
     if (item.block){
       kind='block';
       style+='height:'+((item.end-item.start)/(day.next-day.date)*100).toFixed(4)+'%;';
@@ -13651,7 +13638,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223o';
+var BUILD = '20261223p';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -14023,7 +14010,7 @@ function openEntryDetail(entryId){
   var meta = typeMeta(e.type);
   if (!meta) return;
   document.getElementById('fp-entry-title').innerHTML =
-    typeIconHtml(meta, 'ty-inline', 'color:'+meta.color) + esc(meta.label);
+    typeIconHtml(meta, 'qa-ico') + '<span class="detail-name">' + esc(meta.label) + '</span>';
   /* Anyone may edit — the person closing a record is routinely not the one
      who opened it (mom puts him down, dad enters the wake-up). Only DELETE
      stays owner-or-mom: it is the one act that destroys information. */
@@ -14419,8 +14406,7 @@ function buildEntryFields(meta, e){
      일은 드물고, 읽을 일은 늘 있다. 누르면 지금처럼 눈금자가 펼쳐진다. */
   /* 맨 윗줄은 늘 읽는 줄이다. 수면에서는 눌러서 시각 칸을 연다. */
   if (meta.isWean){
-    html += '<section class="entry-meal"><strong class="t-caption">' + esc(t('wnEatenWhat')) +
-      '</strong><div id="f-menu-box" class="wn-menu-box">' + weanMenuBoxHtml(e) + '</div></section>';
+    html += entryMealBanner(e);
   }
   html += '<button type="button" class="ent-when" id="f-when">' +
     '<b>' + esc(entDateText(e.start)) +
@@ -14907,14 +14893,6 @@ function saveEntryDetail(){
   }
   /* 사진 — 이미 올라간 것만 적는다. 올라가는 중이면 아래에서 기다린다. */
   payload.photos = entryPhotoRefs();
-  if (raw.type === 'wean' && !raw.menu && !(raw.ings && raw.ings.length)){
-    /* 사본을 아직 안 들고 있는 기록(옛 기록)이면 지금 식단표에서 붙여 준다.
-       '다르게 줬다'고 재료를 통째로 고치는 길은 뺐다 — 식단을 고치는 자리는
-       식단표 한 곳이면 되고, 재료 사전 전체가 칩으로 깔리던 시트가 그
-       화면에서 제일 어지러웠다. */
-    var wd = weanDay(toDateValue(newStart));
-    if (wd){ payload.menu = weanMenuText(wd); payload.ings = weanDayIngs(wd); }
-  }
   var noteVal = document.getElementById('f-note').value.trim();
   payload.note = noteVal;
   /* WHO WROTE THE RECORD IS NOT WHO IS HOLDING THE PHONE. Correcting the
@@ -17138,7 +17116,7 @@ function weanMenuCardHtml(base, tops, firsts, plan){
 }
 
 /* 식단표가 바뀌어도 기록·일기는 저장한 끼니를 표시한다. */
-function weanEntryMenuHtml(e){
+function weanEntryMenuHtml(e, showWeights){
   var items = Array.isArray(e.ings) ? e.ings.filter(function(x){ return x && x.ing; }) : [];
   if (items.length){
     var base = [], tops = [];
@@ -17146,7 +17124,7 @@ function weanEntryMenuHtml(e){
       var g = weanIng(x.ing);
       (g && g.isBase ? base : tops).push(x);
     });
-    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], false);
+    return weanMenuCardHtml(base, tops, e.start ? weanNewOn(toDateValue(e.start)) : [], !!showWeights);
   }
   /* 재료 ID가 없는 예전 기록은 저장된 끼니 구분과 이름을 보존한다. */
   return String(e.menu || '').split(' / ').map(function(meal){
@@ -17584,10 +17562,6 @@ function weanWeekCubes(week){
 
 /* 기록 상세의 '먹인 것' 칸 속. 이 기록이 들고 있는 사본이 먼저고, 없으면
    (옛 기록이거나 아직 안 고친 기록) 그날 식단표에서 읽는다. */
-function weanRecIngs(e){
-  if (e && e.ings && e.ings.length) return e.ings;
-  return weanDayIngs(weanDay(toDateValue(e && e.start)));
-}
 /* 보여줄 때는 토핑이 먼저고 죽이 뒤다.
    쌀죽·오트밀은 거의 매일 같은 자리에 같은 이름으로 선다. 그게 맨 앞에
    서면 좁은 달력 칸에서 자리를 다 먹고, 정작 그날 뭐가 다른지(소고기냐
@@ -17614,38 +17588,25 @@ function weanMealItems(m){
   return weanNewestFirst((m && m.tops) || [])
     .concat(weanNewestFirst((m && m.base) || []));
 }
-/* 차례가 이미 뭉개진 납작한 목록(기록에 박힌 사본)에만 쓴다 — 재료 사전을
-   뒤져 죽인지 묻고, 사전에 없는 재료는 토핑으로 친다. */
-function weanTopsFirst(items){
-  var tops = [], base = [];
-  (items || []).forEach(function(x){
-    var g = weanIng(x.ing);
-    (g && g.isBase ? base : tops).push(x);
-  });
-  return weanNewestFirst(tops).concat(weanNewestFirst(base));
-}
-/* 식단표의 끼니 카드와 **같은 컴포넌트**를 쓴다 — 같은 한 끼를 두 화면에서
-   다른 모양으로 그리면 같은 것인지 알 수가 없다. 그림 네 칸 + 이름 + 부제. */
-function weanMealCardHtml(items, sub, colorKey, pill){
-  var c = colorKey ? weanColorOf(colorKey) : 0;
-  items = weanTopsFirst(items);
-  return '<span class="wd-thumb ' + (WEAN_PAL[c] || '') + '">' +
-      items.slice(0, 4).map(function(x){ return weanIngIcon(x.ing); }).join('') + '</span>' +
-    '<span class="wd-t"><b>' + esc(items.map(function(x){ return weanDisplayName(x.ing); }).join(' ')) +
-      (pill || '') + '</b>' +
-      '<span>' + esc(sub) + '</span></span>';
-}
-function weanMenuBoxHtml(e){
-  var list = weanRecIngs(e);
-  var fromPlan = !(e.ings && e.ings.length);
-  var g = list.reduce(function(n, x){ return n + (Number(x.g) || 0); }, 0);
-  var sub = [e.mealName || '', g ? g + 'g' : '',
-             weanIsMix(e) ? t('wnFormMix')
-               : (list.length ? t('wnCubeNTpl').replace('{n}', list.length) : '')]
-            .filter(Boolean).join(' \u00b7 ');
-  if (!list.length) return '<span class="wd-t"><b>' + esc(e.menu || t('wnNoPlanToday')) + '</b></span>';
-  return (fromPlan ? '<span class="wn-plan-tag">' + esc(t('wnFromPlan')) + '</span>' : '') +
-    weanMealCardHtml(list, sub, '', weanFormPillHtml(e));
+/* 상세는 기록에 저장된 한 끼를 식단표와 같은 부품으로 표시한다. */
+function entryMealBanner(e){
+  var meal = e, fromPlan = false;
+  if (!(e.ings && e.ings.length) && !e.menu){
+    var day = weanDay(toDateValue(e.start));
+    var meals = (day && day.meals) || [];
+    var match = meals.find(function(m){ return e.mealName && m.name === e.mealName; });
+    if (!match && !e.mealName && meals.length === 1) match = meals[0];
+    if (match){
+      meal = Object.assign({}, e, {ings:(match.base||[]).concat(match.tops||[]),mealName:match.name});
+      fromPlan = true;
+    }
+  }
+  var total = weanEntryTotalG(meal);
+  var title = [fromPlan ? t('wnFromPlan') : t('wnEatenWhat'), weanMealName(meal.mealName)].filter(Boolean).join(' · ');
+  var contents = weanEntryMenuHtml(meal,total>0);
+  return '<section class="entry-meal" id="f-menu-box"><header><strong>'+esc(title)+'</strong>'+
+    (total ? '<span>'+esc((state.lang==='vi'?'Tổng ':'총 ')+total+'g')+'</span>' : '')+'</header>'+
+    (contents || '<div class="entry-empty">'+esc(t('wnNoPlanToday'))+'</div>')+'</section>';
 }
 
 /* 설정 목차에 적히는 한 줄 요약 */
@@ -20582,7 +20543,6 @@ function wireEvents(){
     b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
   });
 
-  initMealColor();
   $$('#theme-seg button').forEach(function(b){
     b.addEventListener('click', function(){
       state.theme = b.dataset.themeOpt;
