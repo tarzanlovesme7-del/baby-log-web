@@ -5409,7 +5409,7 @@ ko: {
   entNumTpl:"{name}", entKgSync:"새싹 탭 몸무게에 같이 올라갑니다",
   whoAmITitle:"누구신가요?", whoAmIDesc:"기록에 표시할 이름을 골라주세요. 나중에 설정에서 바꿀 수 있어요.", orTypeName:"직접 입력",
   babyDefaultName:"아기", dDay:"D+",
-  t_feed:"분유", t_diaper:"기저귀", t_bath:"목욕", t_sleep:"수면", t_med:"투약", t_probiotic:"유산균", t_play:"놀이",
+  t_feed:"분유", t_diaper:"기저귀", t_brush:"양치", t_bath:"목욕", t_sleep:"수면", t_med:"투약", t_probiotic:"유산균", t_play:"놀이",
   t_tummy:"터미타임", t_nose:"콧물제거", t_nails:"손톱정리", t_temp:"체온", t_massage:"마사지", t_outing:"외출", t_custom:"기타",
   /* ---- 이유식 ---- */
   t_wean:"이유식",
@@ -5741,7 +5741,7 @@ vi: {
   entNumTpl:"{name}", entKgSync:"Số này cũng lên cân nặng ở tab Mầm",
   whoAmITitle:"Bạn là ai?", whoAmIDesc:"Chọn tên hiển thị trên nhật ký. Bạn có thể đổi sau trong Cài đặt.", orTypeName:"Nhập tên khác",
   babyDefaultName:"Em bé", dDay:"D+",
-  t_feed:"Bú sữa", t_diaper:"Tã", t_bath:"Tắm", t_sleep:"Ngủ", t_med:"Uống thuốc", t_probiotic:"Men vi sinh", t_play:"Chơi",
+  t_feed:"Bú sữa", t_diaper:"Tã", t_brush:"Đánh răng", t_bath:"Tắm", t_sleep:"Ngủ", t_med:"Uống thuốc", t_probiotic:"Men vi sinh", t_play:"Chơi",
   t_tummy:"Nằm sấp", t_nose:"Vệ sinh mũi", t_nails:"Cắt móng", t_temp:"Thân nhiệt", t_massage:"Mát-xa", t_outing:"Ra ngoài", t_custom:"Khác",
   /* ---- Ăn dặm ---- */
   t_wean:"Ăn dặm",
@@ -6073,6 +6073,7 @@ var BUILT_IN = [
   {id:'play',      emoji:'🧸', color:'var(--c-play)'},
   {id:'tummy',     emoji:'🤸', color:'var(--c-tummy)'},
   {id:'massage',   emoji:'💆', color:'var(--c-massage)'},
+  {id:'brush',     emoji:'🪥', color:'#3AB6A0'},
   {id:'bath',      emoji:'🛁', color:'var(--c-bath)'},
   {id:'outing',    emoji:'🚗', color:'var(--c-outing)'},
   {id:'probiotic', emoji:'🧫', color:'var(--c-probiotic)'},
@@ -7531,6 +7532,7 @@ function diaperGlyph(body, band){
 }
 
 var TYPE_ICONS = {
+  brush: '<g transform="rotate(40 12 12)"><rect data-solid x="11" y="1" width="3" height="22" rx="1.5"/><path d="M7 2h4M7 5h4M7 8h4"/></g>',
   /* a bottle: teat, collar, body, measure marks. The first attempt was
      narrow enough to read as an aerosol can. */
   feed: '<path data-solid d="M9.8 5.1V4.2a2.2 2.2 0 0 1 4.4 0v.9"/>' +
@@ -7620,6 +7622,13 @@ function scaleGlyph(body, needle){
     '<path fill="'+needle+'" d="m11 12 3.1-4.8c.3-.5 1-.1.8.4L13.3 12Z"/>';
 }
 var RECORD_COLOR_ICONS = {
+  brush:
+    '<g transform="rotate(42 12 12)"><rect x="6" y=".8" width="6" height="7.5" rx="1.2" fill="#B5DBF2"/>' +
+    '<path fill="#82BDE2" d="M6 2.6h5v1H6zm0 2.8h5v1H6z"/>' +
+    '<rect x="10.5" y="0" width="3.1" height="16" rx="1.55" fill="#82D7C5"/>' +
+    '<rect x="9.6" y="11" width="4.9" height="13" rx="2.45" fill="#57C4B0"/>' +
+    '<rect x="10.6" y="12.4" width="2.9" height="5.2" rx="1.45" fill="#BAEDDE"/></g>' +
+    '<circle cx="5" cy="9" r="1.6" fill="#B5DBF2"/><circle cx="5.9" cy="4.9" r="1" fill="#88C9EA"/>',
   hospital: hospitalGlyph('#DB3C41', '#DB3C41'),
   other: otherGlyph('#E6A04B'),
   weight: scaleGlyph('#73D5BD', '#DA4F4F'),
@@ -7714,6 +7723,7 @@ var RECORD_TIMELINE_ACCENTS = {
   "nose": "#047A97",
   "nails": "#906943",
   "weight": "#057D66",
+  "brush": "#207E70",
   "bath": "#316F9D",
   "outing": "#4D774C",
   "temp": "#B6462C",
@@ -7733,6 +7743,7 @@ var RECORD_DOTS = {
   "nose": "#0DA9CF",
   "nails": "#C69967",
   "weight": "#13B592",
+  "brush": "#3AB6A0",
   "bath": "#549DCE",
   "outing": "#75A66F",
   "temp": "#E9694C",
@@ -7889,6 +7900,9 @@ function allTypesInOrder(){
   var all = BUILT_IN.map(function(b){ return {id:b.id, emoji:b.emoji, color:b.color, label:t('t_'+b.id), isCustom:false}; })
     .concat(readCustomTypes().map(function(c){ return {id:'custom:'+c.id, emoji:c.emoji, color:c.color, label:customTypeName(c), recordIcon:c.recordIcon, isCustom:true}; }));
   var order = readTypeOrderIds();
+  if (order.indexOf('brush') < 0 && order.indexOf('bath') >= 0){
+    order.splice(order.indexOf('bath'), 0, 'brush');
+  }
   if (!order.length) return all;
   var pos = {}; order.forEach(function(id,i){ pos[id]=i; });
   return all.slice().sort(function(x,y){
@@ -13704,7 +13718,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261223zn';
+var BUILD = '20261224a';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
