@@ -3822,6 +3822,8 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wr-reader .wr-title{margin-bottom:12px}
 .wr-reader .wr-cal-head{padding-bottom:5px}
 .wr-reader .wr-cal-row{border:0}
+.wr-cal-row .wr-middle{font-size:11px;line-height:1.25;color:var(--reader-accent);white-space:normal;word-break:keep-all;max-width:100%;text-wrap:balance}
+.wr-reader .wr-list-head small,.wr-day-head small{white-space:normal;min-width:0;word-break:keep-all}
 .wr-cal-row .wr-reader-date{min-height:47px;padding:1px 0 3px;gap:0}
 .wr-reader .wr-test{width:100%;margin-top:2px}
 .wr-reader .wr-test .wi{width:34px;height:34px;max-width:100%}
@@ -13718,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261224a';
+var BUILD = '20261224b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -18326,6 +18328,7 @@ function weanReaderDay(day, firsts) {
   var n = weanDayNo(day), items = firsts.get(day) || [];
   var details = [];
   if (n > 0) details.push(t('wrDayCount').replace('{n}', n));
+  if (weanMiddleDay(day)) details.push(weanMiddleDay(day));
   if (meals.length) details.push(t('wrMeals').replace('{n}', meals.length));
   return '<div class="wr-week">' + week + '</div><div class="wr-day-head care-band">' +
     '<h2>' + esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'long'})) + '</h2>' +
@@ -18336,6 +18339,13 @@ function weanReaderDay(day, firsts) {
       '</span><strong>' + esc(items.map(weanRawName).join(' · ')) + '</strong></div>' : '');
 }
 
+/* 지오의 아침·점심 시작일과 세 끼 전환일. 간식은 끼니 수에서 제외. */
+function weanMiddleDay(ds, compact) {
+  if (ds < '2026-11-30' || ds >= '2027-02-04') return '';
+  var n = (Date.parse(ds) - Date.parse('2026-11-30')) / 86400000 + 1;
+  if (state.lang === 'vi') return (compact ? 'GĐ 2 · ' : 'Giai đoạn 2 · ngày ') + n;
+  return '중기 ' + n + '일차';
+}
 function weanReaderCalendar(month, selected, firsts) {
   var labels = t('weekday_short').map(function(n) { return '<small>' + esc(n) + '</small>'; }).join('');
   var weeks = weanMonthWeeks(month).map(function(week) {
@@ -18346,7 +18356,10 @@ function weanReaderCalendar(month, selected, firsts) {
         return '<span class="wr-test">' + weanIngIcon(id) + '<span>' + esc(weanRawName(id)) + '</span></span>';
       }).join('');
       var more = ids.length > 2 ? '<small>+' + (ids.length - 2) + '</small>' : '';
-      return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + stickers + more, selected, cell.out, label);
+      var stage = cell.out ? '' : weanMiddleDay(cell.ds, true);
+      var badge = stage ? '<small class="wr-middle">' + esc(stage) + '</small>' : '';
+      if (stage) label += ', ' + weanMiddleDay(cell.ds);
+      return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + badge + stickers + more, selected, cell.out, label);
     }).join('') + '</div>';
   }).join('');
   var items = firsts.get(selected) || [];
@@ -18378,7 +18391,7 @@ function weanReaderList(month, firsts) {
       '<button type="button" class="wr-list-head' + (day === today ? ' today' : '') + '" data-wr-day="' + esc(day) +
       '"' + (day === today ? ' aria-current="date"' : '') + '><b>' +
       esc(weanReaderDate(day, {month:'long',day:'numeric',weekday:'short'})) + '</b>' +
-      (n > 0 ? '<small>' + esc(t('wrDayCount').replace('{n}', n)) + '</small>' : '') +
+      (n > 0 ? '<small>' + esc([t('wrDayCount').replace('{n}', n), weanMiddleDay(day)].filter(Boolean).join(' · ')) + '</small>' : '') +
       '<span aria-hidden="true">›</span></button>' +
       meals.map(function(m) { return weanReaderMeal(m, day, items); }).join('') + '</div>';
   }).join('') + '</div>';
