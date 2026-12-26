@@ -13720,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261226a';
+var BUILD = '20261226b';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17515,20 +17515,23 @@ function weanBatch(g, meals){
   meals.forEach(function(m){
     var late=m.ds>='2027-02-04', second=m.ds>='2027-03-10';
     var cooked=m.g-extras.reduce(function(s,r){return s+(r==='laver'?1:9);},0);
-    var scale=cooked/(late?1350:780);
-    rice+=scale*(second?230:late?220:130);
-    mixed+=scale*(second?40:late?35:15);
-    water+=scale*(late?1000:800);
-    meat+=late?20:55/3;
-    greens+=late?cooked*60/450:cooked*55/390;
+    // 세 끼분 기준. 토핑 큐브가 있는 중기는 죽 안의 채소만 별도로 계산한다.
+    var scale=cooked/(second?480:late?450:420);
+    var cubes=m.ds<'2027-01-10' && m.topped;
+    rice+=scale*(second?75:70);
+    mixed+=scale*(second?13:late?11:8);
+    water+=cooked/(late?1350:780)*(late?1000:800);
+    meat+=50/3;
+    greens+=cubes?cooked*55/390:scale*(second?100:late?90:80);
     total+=cooked;
   });
   var out=[];
   function put(id,n,unit){out.push({raw:id,qty:Math.round(n*10)/10,unit:unit||'g'});}
   put('r_rice',rice); put(grain[0],mixed); put(main[0],Math.max(meat,15*meals.length));
+  var accent=veg.length>1 && veg.find(function(r){return ['seaweed','greenonion','chives'].indexOf(r)>=0;});
+  var accentG=accent==='seaweed'?Math.min(greens*0.2,total*11/390):greens*0.15;
   veg.forEach(function(r){
-    var ratio=veg.indexOf('seaweed')>=0 && veg.length>1?(r==='seaweed'?0.2:0.8/(veg.length-1)):1/veg.length;
-    put(r,greens*ratio);
+    put(r,!accent?greens/veg.length:r===accent?accentG:(greens-accentG)/(veg.length-1));
   });
   extras.forEach(function(r){put(r,meals.length*(r==='cheese'?9:1),r==='quailegg'?'ea':'g');});
   return {recipe:out,water:Math.round(water),total:total,main:main[0],extras:extras};
@@ -17561,7 +17564,7 @@ function weanShopCalcRange(end){
         var g = weanIng(x.ing);
         if (!g || !g.isBase) return;
         if (!pot[x.ing]){ pot[x.ing] = []; potOrder.push(x.ing); }
-        pot[x.ing].push({ ds: ds, name: m.name || '', g: Number(x.g) || 0 });
+        pot[x.ing].push({ ds: ds, topped: !!(m.tops && m.tops.length), name: m.name || '', g: Number(x.g) || 0 });
       });
       if (ds > end) return;
       (m.tops || []).forEach(function(x){
