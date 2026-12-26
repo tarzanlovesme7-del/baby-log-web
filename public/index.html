@@ -13720,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261226c';
+var BUILD = '20261226d';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17526,7 +17526,7 @@ function weanBatch(g, meals){
     water+=cooked/(late?1350:780)*(late?1000:800);
     meat+=50/3;
     greens+=cubes?cooked*55/390:scale*(second?100:late?90:80);
-    total+=cooked;
+    total+=cooked+(extras.indexOf('egg')>=0?weanFinishG('egg'):0);
   });
   var out=[];
   function put(id,n,unit){out.push({raw:id,qty:Math.round(n*10)/10,unit:unit||'g'});}
@@ -17547,13 +17547,17 @@ function weanBatchInfo(pt){
   if(!pt.batch) return '';
   var vi=state.lang==='vi', b=pt.batch, first=pt.meals[0].ds;
   var stage=first<'2027-02-04'?(vi?'Cháo':'중기 5배죽'):(vi?'Cơm nát':'후기 진밥');
-  var names=b.extras.map(function(r){
-    var prep = r==='egg' ? (vi?' luộc chín, nghiền':' 완숙 으깸') :
+  var names=b.extras.filter(function(r){return r!=='egg';}).map(function(r){
+    var prep =
       r==='pea'||r==='lentil' ? (vi?' nấu mềm, nghiền':' 푹 익혀 으깸') :
       r==='avocado' ? (vi?' chín nghiền':' 으깸') : '';
     return weanRawName(r)+prep+' '+weanFinishG(r)+'g'+(vi?'/bữa':'씩');
   });
   var garnish=names.length?(vi?' · Thêm khi ăn: ':' · 먹기 직전 추가 ')+names.join(', '):'';
+  if(b.extras.indexOf('egg')>=0){
+    var grams=pt.meals.length*weanFinishG('egg');
+    garnish+=vi?' · Đánh tan cả lòng đỏ và lòng trắng, cân '+grams+'g (10g/bữa). Khi gần chín, rót từ từ, khuấy đều để trứng không vón cục. Nấu chín kỹ rồi chia phần.':' · 전란을 곱게 풀어 '+grams+'g(한 끼 10g)만 계량해요. 거의 다 익으면 조금씩 부으며 덩어리 없이 저어 속까지 완전히 익힌 뒤 소분해요.';
+  }
   if(b.main==='salmon') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
   if(b.extras.some(function(r){return r==='pea'||r==='lentil';}))
     garnish+=vi?' · Lần đầu thử riêng một ít, nếu bé ăn được mới trộn thêm':' · 첫날은 따로 소량부터, 잘 먹으면 섞기';
