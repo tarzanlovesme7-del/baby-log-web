@@ -13720,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261226e';
+var BUILD = '20261226f';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -16838,8 +16838,8 @@ var WEAN_REACT = ['none', 'rash', 'diarrhea', 'vomit', 'other'];
 var WEAN_UNITS = ['g', 'ea', 'tbsp'];
 /* 새 재료는 사흘 지켜본다 */
 var WEAN_WATCH_DAYS = 3;
-/* 냉동 큐브는 2주가 한계 */
-var WEAN_CUBE_DAYS = 14;
+/* 냉동 큐브 재고 알림은 제조일 기준 30일 */
+var WEAN_CUBE_DAYS = 30;
 /* 사흘 남으면 '임박' — 주말에 한 주치를 만드니 사흘이면 그 주 안에 쓴다 */
 var WEAN_CUBE_SOON = 3;
 /* 칸 막대는 열여섯 칸까지 긋는다 — 한 번에 만드는 양이 열두 칸쯤이라
@@ -17526,7 +17526,7 @@ function weanBatch(g, meals){
     water+=cooked/(late?1350:780)*(late?1000:800);
     meat+=50/3;
     greens+=cubes?cooked*55/390:scale*(second?100:late?90:80);
-    total+=cooked+(extras.indexOf('egg')>=0?weanFinishG('egg'):0);
+    total+=cooked+extras.reduce(function(n,r){return n+(['egg','avocado'].indexOf(r)>=0?weanFinishG(r):0);},0);
   });
   var out=[];
   function put(id,n,unit){out.push({raw:id,qty:Math.round(n*10)/10,unit:unit||'g'});}
@@ -17547,10 +17547,10 @@ function weanBatchInfo(pt){
   if(!pt.batch) return '';
   var vi=state.lang==='vi', b=pt.batch, first=pt.meals[0].ds;
   var stage=first<'2027-02-04'?(vi?'Cháo':'중기 5배죽'):(vi?'Cơm nát':'후기 진밥');
-  var names=b.extras.filter(function(r){return r!=='egg';}).map(function(r){
+  var names=b.extras.filter(function(r){return r!=='egg' && r!=='avocado';}).map(function(r){
     var prep =
       r==='pea'||r==='lentil' ? (vi?' nấu mềm, nghiền':' 푹 익혀 으깸') :
-      r==='avocado' ? (vi?' chín nghiền':' 으깸') : '';
+      '';
     return weanRawName(r)+prep+' '+weanFinishG(r)+'g'+(vi?'/bữa':'씩');
   });
   var garnish=names.length?(vi?' · Thêm khi ăn: ':' · 먹기 직전 추가 ')+names.join(', '):'';
@@ -17558,6 +17558,8 @@ function weanBatchInfo(pt){
     var grams=pt.meals.length*weanFinishG('egg');
     garnish+=vi?' · Đánh tan cả lòng đỏ và lòng trắng, cân '+grams+'g (10g/bữa). Khi gần chín, rót từ từ, khuấy đều để trứng không vón cục. Nấu chín kỹ rồi chia phần.':' · 전란을 곱게 풀어 '+grams+'g(한 끼 10g)만 계량해요. 거의 다 익으면 조금씩 부으며 덩어리 없이 저어 속까지 완전히 익힌 뒤 소분해요.';
   }
+  if(b.extras.indexOf('avocado')>=0) garnish+=vi?' · Nghiền nhuyễn 10g bơ chín mỗi phần, khuấy đều vào cháo ở cuối bước nấu.':' · 한 끼당 잘 익은 아보카도 10g을 곱게 으깨 조리 마지막에 죽에 섞어요.';
+  if(b.recipe.some(function(r){return r.raw==='corn';})) garnish+=vi?' · Nấu mềm, xay nhuyễn và rây bắp, trộn vào cháo. Không để nguyên hạt.':' · 옥수수는 푹 익혀 곱게 갈고 체에 내려 알갱이 없이 죽에 섞어요.';
   if(b.main==='salmon') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
   if(b.extras.some(function(r){return r==='pea'||r==='lentil';}))
     garnish+=vi?' · Lần đầu thử riêng một ít, nếu bé ăn được mới trộn thêm':' · 첫날은 따로 소량부터, 잘 먹으면 섞기';
@@ -17637,7 +17639,7 @@ function weanShopCalcRange(end){
 /* ---- 냉동 큐브 ----
    만든 날마다 한 덩어리다. 한 재료에 한 줄만 두면 9/28에 만든 여덟 칸과
    9/30에 만든 열 칸이 합쳐지고 만든 날이 나중 것으로 덮여서, 9/28 것이
-   2주를 넘겨도 아무 말이 없다. 먹일 때는 오래된 덩어리부터 빠진다. */
+   30일을 넘겨도 아무 말이 없다. 먹일 때는 오래된 덩어리부터 빠진다. */
 function weanCubesOf(ing){
   return weanCubes().filter(function(c){ return c.ing === ing; })
     .sort(function(a, b){ return String(a.madeOn||'') < String(b.madeOn||'') ? -1 : 1; });
