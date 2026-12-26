@@ -13720,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261226f';
+var BUILD = '20261226g';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17516,7 +17516,7 @@ function weanBatch(g, meals){
   if(main.length!==1 || grain.length!==1 || raw.indexOf('r_rice')<0 || !veg.length) return null;
   var rice=0, mixed=0, water=0, meat=0, greens=0, total=0;
   meals.forEach(function(m){
-    var late=m.ds>='2027-02-04', second=m.ds>='2027-03-10';
+    var late=m.ds>='2027-02-03', second=m.ds>='2027-03-10';
     var cooked=m.g-extras.reduce(function(s,r){return s+weanFinishG(r);},0);
     // 세 끼분 기준. 토핑 큐브가 있는 중기는 죽 안의 채소만 별도로 계산한다.
     var scale=cooked/(second?480:late?450:420);
@@ -17543,10 +17543,25 @@ function weanBatch(g, meals){
   });
   return {recipe:out,water:Math.round(water),total:total,main:main[0],extras:extras};
 }
+function weanThreeDayBatch(g,meals){
+  if(!g.portionGroup) return weanBatch(g,meals);
+  var b=weanBatch(g,meals);
+  var n=meals.length, add={};
+  meals.forEach(function(m){if(m.fold)add[m.fold]=(add[m.fold]||0)+10;});
+  if(g.stockVeg){
+    var others=b.recipe.slice(3).filter(function(r){return r.raw!==g.stockVeg;});
+    b.recipe.slice(3).forEach(function(r){
+      if(r.raw===g.stockVeg){r.qty=n*20;r.stock=true;}
+      else r.qty=Math.round(n*10*10/others.length)/10;
+    });
+  }
+  Object.keys(add).forEach(function(r){b.recipe.push({raw:r,qty:add[r],unit:'g'});});
+  return b;
+}
 function weanBatchInfo(pt){
   if(!pt.batch) return '';
   var vi=state.lang==='vi', b=pt.batch, first=pt.meals[0].ds;
-  var stage=first<'2027-02-04'?(vi?'Cháo':'중기 5배죽'):(vi?'Cơm nát':'후기 진밥');
+  var stage=first<'2027-02-03'?(vi?'Cháo':'중기 5배죽'):(vi?'Cơm nát':'후기 진밥');
   var names=b.extras.filter(function(r){return r!=='egg' && r!=='avocado';}).map(function(r){
     var prep =
       r==='pea'||r==='lentil' ? (vi?' nấu mềm, nghiền':' 푹 익혀 으깸') :
@@ -17560,6 +17575,16 @@ function weanBatchInfo(pt){
   }
   if(b.extras.indexOf('avocado')>=0) garnish+=vi?' · Nghiền nhuyễn 10g bơ chín mỗi phần, khuấy đều vào cháo ở cuối bước nấu.':' · 한 끼당 잘 익은 아보카도 10g을 곱게 으깨 조리 마지막에 죽에 섞어요.';
   if(b.recipe.some(function(r){return r.raw==='corn';})) garnish+=vi?' · Nấu mềm, xay nhuyễn và rây bắp, trộn vào cháo. Không để nguyên hạt.':' · 옥수수는 푹 익혀 곱게 갈고 체에 내려 알갱이 없이 죽에 섞어요.';
+  b.recipe.forEach(function(r){
+    if(r.stock)garnish+=' · '+weanRawName(r.raw)+(vi?' dùng viên có sẵn 20g/phần, trộn khi hâm. Không cấp đông lại.':' 재고 큐브 20g씩 포함. 데울 때 섞고 재냉동하지 않기.');
+  });
+  pt.meals.forEach(function(m){
+    if(!m.fold)return;
+    var before=m.g-10-(b.recipe.some(function(r){return r.stock;})?20:0);
+    var when=Number(m.ds.slice(5,7))+'/'+Number(m.ds.slice(8));
+    var prep=m.fold==='avocado'?(vi?'nghiền mịn':'곱게 으깨'):(vi?'nấu chín và xay nhuyễn':'익혀 갈아');
+    garnish+=' · '+(vi?Number(m.ds.slice(8))+'/'+Number(m.ds.slice(5,7)):when)+' '+weanRawName(m.fold)+' 10g '+prep+(vi?', trộn riêng vào '+before+'g cháo':' 해당 분량 '+before+'g에만 섞기');
+  });
   if(b.main==='salmon') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
   if(b.extras.some(function(r){return r==='pea'||r==='lentil';}))
     garnish+=vi?' · Lần đầu thử riêng một ít, nếu bé ăn được mới trộn thêm':' · 첫날은 따로 소량부터, 잘 먹으면 섞기';
@@ -17584,8 +17609,8 @@ function weanShopCalcRange(end){
       (m.base || []).forEach(function(x){
         var g = weanIng(x.ing);
         if (!g || !g.isBase) return;
-        if (!pot[x.ing]){ pot[x.ing] = []; potOrder.push(x.ing); }
-        pot[x.ing].push({ ds: ds, topped: !!(m.tops && m.tops.length), name: m.name || '', g: Number(x.g) || 0 });
+        var group=g.portionGroup||x.ing; if (!pot[group]){ pot[group]=[]; potOrder.push(group); }
+        pot[group].push({ fold:g.portionMix, ds: ds, topped: !!(m.tops && m.tops.length), name: m.name || '', g: Number(x.g) || 0 });
       });
       if (ds > end) return;
       (m.tops || []).forEach(function(x){
@@ -17610,10 +17635,11 @@ function weanShopCalcRange(end){
     for (var i = 0; i < meals.length; i += WEAN_POT_MEALS){
       var chunk = meals.slice(i, i + WEAN_POT_MEALS);
       if (chunk[0].ds > end) break;
-      var batch = weanBatch(weanIng(pid), chunk);
+      var batch = weanThreeDayBatch(weanIng(pid), chunk);
       var recipe = batch ? batch.recipe : weanPotRecipe(weanIng(pid));
       res.pots.push({ ing: pid, meals: chunk, batch: batch, recipe: recipe, past: chunk[chunk.length - 1].ds > end });
       recipe.forEach(function(r){
+        if(r.stock)return;
         if (/^r_/.test(r.raw)) add(res.pantry, r.raw, r.qty, r.unit);
         else add(res.buy, r.raw, r.qty, r.unit);
       });
@@ -18406,7 +18432,7 @@ function weanReaderDay(day, firsts) {
 
 /* 지오의 아침·점심 시작일과 세 끼 전환일. 간식은 끼니 수에서 제외. */
 function weanMiddleDay(ds, compact) {
-  if (ds < '2026-11-30' || ds >= '2027-02-04') return '';
+  if (ds < '2026-11-30' || ds >= '2027-02-03') return '';
   var n = (Date.parse(ds) - Date.parse('2026-11-30')) / 86400000 + 1;
   if (state.lang === 'vi') return (compact ? 'GĐ 2 · ' : 'Giai đoạn 2 · ngày ') + n;
   return '중기 ' + n + '일차';
