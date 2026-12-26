@@ -13720,7 +13720,7 @@ function setPageSummary(key){
 /* 어느 날 올린 것을 보고 있는지. 고친 것이 폰에 닿았는지를 두고 말이
    엇갈린 적이 있어서(2026-10-21 이유식 스크롤) 설정 맨 아래에 적어 둔다.
    올릴 때마다 이 줄 하나만 고치면 된다. */
-var BUILD = '20261226b';
+var BUILD = '20261226c';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
@@ -17503,18 +17503,21 @@ function weanPotRecipe(g){
   veg.forEach(function(r){ out.push({ raw: r, qty: vg, unit: 'g' }); });
   return out;
 }
+function weanFinishG(r){
+  return {laver:1,cheese:9,quailegg:9,egg:10,avocado:10,pea:5,lentil:5}[r] || 0;
+}
 function weanBatch(g, meals){
   var raw = g.raw || [], main = raw.filter(function(r){
-    return ['beef','chicken','pork','cod','tilapia','fish','shrimp','squid','octopus'].indexOf(r)>=0;
+    return ['beef','chicken','pork','salmon','cod','tilapia','fish','shrimp','squid','octopus'].indexOf(r)>=0;
   });
   var grain = raw.filter(function(r){return /^r_/.test(r) && r!=='r_rice';});
-  var extras = raw.filter(function(r){return ['cheese','quailegg','laver'].indexOf(r)>=0;});
+  var extras = raw.filter(function(r){return weanFinishG(r)>0;});
   var veg = raw.filter(function(r){return !/^r_/.test(r) && main.indexOf(r)<0 && extras.indexOf(r)<0;});
   if(main.length!==1 || grain.length!==1 || raw.indexOf('r_rice')<0 || !veg.length) return null;
   var rice=0, mixed=0, water=0, meat=0, greens=0, total=0;
   meals.forEach(function(m){
     var late=m.ds>='2027-02-04', second=m.ds>='2027-03-10';
-    var cooked=m.g-extras.reduce(function(s,r){return s+(r==='laver'?1:9);},0);
+    var cooked=m.g-extras.reduce(function(s,r){return s+weanFinishG(r);},0);
     // 세 끼분 기준. 토핑 큐브가 있는 중기는 죽 안의 채소만 별도로 계산한다.
     var scale=cooked/(second?480:late?450:420);
     var cubes=m.ds<'2027-01-10' && m.topped;
@@ -17533,15 +17536,27 @@ function weanBatch(g, meals){
   veg.forEach(function(r){
     put(r,!accent?greens/veg.length:r===accent?accentG:(greens-accentG)/(veg.length-1));
   });
-  extras.forEach(function(r){put(r,meals.length*(r==='cheese'?9:1),r==='quailegg'?'ea':'g');});
+  extras.forEach(function(r){
+    if(r==='egg') put(r,Math.ceil(meals.length*weanFinishG(r)/45),'ea');
+    else if(r==='quailegg') put(r,meals.length,'ea');
+    else put(r,meals.length*weanFinishG(r));
+  });
   return {recipe:out,water:Math.round(water),total:total,main:main[0],extras:extras};
 }
 function weanBatchInfo(pt){
   if(!pt.batch) return '';
   var vi=state.lang==='vi', b=pt.batch, first=pt.meals[0].ds;
   var stage=first<'2027-02-04'?(vi?'Cháo':'중기 5배죽'):(vi?'Cơm nát':'후기 진밥');
-  var names=b.extras.map(function(r){ return weanRawName(r); });
+  var names=b.extras.map(function(r){
+    var prep = r==='egg' ? (vi?' luộc chín, nghiền':' 완숙 으깸') :
+      r==='pea'||r==='lentil' ? (vi?' nấu mềm, nghiền':' 푹 익혀 으깸') :
+      r==='avocado' ? (vi?' chín nghiền':' 으깸') : '';
+    return weanRawName(r)+prep+' '+weanFinishG(r)+'g'+(vi?'/bữa':'씩');
+  });
   var garnish=names.length?(vi?' · Thêm khi ăn: ':' · 먹기 직전 추가 ')+names.join(', '):'';
+  if(b.main==='salmon') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
+  if(b.extras.some(function(r){return r==='pea'||r==='lentil';}))
+    garnish+=vi?' · Lần đầu thử riêng một ít, nếu bé ăn được mới trộn thêm':' · 첫날은 따로 소량부터, 잘 먹으면 섞기';
   return '<div class="wn-pot-r">'+esc(stage+(vi?' · Nước khoảng ':' · 물 약 ')+b.water+'mL'+
     (vi?' · Nấu được ':' · 완성 ')+b.total+'g'+garnish)+'</div>';
 }
@@ -18878,7 +18893,7 @@ function weanShopHtml(){
       html += '<div class="wn-pot">' +
         '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanDisplayName(pt.ing)) + '</b></div>' +
         '<div class="wn-pot-r">' + pt.recipe.filter(function(r){ return r.qty > 0; }).map(function(r){
-          return '<span>' + esc(weanRawName(r.raw) + (r.raw === 'seaweed' ? (state.lang === 'vi' ? ' (đã ngâm)' : '(불린 후)') : '') + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
+          return '<span>' + esc(weanRawName(r.raw) + (r.raw==='lentil'||r.raw==='pea' ? (state.lang==='vi'?' (đã nấu)':'(익힌 후)') : '') + (r.raw === 'seaweed' ? (state.lang === 'vi' ? ' (đã ngâm)' : '(불린 후)') : '') + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
         }).join('<i aria-hidden="true">·</i>') + '</div>' +
         weanBatchInfo(pt) + '<div class="wn-pot-m">' + pt.meals.map(function(m){
           return '<span' + (m.ds > end ? ' class="past"' : '') + '>' + esc(md(m.ds) + ' ' + weanMealName(m.name) + ' ' + m.g + 'g') + '</span>';
@@ -18994,7 +19009,7 @@ function weanMakeHtml(){
       html += '<div class="wn-pot">' +
         '<div class="wn-pot-h">' + weanIngIcon(pt.ing, 'wi-sm wi-lead') + '<b>' + esc(weanDisplayName(pt.ing)) + '</b></div>' +
         '<div class="wn-pot-r">' + pt.recipe.filter(function(r){ return r.qty > 0; }).map(function(r){
-          return '<span>' + esc(weanRawName(r.raw) + (r.raw === 'seaweed' ? (state.lang === 'vi' ? ' (đã ngâm)' : '(불린 후)') : '') + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
+          return '<span>' + esc(weanRawName(r.raw) + (r.raw==='lentil'||r.raw==='pea' ? (state.lang==='vi'?' (đã nấu)':'(익힌 후)') : '') + (r.raw === 'seaweed' ? (state.lang === 'vi' ? ' (đã ngâm)' : '(불린 후)') : '') + ' ' + weanShopAmt(r.qty, r.unit)) + '</span>';
         }).join('<i aria-hidden="true">·</i>') + '</div>' +
         weanBatchInfo(pt) + '<div class="wn-pot-m">' + pt.meals.map(function(m){
           return '<span' + (m.ds > end ? ' class="past"' : '') + '>' + esc(md(m.ds) + ' ' + weanMealName(m.name) + ' ' + m.g + 'g') + '</span>';
