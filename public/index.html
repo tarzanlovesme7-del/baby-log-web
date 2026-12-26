@@ -17508,7 +17508,7 @@ function weanFinishG(r){
 }
 function weanBatch(g, meals){
   var raw = g.raw || [], main = raw.filter(function(r){
-    return ['beef','chicken','pork','salmon','cod','tilapia','fish','shrimp','squid','octopus'].indexOf(r)>=0;
+    return ['beef','chicken','pork','salmon','cod','tilapia','fish','flounder','shrimp','squid','octopus'].indexOf(r)>=0;
   });
   var grain = raw.filter(function(r){return /^r_/.test(r) && r!=='r_rice';});
   var extras = raw.filter(function(r){return weanFinishG(r)>0;});
@@ -17599,7 +17599,7 @@ function weanBatchInfo(pt){
     var prep=m.fold==='avocado'?(vi?'nghiền mịn':'곱게 으깨'):(vi?'nấu chín và xay nhuyễn':'익혀 갈아');
     garnish+=' · '+(vi?Number(m.ds.slice(8))+'/'+Number(m.ds.slice(5,7)):when)+' '+weanRawName(m.fold)+' 10g '+prep+(vi?', trộn riêng vào '+before+'g cháo':' 해당 분량 '+before+'g에만 섞기');
   });
-  if(b.main==='salmon') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
+  if(b.main==='salmon'||b.main==='flounder') garnish+=vi?' · Bỏ xương, nấu chín kỹ':' · 가시 제거 후 완전히 익히기';
   if(b.extras.some(function(r){return r==='pea'||r==='lentil';}))
     garnish+=vi?' · Lần đầu thử riêng một ít, nếu bé ăn được mới trộn thêm':' · 첫날은 따로 소량부터, 잘 먹으면 섞기';
   return '<div class="wn-pot-r">'+esc(stage+(vi?' · Nước khoảng ':' · 물 약 ')+b.water+'mL'+
