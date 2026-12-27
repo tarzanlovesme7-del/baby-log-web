@@ -602,9 +602,16 @@
   #memo-open-btn{padding-block:8px; background:color-mix(in srgb, var(--memo-bg) 65%, var(--surface));}
   #stool-notice{
     display:flex; align-items:center; gap:8px; margin:0 -16px; padding:10px 18px;
-    font-size:14px; font-weight:530; color:var(--memo-fg);
-    background:color-mix(in srgb, #ff9f59 17%, var(--surface));
+    font-size:14px; font-weight:530; color:#386343;
+    background:#EAF6E4;
   }
+  #stool-notice .dash-icon{filter:brightness(.75) saturate(1.65)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) #stool-notice{background:#23392C;color:#C5EBBB}
+    :root:not([data-theme="light"]) #stool-notice .dash-icon{filter:none}
+  }
+  :root[data-theme="dark"] #stool-notice{background:#23392C;color:#C5EBBB}
+  :root[data-theme="dark"] #stool-notice .dash-icon{filter:none}
   .dash4{
     display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
     margin:0 -16px; padding:17px 9px 16px;
