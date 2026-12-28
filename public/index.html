@@ -4276,6 +4276,8 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-dialog h3{font-size:17px;margin:0 0 14px}
 #pk-dialog label{display:block;color:var(--muted);font-size:13px;margin:10px 0}
 #pk-dialog input{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--band);padding:11px;border:0;border-radius:10px;margin-top:4px}
+#pk-dialog #pk-auto{display:block;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5}
+#pk-dialog input[name=labelText]{box-sizing:border-box;border:1px solid var(--muted-2);background:var(--surface-2)}
 #pk-dialog footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:14px;margin-top:16px}
 #pk-dialog [data-delete]{margin-right:auto;color:var(--ev-rose-fg)}
 #pk-dialog [type=submit]{background:var(--sky-pale);color:var(--sky-ink);border-radius:12px;font-weight:650;padding:0 16px}
@@ -4713,8 +4715,8 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
         <dialog id="pk-dialog" aria-labelledby="pk-title"><form>
           <h3 id="pk-title"></h3>
-          <label>한국어<input name="ko" maxlength="160" autocomplete="off"></label>
-          <label>Tiếng Việt<input name="vi" maxlength="160" autocomplete="off"></label>
+          <input name="labelText" aria-labelledby="pk-title" maxlength="160" autocomplete="off" required>
+          <small id="pk-auto"></small>
           <footer><button type="button" data-delete></button><button type="button" data-cancel></button><button type="submit"></button></footer>
         </form></dialog>
       </div>
@@ -9068,7 +9070,53 @@ function pkDone(row){return pkPending.has(row.id)?pkPending.get(row.id):row.done
 function pkCount(items){return items.filter(pkDone).length+' / '+items.length;}
 var pkSelected='kr2701';
 function pkGroups(){return [{id:'kr2701',ko:'🇰🇷 한국 방문',vi:'🇰🇷 Chuyến đi Hàn Quốc'}].concat(appState.checklistGroups||[]);}
+/* Save in the writer's language first. Replay missing labels through the
+   same translator as notes, with a compare-and-set on both stored labels. */
+var pkTranslating=false,pkRetryAfter=new Map(),pkRetryTimer;
+function pkTranslationRows(){
+  var rows=[];
+  (appState.checklistGroups||[]).forEach(function(row){rows.push({row:row,type:'changeChecklistGroup'});});
+  (appState.checklists||[]).forEach(function(row){rows.push({row:row,type:'changeChecklist'});});
+  (appState.krPacking27||[]).concat(appState.checklists||[]).forEach(function(g){
+    (g.items||[]).forEach(function(row){rows.push({row:row,type:'changeTripItem',group:g.id});});
+  });
+  return rows;
+}
+function pkTranslateMissing(){
+  if(pkTranslating||!state.author||navigator.onLine===false||outbox.length)return;
+  clearTimeout(pkRetryTimer);
+  var now=Date.now(),next=Infinity;
+  var job=pkTranslationRows().find(function(j){
+    if(!j.row.id||!!j.row.ko===!!j.row.vi)return false;
+    var wait=pkRetryAfter.get(j.row.id)||0;
+    if(wait>now){next=Math.min(next,wait);return false;}
+    return true;
+  });
+  if(!job){
+    if(isFinite(next))pkRetryTimer=setTimeout(pkTranslateMissing,Math.max(100,next-now));
+    return;
+  }
+  var id=job.row.id,ko=job.row.ko,vi=job.row.vi,target=ko?'vi':'ko';
+  pkTranslating=true;
+  Promise.resolve().then(function(){return apiTranslate(ko||vi,target);}).then(function(result){
+    var value=String(result||'').trim();
+    if(!value)throw Error('Empty translation');
+    var fresh=pkTranslationRows().find(function(j){return j.type===job.type&&j.group===job.group&&j.row.id===id;});
+    if(!fresh||fresh.row.ko!==ko||fresh.row.vi!==vi)return;
+    return apiMutate(job.type,{op:job.group?'edit':'rename',group:job.group,id:id,
+      oldKo:ko,oldVi:vi,ko:ko||value,vi:vi||value});
+  }).then(function(){pkRetryAfter.delete(id);},function(){
+    pkRetryAfter.set(id,Date.now()+60000);
+  }).finally(function(){pkTranslating=false;pkRetryTimer=setTimeout(pkTranslateMissing,300);});
+}
+function pkSetLabel(p,value,lang){
+  var source=detectLang(value);
+  if(source!=='ko'&&source!=='vi')source=lang;
+  p.ko=source==='ko'?value:'';
+  p.vi=source==='vi'?value:'';
+}
 function renderPacking(){
+  pkTranslateMissing();
   var groups=pkGroups(),active=groups.find(function(g){return g.id===pkSelected;})||groups[0];
   pkSelected=active.id;
   var kr=pkSelected==='kr2701',hide=document.getElementById('pk-hide').checked;
@@ -9151,17 +9199,22 @@ function pkSave(p,isList,isGroup){
 }
 function pkEdit(group,row,isList,isGroup){
   var modal=document.getElementById('pk-dialog'), f=modal.querySelector('form');
-  var del=f.querySelector('[data-delete]'),ko=f.elements.ko,vi=f.elements.vi;
+  var del=f.querySelector('[data-delete]'),first=f.elements.labelText,lang=state.lang;
   f.querySelector('h3').textContent=isGroup?(row?pkText('그룹 수정','Sửa nhóm'):pkText('새 그룹','Tạo nhóm')):isList?(row?pkText('목록 수정','Sửa danh sách'):pkText('새 체크리스트','Tạo danh sách')):row?pkText('항목 수정','Sửa mục'):pkText('항목 추가','Thêm mục');
-  ko.value=row?row.ko:'';vi.value=row?row.vi:'';
-  var first=state.lang==='vi'?vi:ko,second=first===ko?vi:ko;
-  f.insertBefore(first.parentElement,second.parentElement);
-  ko.setCustomValidity('');vi.setCustomValidity('');
-  ko.oninput=vi.oninput=function(){first.setCustomValidity('');};
+  function currentLabels(){
+    var fresh=pkTranslationRows().find(function(j){return j.row.id===row.id;});
+    if(fresh&&((!row.vi&&fresh.row.ko===row.ko)||(!row.ko&&fresh.row.vi===row.vi)))return fresh.row;
+    return row;
+  }
+  var initial=row?pkLabel(row):'';
+  first.value=initial;first.setCustomValidity('');
+  first.placeholder=isGroup?pkText('그룹 이름','Tên nhóm'):isList?pkText('목록 이름','Tên danh sách'):pkText('항목 이름','Tên mục');
+  first.oninput=function(){first.setCustomValidity('');};
+  f.querySelector('#pk-auto').textContent=pkText('베트남어로 자동 번역돼요.','Tự động dịch sang tiếng Hàn.');
   del.hidden=!row||(isGroup?(appState.checklists||[]).some(function(x){return x.groupId===row.id;}):!!(isList&&row.items.length));del.textContent=pkText('삭제','Xóa');
   del.onclick=function(){
     if(row&&confirm(pkLabel(row)+'\n'+(isGroup?pkText('빈 그룹을 삭제할까요?','Xóa nhóm trống?'):isList?pkText('빈 목록을 삭제할까요?','Xóa danh sách trống?'):pkText('이 항목을 삭제할까요?','Xóa mục này?')))){
-      modal.close();pkSave({op:'remove',group:group&&group.id,id:row.id,oldKo:row.ko,oldVi:row.vi},isList,isGroup);
+      modal.close();pkSave({op:'remove',group:group&&group.id,id:row.id,oldKo:currentLabels().ko,oldVi:currentLabels().vi},isList,isGroup);
     }
   };
   var cancel=f.querySelector('[data-cancel]');
@@ -9169,16 +9222,20 @@ function pkEdit(group,row,isList,isGroup){
   f.querySelector('[type=submit]').textContent=pkText('저장','Lưu');
   f.onsubmit=function(ev){
     ev.preventDefault();
-    if(!ko.value.trim()&&!vi.value.trim()){
+    var value=first.value.trim();
+    if(!value){
       first.setCustomValidity(pkText('항목을 입력해 주세요.','Hãy nhập tên mục.'));first.reportValidity();return;
     }
-    var p={groupId:pkSelected,op:(isList||isGroup)?(row?'rename':'create'):(row?'edit':'add'),group:group&&group.id,ko:ko.value.trim(),vi:vi.value.trim()};
-    if(row){p.id=row.id;p.oldKo=row.ko;p.oldVi=row.vi;}
+    var p={groupId:pkSelected,op:(isList||isGroup)?(row?'rename':'create'):(row?'edit':'add'),group:group&&group.id};
+    if(row&&value===initial.trim()){modal.close();return;}
+    pkSetLabel(p,value,lang);
+    if(row){var latest=currentLabels();p.id=row.id;p.oldKo=latest.ko;p.oldVi=latest.vi;}
     modal.close();pkSave(p,isList,isGroup);
   };
   modal.showModal();first.focus();
 }
 function wirePacking(){
+  window.addEventListener('online',pkTranslateMissing);
   var box=document.getElementById('pk-root');
   document.getElementById('pk-create').onclick=function(){pkEdit(null,null,true);};
   document.getElementById('pk-hide').onchange=renderPacking;
@@ -17538,6 +17595,7 @@ if (typeof ResizeObserver === 'function'){
 }
 
 function renderAll(){
+  if(pkRetryAfter)pkTranslateMissing();
   applyI18n();
   syncSettingsAccess();
   syncPayTabAccess();    /* 프로필이 바뀌면 급여 탭이 서거나 사라진다 */
