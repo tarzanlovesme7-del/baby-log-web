@@ -4080,8 +4080,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 </style>
 <style>
-#trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:var(--ev-sky-bg);color:var(--ev-sky-fg);font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
-#trip-link svg{width:21px;height:21px;flex:none}
+#trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:#DDF3FF;color:#165C7D;font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
+#trip-link i{font-style:normal;font-size:18px;line-height:1;flex:none}
+:root[data-theme="dark"] #trip-link{background:#163B50;color:#BBE8FF}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #trip-link{background:#163B50;color:#BBE8FF}}
 #trip-link small{margin-left:auto;font-size:13px;font-weight:550;white-space:nowrap}
 #trip-link b{font-size:21px;line-height:1}
 #trip-link[hidden],#trip-info[hidden],#month-agenda[hidden]{display:none}
@@ -4164,6 +4166,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
   <!-- ============ TAB: RECORD ============ -->
   <section class="panel" id="tab-record" data-tab-panel>
+    <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><i aria-hidden="true">✈️</i><span></span><small></small><b aria-hidden="true">›</b></button>
 
     <button type="button" class="announce-row" id="memo-open-btn" hidden>
       <span class="a-emoji">📝</span>
@@ -4179,7 +4182,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </button>
 
     <div class="dash4" id="dash4"></div>
-    <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="9" cy="15" r="2" fill="currentColor"/></svg><span></span><small></small><b aria-hidden="true">›</b></button>
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
       <!-- 아침 출근 도장. 내니 폰에서만, 06:00~08:00에만, 기록 화면 맨 위에.
