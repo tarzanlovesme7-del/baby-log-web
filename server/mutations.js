@@ -524,6 +524,15 @@ function syncEntryWeight(state, entry, payload) {
    얹을 때 쓴다(public/index.html 의 overlayPending). 그 문서는 방금 파싱한
    폰의 것이라 복사할 이유가 없고, 76만 바이트를 쓰기마다 복사하면 폰이 느려진다.
    서버는 늘 복사한다 — 실패한 쓰기가 저장된 문서를 반쯤 고쳐 놓으면 안 된다. */
+function scheduleUntil(value,time,date,endDate) {
+  if (value === undefined || value === null || value === '') return '';
+  if (!time || typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))
+    throw httpError(400,'bad end time');
+  if ((!endDate || endDate === date) && value <= time)
+    throw httpError(400,'end time must follow start time');
+  return value;
+}
+
 function applyMutation(prevState, type, payload, opts) {
   const state = opts && opts.inPlace ? prevState : clone(prevState);
   payload = payload || {};
@@ -1385,7 +1394,8 @@ function applyMutation(prevState, type, payload, opts) {
       }
       const color = SCHED_COLORS.includes(payload.color) ? payload.color : 'sky';
       state.schedules = state.schedules || [];
-      const schedule = { id: uid('s_'), date, time, endDate, color, text,
+      const until = scheduleUntil(payload.until,time,date,endDate);
+      const schedule = { id: uid('s_'), date, time, until, endDate, color, text,
         lang: payload.lang || 'other', translation: payload.translation || '',
         author: payload.author || '' };
       state.schedules.push(schedule);
@@ -1423,6 +1433,8 @@ function applyMutation(prevState, type, payload, opts) {
           }
           s.endDate = endDate;
         }
+        const until = payload.until !== undefined ? payload.until : (s.time ? s.until : '');
+        s.until = scheduleUntil(until,s.time,s.date,s.endDate);
         if (payload.color !== undefined && SCHED_COLORS.includes(payload.color)) s.color = payload.color;
       }
       if (payload.translation !== undefined) s.translation = payload.translation;
