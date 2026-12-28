@@ -4287,9 +4287,9 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #ev-palette>span{margin:2px 0 14px}
 #fp-gday-body #ev-all-row{min-height:42px}
 #ev-kinds button[aria-pressed=false]{background:var(--band)}
-#trip-ref{border-bottom:1px solid var(--border);padding-bottom:10px}
-#trip-ref>summary{cursor:pointer;font-size:14px;line-height:1.5;color:var(--sky-ink);font-weight:600;padding:6px 0}
-#trip-ref #trip-info{margin:8px 0 0}
+
+
+
 #pk-root{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #pk-root .pk-tools{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #pk-root .pk-tools button{font:inherit;font-size:14px;font-weight:650;border:0;background:var(--sky-pale);color:var(--sky-ink);padding:9px 12px;border-radius:12px;min-height:40px}
@@ -4311,7 +4311,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 #cal-dates{display:flex;flex-direction:column;gap:12px}
 #cal-dates #gcal-day,#cal-dates #gcal-month-all{margin-top:0}
-#trip-info{margin:0 0 24px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#trip-info{margin:0 0 4px;min-width:0;grid-template-columns:minmax(0,1fr)}
 #pk-root .pack-date{font-size:13px;font-weight:550;color:var(--muted);margin:0 0 4px}
 #pk-root #pk-out{background:none;color:var(--fg)}
 .pk-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;font-size:16px;font-weight:700}
@@ -4670,6 +4670,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 
       <div id="cal-dates">
+            <div id="trip-info" hidden><details id="trip-home"></details><details id="trip-hospital"></details></div>
       <div class="card gcal-card">
         <div class="gcal-head">
           <button type="button" class="log-arrow" id="gcal-prev">‹</button>
@@ -4686,9 +4687,9 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 
       <div class="gday-panel" id="gcal-day" hidden></div>
-          <details id="trip-ref" hidden><summary id="trip-ref-label"></summary>
-            <div id="trip-info"><details id="trip-home"></details><details id="trip-hospital"></details></div>
-          </details>
+
+
+
           <details id="gcal-month-all" hidden><summary></summary><div id="month-agenda"></div></details>
       <div class="memo-fab-wrap">
         <button type="button" class="fab" id="gcal-fab" aria-label="growth add">+</button>
@@ -9114,11 +9115,11 @@ function wirePacking(){
 
 
 function tripDetails(){
-  var box=document.getElementById('trip-ref'),vi=state.lang==='vi';
+  var box=document.getElementById('trip-info'),vi=state.lang==='vi';
   var s=gMonthKey()==='2027-01'&&readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
   box.hidden=!s;
-  if(!s){box.open=false;return;}
-  document.getElementById('trip-ref-label').textContent=pkText('🇰🇷 한국 방문 정보 · 주소 및 병원 준비물','🇰🇷 Địa chỉ và giấy tờ đi khám ở Hàn Quốc');
+  if(!s)return;
+
 
 
 
