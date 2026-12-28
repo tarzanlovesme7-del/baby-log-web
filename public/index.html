@@ -4102,10 +4102,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #trip-info li::marker{color:var(--sl-fg)}
 #trip-info ul:last-child{margin-bottom:0}
 #gcal-grid .gcal-day{color:var(--fg);font-size:16px;font-weight:550;gap:5px;min-height:45px;padding:6px 0 4px}
-#gcal-grid .gcal-day.selected{background:var(--ev-sky-bg);color:var(--ev-sky-fg);font-weight:750}
+#gcal-grid .gcal-day.selected{background:var(--sky-pale);color:var(--sky-ink);box-shadow:inset 0 0 0 1.5px var(--butter);font-weight:750}
 #gcal-grid .gcal-wk{border-top:1px solid var(--border);padding-top:3px}
-#gcal-grid .gcal-ev{font-size:12px;font-weight:650;line-height:20px}
-#gcal-grid .day-chip{display:block;border-radius:6px;font-size:11px;font-weight:650;line-height:17px;width:calc(100% - 3px);white-space:normal;overflow-wrap:anywhere;padding:1px}
+#gcal-grid .gcal-ev,#gcal-grid .day-chip{font-size:12px;font-weight:650;line-height:17px;letter-spacing:-.02em}
+#gcal-grid .day-chip{display:block;border-radius:6px;word-break:keep-all;width:calc(100% - 3px);white-space:normal;overflow-wrap:anywhere;padding:1px}
+#gcal-grid .gcal-day{justify-content:flex-start;min-width:0}#gcal-grid .day-chip+.day-chip{margin-top:-3px}
 #gcal-day .gline .bd b{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 #gcal-day .gline .bd .who{float:none;display:block;font-size:13px;margin-bottom:3px;color:var(--muted)}
 #gcal-day .gline .ic i{width:12px!important;height:12px!important}
@@ -11327,13 +11328,22 @@ function renderGrowthCalendar(){
           '" title="' + esc(t(GROWTH_ICONS[k].label)) + '"></i>'; }).join('') + '</span>' : '';
     var dayItems=singles[ds]||[], chip='';
     if(dayItems.length){
-      var item=dayItems[0], vi=state.lang==='vi', shorts={
-        '10':['입국','Đến'], '11':['일정','Lịch'], '12':['접종','Tiêm'], '13':['외출','Đi ra'], '14':['외출','Đi ra'],
-        '18':['휴가','Nghỉ'], '20':['수술','Mổ'], '21':['진료','Khám'], '24':['외출','Đi ra'], '25':['휴가','Nghỉ'], '29':['귀국','Về']
+      var vi=state.lang==='vi',shorts={
+        '엄마 외출':['엄마 외출','Mẹ ra ngoài'], '내니 유급휴가':['내니 휴가','Chị Vi nghỉ'],
+        '엄마 수술':['엄마 수술','Mẹ mổ'], '엄마 수술 전 검사':['엄마 검사','Mẹ xét nghiệm'],
+        '보건소 방문 · 지오 해외 예방접종 이력 등록':['지오 접종등록','Zio cập nhật sổ tiêm'],
+        '지오 예방접종 예정 · 독감 2차, 수막구균 ACWY 1차':['지오 접종','Zio tiêm'],
+        '외할아버지와 지오 진료 · 강북삼성병원':['지오 진료','Zio khám'],
+        '외할아버지·외할머니 외부 일정':['외조부모 외출','Ông bà đi ra ngoài']
       };
-      var trip=dayItems.find(function(x){return x.tripKey==='kr2701';});
-      var short=trip&&ds.slice(0,7)==='2027-01'&&shorts[ds.slice(-2)]?shorts[ds.slice(-2)][vi?1:0]:schedShownText(item);
-      chip='<span class="day-chip evc-'+esc((trip||item).color)+'">'+esc(short)+(dayItems.length>1?' +'+(dayItems.length-1):'')+'</span>';
+      var grouped=dayItems.length>3&&dayItems.every(function(ev){return /지오.*(진료|검사)/.test(ev.text);});
+      chip=(grouped?dayItems.slice(0,1):dayItems).map(function(ev){
+        var pair=shorts[ev.text];
+        if(/^대한항공 KE470 /.test(ev.text))pair=['가족 입국','Cả nhà đến Hàn'];
+        if(/^대한항공 KE475 /.test(ev.text))pair=['가족 귀국','Cả nhà về VN'];
+        var label=pair?pair[vi?1:0]:schedShownText(ev);
+        return '<span class="day-chip evc-'+esc(ev.color)+'">'+esc(label)+(grouped?' +'+(dayItems.length-1):'')+'</span>';
+      }).join('');
     }
     cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '" aria-pressed="'+(ds===state.gDate)+'" aria-label="'+esc([ds].concat(dayItems.map(schedShownText)).join(', '))+'">' + d + marks + chip + '</button>');
   }
