@@ -1346,6 +1346,22 @@ function applyMutation(prevState, type, payload, opts) {
        문화센터. A date, an optional time-of-day, free text. Translated in
        the background like memos and diary pages so the nanny can read
        them; several may share a day. */
+    case 'changeChecklistGroup': {
+      const groups=state.checklistGroups || (state.checklistGroups=[]);
+      const label=k=>typeof payload[k]==='string'?payload[k].trim().slice(0,160):'';
+      const ko=label('ko'),vi=label('vi');
+      if(payload.op==='create' && (ko||vi) && groups.length<100){
+        const id=uid('cg_');
+        groups.push({id,ko,vi});
+        return {state,result:{id}};
+      }
+      const i=groups.findIndex(g=>g.id===payload.id);
+      if(i<0 || groups[i].ko!==payload.oldKo || groups[i].vi!==payload.oldVi) throw httpError(400,'Group changed');
+      if(payload.op==='rename' && (ko||vi)) Object.assign(groups[i],{ko,vi});
+      else if(payload.op==='remove' && !(state.checklists||[]).some(l=>l.groupId===payload.id)) groups.splice(i,1);
+      else throw httpError(400,'Invalid group change');
+      return {state,result:{}};
+    }
     case 'changeChecklist': {
       const lists = state.checklists || (state.checklists = []);
       const field = k => typeof payload[k] === 'string' ? payload[k].trim().slice(0,160) : '';
@@ -1354,7 +1370,9 @@ function applyMutation(prevState, type, payload, opts) {
         if (!ko && !vi) throw httpError(400,'Missing title');
         if (lists.length >= 100) throw httpError(400,'Too many lists');
         const id = uid('cl_');
-        lists.unshift({id,ko,vi,items:[]});
+        const groupId=payload.groupId||'kr2701';
+        if(groupId!=='kr2701' && !(state.checklistGroups||[]).some(g=>g.id===groupId)) throw httpError(400,'Unknown group');
+        lists.unshift({id,ko,vi,groupId,items:[]});
         return {state,result:{id}};
       }
       const index = lists.findIndex(g => g.id === payload.id);
