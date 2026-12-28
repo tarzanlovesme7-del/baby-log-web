@@ -4195,15 +4195,16 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 
 #fp-gday-body .ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;min-width:0}
-#fp-gday-body .ev-pair .ev-field{position:relative;display:block;width:min(61%,185px);padding:0}
+#fp-gday-body .ev-pair .ev-field{position:relative;display:block;width:min(61%,185px);flex:none;overflow:hidden;padding:0}
 #fp-gday-body .ev-field input:not([type=checkbox]){
   display:block;position:relative;width:100%;height:100%;background:transparent;border:0;
   padding:0 9px;text-align:center;line-height:normal;font-weight:550;outline:none;cursor:pointer
 }
 #fp-gday-body .ev-field input::-webkit-date-and-time-value{text-align:center}
-#fp-gday-body .ev-field span{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;color:var(--muted);font-weight:550;font-size:15px}
+#fp-gday-body .ev-field span{position:absolute;inset:0;pointer-events:none;display:none;align-items:center;justify-content:center;text-align:center;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--fg);font-weight:550;font-size:16px}
+#fp-gday-body .ev-field input.empty+span{color:var(--muted)}
 #fp-gday-body .ev-field input.empty:not(:focus-visible){opacity:0}
-#fp-gday-body .ev-field input.empty:not(:focus-visible)+span{display:grid}
+#fp-gday-body .ev-field input.empty:not(:focus-visible)+span{display:flex}
 #fp-gday-body .ev-field input::-webkit-calendar-picker-indicator{cursor:pointer}
 
 
@@ -4304,6 +4305,15 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-gday-body #ev-no-end{position:absolute;right:min(61%,185px);width:34px;font-size:23px}
 #fp-gday-body #ev-measures input{width:min(61%,185px)}
 #fp-gday-body .ev-field input:disabled{opacity:.7;cursor:default}
+/* Keep the native iOS picker as the hit target, but use one centered text layer in all states. */
+@supports (-webkit-touch-callout: none) {
+  #fp-gday-body .ev-pair .ev-field input:not([type=checkbox]){
+    position:absolute;inset:0;margin:0;padding:0;opacity:0;z-index:1;
+    width:100%;height:100%;min-height:0;min-width:0;box-sizing:border-box
+  }
+  #fp-gday-body .ev-pair .ev-field input+span{display:flex}
+  #fp-gday-body .ev-pair .ev-field input:disabled+span{opacity:.7}
+}
 
 
 
@@ -5157,13 +5167,13 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <div class="ev-block">
       <label id="ev-all-row" class="ev-row"><span data-ev="all"></span><input type="checkbox" id="se-all" role="switch"></label>
       <section class="ev-pair">
-      <label class="ev-row"><span id="ev-start-label"></span><span class="ev-field"><input type="date" id="gday-sched-start" required><span data-ev="choose"></span></span></label>
-        <label id="ev-start-clock" class="ev-row ev-clock" hidden><span data-ev="time"></span><span class="ev-field"><input type="time" id="gday-sched-time"><span data-ev="chooseTime"></span></span></label>
+      <label class="ev-row"><span id="ev-start-label"></span><span class="ev-field"><input type="date" id="gday-sched-start" required><span aria-hidden="true"></span></span></label>
+        <label id="ev-start-clock" class="ev-row ev-clock" hidden><span data-ev="time"></span><span class="ev-field"><input type="time" id="gday-sched-time"><span aria-hidden="true"></span></span></label>
       </section>
       <section id="ev-finish" class="ev-pair">
         <button type="button" id="ev-add-end" aria-controls="ev-end-row"><span class="ev-same" id="ev-same"></span><span data-ev="addEnd"></span></button>
-      <div id="ev-end-row" hidden class="ev-row"><label class="ev-row"><span data-ev="end"></span><span class="ev-field"><input type="date" id="gday-sched-end"><span data-ev="choose"></span></span></label><button id="ev-no-end" type="button">×</button></div>
-        <label id="ev-end-clock" class="ev-row ev-clock" hidden><span data-ev="until"></span><span class="ev-field"><input type="time" id="gday-sched-until"><span data-ev="chooseTime"></span></span></label>
+      <div id="ev-end-row" hidden class="ev-row"><label class="ev-row"><span data-ev="end"></span><span class="ev-field"><input type="date" id="gday-sched-end"><span aria-hidden="true"></span></span></label><button id="ev-no-end" type="button">×</button></div>
+        <label id="ev-end-clock" class="ev-row ev-clock" hidden><span data-ev="until"></span><span class="ev-field"><input type="time" id="gday-sched-until"><span aria-hidden="true"></span></span></label>
       </section>
     </div>
     <div class="ev-block" id="ev-palette"><span data-ev="color"></span><div id="gday-sched-colors"></div></div>
@@ -12164,7 +12174,16 @@ function evRefresh(){
   evNode('ev-add-end').setAttribute('aria-expanded',String(range));
   evNode('ev-end-row').hidden=!range;
   end.min=start.value;end.required=range;
-  [start,end,evNode('gday-sched-time'),evNode('gday-sched-until')].forEach(function(el){el.classList.toggle('empty',!el.value);});
+  [start,end,evNode('gday-sched-time'),evNode('gday-sched-until')].forEach(function(el){
+    var value=el.value;
+    el.classList.toggle('empty',!value);
+    if(!value)value=evWord(el.type==='date'?'choose':'chooseTime');
+    else if(el.type==='date'){
+      var parts=value.split('-');
+      value=state.lang==='vi'?parts.reverse().join('/'):parts.join('. ')+'.';
+    }
+    el.nextElementSibling.textContent=value;
+  });
 }
 function evOpen(kind,id){
   if(evBusy)return;
