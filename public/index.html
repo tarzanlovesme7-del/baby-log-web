@@ -1694,15 +1694,15 @@
      모서리를 깎는다 — 띠가 잘린 자리인지 끝난 자리인지 보인다 */
   .gcal-ev.cont{ border-top-left-radius:2px; border-bottom-left-radius:2px; }
   .gcal-ev.goes{ border-top-right-radius:2px; border-bottom-right-radius:2px; }
-  /* 하루짜리는 띠로 칠하지 않는다. 한 칸은 50px 남짓이라 '소아…'가 되고,
-     그렇다고 옆칸까지 칠하면 사흘짜리 일정으로 읽힌다. 그래서 점 하나로
-     날을 짚고 글자는 **비어 있는 옆칸 위로 흘려보낸다** — 칠한 데가 없으니
-     없는 날까지 걸쳐 있다고 읽힐 일이 없다. */
-  .gcal-ev.one{ background:transparent; color:var(--fg); padding-left:0;
-    display:flex; align-items:center; gap:4px; overflow:visible; }
-  .gcal-ev.one em{ font-style:normal; color:var(--muted-2); font-variant-numeric:tabular-nums;
-    flex:0 0 auto; }
-  .gcal-ev.one span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+
+
+
+
+
+
+
+
 
   /* 색 이름(.evc-*)은 주간 보기·그날 줄과 같은 것을 쓴다 */
   .evc-sky{ background:var(--ev-sky-bg); color:var(--ev-sky-fg); }
@@ -4232,7 +4232,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 </style>
 <style>
 #pk-root .pk{background:var(--ev-sky-bg);color:var(--ev-sky-fg)}
-#pk-root #pk-shop{background:var(--ev-mint-bg);color:var(--ev-mint-fg)}
+
 #pk-root .pk summary{gap:8px}
 #pk-root .pk summary::after{flex:none}
 #pk-root .pk summary small{margin-left:auto;font-size:13px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -4296,13 +4296,13 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-root .pk-tools label{font-size:13px;display:flex;gap:6px;align-items:center;min-height:40px;color:var(--muted)}
 #pk-hide{accent-color:var(--sl-fg);width:17px;height:17px}
 #pk-root #pk-lists{background:none;color:var(--fg)}
-#pk-root #pk-lists details{border-bottom:1px solid var(--border)}
+
 #pk-root .pk footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #pk-root .pk footer button{width:auto;font-size:14px;flex-shrink:0}
-#pk-root .pk-head{font-size:18px;line-height:1.4;font-weight:700;margin:14px 0 0}
-#pk-root .pack-date{margin:-6px 0 0;font-size:13px;color:var(--muted)}
+
+
 #pk-root summary{line-height:1.5;font-size:15px;overflow-wrap:anywhere}
-#pk-root #pk-shop{border-radius:14px}
+
 #pk-root .pk section{font-size:14px}
 #pk-root .pk summary small{flex-shrink:0}
 #pk-root .pk article span{font-weight:450}
@@ -4312,8 +4312,8 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #cal-dates{display:flex;flex-direction:column;gap:12px}
 #cal-dates #gcal-day,#cal-dates #gcal-month-all{margin-top:0}
 #trip-info{margin:0 0 4px;min-width:0;grid-template-columns:minmax(0,1fr)}
-#pk-root .pack-date{font-size:13px;font-weight:550;color:var(--muted);margin:0 0 4px}
-#pk-root #pk-out{background:none;color:var(--fg)}
+
+
 .pk-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;font-size:16px;font-weight:700}
 .pk-progress small{margin-left:auto;font-size:13px;color:var(--sky-ink)}
 .pk-progress progress{flex-basis:100%;width:100%;height:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--band);accent-color:var(--butter)}
@@ -4326,8 +4326,24 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-root .pk details[open] summary{font-weight:700;color:var(--sky-ink)}
 #pk-root .pk details section{margin:0;padding:0 2px}
 #pk-root summary{overflow-wrap:anywhere}
-#pk-root #pk-shop{margin-top:6px}
-#pk-root #pk-shop summary{font-size:15px}
+
+#pk-groups{display:flex;align-items:center;gap:7px;position:relative;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#pk-groups::-webkit-scrollbar{display:none}
+#pk-groups button,#pk-create{font:inherit;font-size:14px;font-weight:600;border:0;cursor:pointer;color:var(--muted);background:var(--band);border-radius:22px;min-height:40px;padding:9px 16px;flex:none;max-width:85%;overflow-wrap:anywhere}
+#pk-groups button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:700}
+#pk-groups button[data-create-group]{background:none;border:1px dashed var(--border);padding:8px 13px}
+#pk-root #pk-edit-group{background:none;color:var(--muted);font-weight:500;font-size:13px;padding:0 3px}
+#pk-root #pk-lists{display:grid;gap:12px;min-width:0}
+#pk-root #pk-lists details{border:0;border-radius:16px;background:var(--band);min-width:0}
+#pk-root #pk-lists summary{padding:17px 16px;color:var(--fg);font-size:16px}
+#pk-root .pk-progress{flex:1;min-width:0;margin:0;gap:10px}
+#pk-root .pk-progress strong{flex:1;min-width:0;line-height:1.4;font-weight:650}
+#pk-root #pk-lists summary small{color:var(--sky-ink);font-weight:650}
+#pk-root .pk-progress progress,#pk-root .pk-progress progress::-webkit-progress-bar{background:var(--border)}
+#pk-root #pk-lists section{margin:0 5px 5px;padding:0 11px;border-radius:12px}
+#pk-create{margin:2px auto 0;background:none;color:var(--sky-ink);border-radius:12px}
+#gcal-grid .day-chip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#gcal-grid .gcal-more{font-size:11px;font-weight:600;color:var(--muted)}
 </style>
 </head>
 <body class="booting">
@@ -4638,12 +4654,15 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
     <!-- 성장(옛 새싹 탭) — 통계와 한 탭, 한 줄의 서브탭으로 합쳤다(2026-12-10) -->
       <div class="ins-panel" data-gv-panel="check" id="pk-root" hidden>
-        <header class="pk-tools"><button type="button" id="pk-create"></button><label><input type="checkbox" id="pk-hide"><span id="pk-hide-text"></span></label></header>
-        <section id="pk-lists" class="pk"></section>
-        <h2 class="pk-head" id="pk-kr"></h2>
-        <p class="pack-date" id="pack-date"></p>
-        <details class="pk" id="pk-shop"></details>
-        <section class="pk" id="pk-out"></section>
+        <div id="pk-groups"></div>
+        <header class="pk-tools"><label><input type="checkbox" id="pk-hide"><span id="pk-hide-text"></span></label><button type="button" id="pk-edit-group" hidden></button></header>
+        <section class="pk" id="pk-lists"></section>
+        <button type="button" id="pk-create"></button>
+
+
+
+
+
         <dialog id="pk-dialog" aria-labelledby="pk-title"><form>
           <h3 id="pk-title"></h3>
           <label>한국어<input name="ko" maxlength="160" autocomplete="off"></label>
@@ -8999,67 +9018,102 @@ function pkText(ko,vi){return state.lang==='vi'?vi:ko;}
 function pkLabel(row){return row[state.lang]||row.ko||row.vi;}
 function pkDone(row){return pkPending.has(row.id)?pkPending.get(row.id):row.done;}
 function pkCount(items){return items.filter(pkDone).length+' / '+items.length;}
+var pkSelected='kr2701';
+function pkGroups(){return [{id:'kr2701',ko:'🇰🇷 한국 방문',vi:'🇰🇷 Chuyến đi Hàn Quốc'}].concat(appState.checklistGroups||[]);}
 function renderPacking(){
-  var groups=appState.krPacking27||[];
-  var hide=document.getElementById('pk-hide').checked;
-  document.getElementById('pk-create').textContent=pkText('＋ 새 체크리스트','＋ Tạo danh sách');
+  var groups=pkGroups(),active=groups.find(function(g){return g.id===pkSelected;})||groups[0];
+  pkSelected=active.id;
+  var kr=pkSelected==='kr2701',hide=document.getElementById('pk-hide').checked;
+  var bar=document.getElementById('pk-groups');
+  var chips=groups.map(function(g){
+    return '<button type="button" data-pick-group="'+esc(g.id)+'" aria-pressed="'+(g.id===pkSelected)+'">'+esc(pkLabel(g))+'</button>';
+  }).join('')+'<button type="button" data-create-group>'+pkText('＋ 그룹','＋ Nhóm')+'</button>';
+  if(bar._html!==chips){
+    bar.innerHTML=chips;bar._html=chips;
+    var selected=bar.querySelector('[aria-pressed="true"]');
+    if(selected)bar.scrollLeft=selected.offsetLeft-8;
+  }
+  var edit=document.getElementById('pk-edit-group');
+  edit.hidden=kr;edit.textContent=pkText('그룹 수정','Sửa nhóm');
+  document.getElementById('pk-create').textContent=pkText('＋ 체크리스트 추가','＋ Thêm danh sách');
   document.getElementById('pk-hide-text').textContent=pkText('완료 숨기기','Ẩn mục đã xong');
-  document.getElementById('pk-kr').textContent=pkText('🇰🇷 한국 방문','🇰🇷 Chuyến đi Hàn Quốc');
-  document.getElementById('pack-date').textContent=pkText('2027.01.10 – 01.29 · 19박 20일','10–29/01/2027 · 20 ngày 19 đêm');
-  ['pk-lists','pk-shop','pk-out'].forEach(function(key){
-    var custom=key==='pk-lists',shop=key==='pk-shop',box=document.getElementById(key);
-    var list=custom?(appState.checklists||[]):groups.filter(function(g){return (g.id==='return')===shop;});
+  var lists=[],trip=appState.krPacking27||[];
+  if(kr){
+    lists.push({id:'out',name:pkText('출발 준비','Chuẩn bị trước khi đi'),parts:trip.filter(function(g){return g.id!=='return';})});
+    lists.push({id:'shop',name:pkText('한국에서 사올 것','Mua ở Hàn Quốc mang về'),parts:trip.filter(function(g){return g.id==='return';})});
+  }
+  (appState.checklists||[]).forEach(function(g){
+    if((g.groupId||'kr2701')===pkSelected)lists.push({id:g.id,name:pkLabel(g),parts:[g],custom:true});
+  });
+  var box=document.getElementById('pk-lists');
+  var html=lists.map(function(list){
+    var rows=list.parts.reduce(function(a,g){return a.concat(g.items);},[]);
+    var title=esc(list.name),done=rows.filter(pkDone).length,custom=list.custom;
+    return '<details data-list="'+esc(list.id)+'"><summary><span class="pk-progress"><strong>'+title+'</strong><small>'+pkCount(rows)+'</small><progress aria-label="'+title+'" value="'+done+'" max="'+(rows.length||1)+'"></progress></span></summary>'+
+    list.parts.map(function(g){
+      var heading=list.id==='out'?'<h4>'+esc(pkLabel(g))+'<small>'+pkCount(g.items)+'</small></h4>':'';
 
 
-    box.hidden=!list.length;
-    if(!list.length)return;
-    var rows=list.reduce(function(a,g){return a.concat(g.items);},[]);
-    var title=shop?pkText('한국에서 사올 것','Mua ở Hàn Quốc mang về'):pkText('출발 준비','Chuẩn bị trước khi đi');
-    var html=custom?'':shop?'<summary>'+title+'<small>'+pkCount(rows)+'</small></summary>':
-      '<header class="pk-progress">'+title+'<small>'+pkCount(rows)+'</small><progress aria-label="'+title+'" max="'+(rows.length||1)+'" value="'+rows.filter(pkDone).length+'"></progress></header>';
 
-    html+=list.map(function(g){
-      var heading=shop?'':'<summary>'+esc(pkLabel(g))+'<small>'+pkCount(g.items)+'</small></summary>';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       var pencil='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>';
       var groupAttr=' data-pkg="'+esc(g.id)+'"';
       var complete=g.items.length&&g.items.every(pkDone);
-      return (shop?'<section'+groupAttr+'>':'<details'+groupAttr+(complete?' class="pk-complete"':'')+'>'+heading+'<section>')+(hide&&complete?'<span class="pk-empty">'+pkText('모두 완료했어요','Đã hoàn thành tất cả')+'</span>':'')+g.items.filter(function(r){return !hide||!pkDone(r);}).map(function(r){
+      return '<section'+groupAttr+'>'+heading+(hide&&complete?'<span class="pk-empty">'+pkText('모두 완료했어요','Đã hoàn thành tất cả')+'</span>':'')+g.items.filter(function(r){return !hide||!pkDone(r);}).map(function(r){
         var name=esc(pkLabel(r));
         return '<article><label><input type="checkbox" data-pkid="'+esc(r.id)+'"'+(pkDone(r)?' checked':'')+'><span>'+name+'</span></label>'+
           '<button type="button" data-editpk="'+esc(r.id)+'" aria-label="'+pkText('수정','Sửa')+' '+name+'">'+pencil+'</button></article>';
-      }).join('')+'<footer><button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button>'+(custom?'<button type="button" data-list-edit>'+pkText('목록 수정','Sửa danh sách')+'</button>':'')+'</footer></section>'+(shop?'':'</details>');
-    }).join('');
+      }).join('')+'<footer><button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button>'+(custom?'<button type="button" data-list-edit>'+pkText('목록 수정','Sửa danh sách')+'</button>':'')+'</footer></section>';
+    }).join('')+'</details>';
+  }).join('');
     if(box._packing!==html){
-      var opened=new Set(Array.from(box.querySelectorAll('details[open]'),function(el){return el.dataset.pkg;}));
+      var opened=new Set(Array.from(box.querySelectorAll('details[open]'),function(el){return el.dataset.list;}));
       box.innerHTML=html;box._packing=html;
-      box.querySelectorAll('details[data-pkg]').forEach(function(el){el.open=opened.has(el.dataset.pkg);});
+      box.querySelectorAll('details[data-list]').forEach(function(el){el.open=opened.has(el.dataset.list);});
     }
     else box.querySelectorAll('input[data-pkid]').forEach(function(input){input.checked=input.hasAttribute('checked');});
-  });
+
 }
-function pkSave(p,isList){
-  return apiMutate(isList?'changeChecklist':'changeTripItem',p).then(function(res){
+function pkSave(p,isList,isGroup){
+  return apiMutate(isGroup?'changeChecklistGroup':isList?'changeChecklist':'changeTripItem',p).then(function(res){
+    if(isGroup&&p.op==='create'&&res&&res.id)pkSelected=res.id;
     renderPacking();
     if(isList&&p.op==='create'&&res&&res.id){
-      document.querySelectorAll('#pk-lists details').forEach(function(el){if(el.dataset.pkg===res.id)el.open=true;});
+      document.querySelectorAll('#pk-lists details').forEach(function(el){if(el.dataset.list===res.id)el.open=true;});
     }
   },function(e){
     toast(pkText('저장하지 못했어요. 목록을 다시 확인해 주세요.','Không lưu được. Vui lòng kiểm tra lại danh sách.'));
   });
 }
-function pkEdit(group,row,isList){
+function pkEdit(group,row,isList,isGroup){
   var modal=document.getElementById('pk-dialog'), f=modal.querySelector('form');
   var del=f.querySelector('[data-delete]'),ko=f.elements.ko,vi=f.elements.vi;
-  f.querySelector('h3').textContent=isList?(row?pkText('목록 수정','Sửa danh sách'):pkText('새 체크리스트','Tạo danh sách')):row?pkText('항목 수정','Sửa mục'):pkText('항목 추가','Thêm mục');
+  f.querySelector('h3').textContent=isGroup?(row?pkText('그룹 수정','Sửa nhóm'):pkText('새 그룹','Tạo nhóm')):isList?(row?pkText('목록 수정','Sửa danh sách'):pkText('새 체크리스트','Tạo danh sách')):row?pkText('항목 수정','Sửa mục'):pkText('항목 추가','Thêm mục');
   ko.value=row?row.ko:'';vi.value=row?row.vi:'';
   var first=state.lang==='vi'?vi:ko,second=first===ko?vi:ko;
   f.insertBefore(first.parentElement,second.parentElement);
   ko.setCustomValidity('');vi.setCustomValidity('');
   ko.oninput=vi.oninput=function(){first.setCustomValidity('');};
-  del.hidden=!row||!!(isList&&row.items.length);del.textContent=pkText('삭제','Xóa');
+  del.hidden=!row||(isGroup?(appState.checklists||[]).some(function(x){return x.groupId===row.id;}):!!(isList&&row.items.length));del.textContent=pkText('삭제','Xóa');
   del.onclick=function(){
-    if(row&&confirm(pkLabel(row)+'\n'+(isList?pkText('빈 목록을 삭제할까요?','Xóa danh sách trống?'):pkText('이 항목을 삭제할까요?','Xóa mục này?')))){
-      modal.close();pkSave({op:'remove',group:group&&group.id,id:row.id,oldKo:row.ko,oldVi:row.vi},isList);
+    if(row&&confirm(pkLabel(row)+'\n'+(isGroup?pkText('빈 그룹을 삭제할까요?','Xóa nhóm trống?'):isList?pkText('빈 목록을 삭제할까요?','Xóa danh sách trống?'):pkText('이 항목을 삭제할까요?','Xóa mục này?')))){
+      modal.close();pkSave({op:'remove',group:group&&group.id,id:row.id,oldKo:row.ko,oldVi:row.vi},isList,isGroup);
     }
   };
   var cancel=f.querySelector('[data-cancel]');
@@ -9070,9 +9124,9 @@ function pkEdit(group,row,isList){
     if(!ko.value.trim()&&!vi.value.trim()){
       first.setCustomValidity(pkText('항목을 입력해 주세요.','Hãy nhập tên mục.'));first.reportValidity();return;
     }
-    var p={op:isList?(row?'rename':'create'):(row?'edit':'add'),group:group&&group.id,ko:ko.value.trim(),vi:vi.value.trim()};
+    var p={groupId:pkSelected,op:(isList||isGroup)?(row?'rename':'create'):(row?'edit':'add'),group:group&&group.id,ko:ko.value.trim(),vi:vi.value.trim()};
     if(row){p.id=row.id;p.oldKo=row.ko;p.oldVi=row.vi;}
-    modal.close();pkSave(p,isList);
+    modal.close();pkSave(p,isList,isGroup);
   };
   modal.showModal();first.focus();
 }
@@ -9080,6 +9134,15 @@ function wirePacking(){
   var box=document.getElementById('pk-root');
   document.getElementById('pk-create').onclick=function(){pkEdit(null,null,true);};
   document.getElementById('pk-hide').onchange=renderPacking;
+  document.getElementById('pk-groups').onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-create-group'))pkEdit(null,null,false,true);
+    else {pkSelected=b.dataset.pickGroup;renderPacking();}
+  };
+  document.getElementById('pk-edit-group').onclick=function(){
+    var g=(appState.checklistGroups||[]).find(function(x){return x.id===pkSelected;});
+    if(g)pkEdit(null,g,false,true);
+  };
   box.addEventListener('change',function(ev){
     var input=ev.target.closest('[data-pkid]');if(!input)return;
     var id=input.dataset.pkid,done=input.checked,group=input.closest('[data-pkg]').dataset.pkg;
@@ -11705,7 +11768,7 @@ function renderGrowthCalendar(){
   document.getElementById('gcal-now').hidden=state.gDate===todayStr;
   var sel=gSelectedDate();
   var allEvents=readSchedules(), singles={};
-  allEvents.forEach(function(x){if(x.date===x.endDate&&x.tripKey==='kr2701')(singles[x.date]=singles[x.date]||[]).push(x);});
+  allEvents.forEach(function(x){if(x.date===x.endDate)(singles[x.date]=singles[x.date]||[]).push(x);});
 
   var cells = [];
   for (var b2 = 0; b2 < firstDow; b2++) cells.push('<span class="gcal-day"></span>');
@@ -11728,14 +11791,14 @@ function renderGrowthCalendar(){
         '외할아버지와 지오 진료 · 강북삼성병원':['지오 진료','Zio khám'],
         '외할아버지·외할머니 외부 일정':['외조부모 외출','Ông bà đi ra ngoài']
       };
-      var grouped=dayItems.length>3&&dayItems.every(function(ev){return /지오.*(진료|검사)/.test(ev.text);});
-      chip=(grouped?dayItems.slice(0,1):dayItems).map(function(ev){
+      var limit=dayItems.length>3&&dayItems.every(function(ev){return /지오.*(진료|검사)/.test(ev.text);})?1:3;
+      chip=dayItems.slice(0,limit).map(function(ev){
         var pair=shorts[ev.text];
         if(/^대한항공 KE470 /.test(ev.text))pair=['가족 입국','Cả nhà đến Hàn'];
         if(/^대한항공 KE475 /.test(ev.text))pair=['가족 귀국','Cả nhà về VN'];
         var label=pair?pair[vi?1:0]:schedShownText(ev);
-        return '<span class="day-chip evc-'+esc(ev.color)+'">'+esc(label)+(grouped?' +'+(dayItems.length-1):'')+'</span>';
-      }).join('');
+        return '<span class="day-chip evc-'+esc(ev.color)+'">'+'<span>'+esc(label)+'</span>'+'</span>';
+      }).join('')+(dayItems.length>limit?'<span class="gcal-more">+'+(dayItems.length-limit)+'</span>':'');
     }
     cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '" aria-pressed="'+(ds===state.gDate)+'" aria-label="'+esc([ds].concat(dayItems.map(schedShownText)).join(', '))+'">' + '<b>'+d+'</b>' + marks + chip + '</button>');
   }
@@ -11747,7 +11810,7 @@ function renderGrowthCalendar(){
   var mFrom = mk + '-01', mTo = mk + '-' + String(daysInMonth).padStart(2, '0');
   var monthItems=allEvents.filter(function(x){ return x.date <= mTo && x.endDate >= mFrom; });
   calendarAgenda(monthItems,mk);
-  var evs = monthItems.filter(function(x){return x.date!==x.endDate||x.tripKey!=='kr2701';})
+  var evs = monthItems.filter(function(x){return x.date!==x.endDate;})
     .sort(function(a, b){
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       if(byScheduleTime(a,b))return byScheduleTime(a,b);
@@ -11787,20 +11850,21 @@ function renderGrowthCalendar(){
     for (var L = 0; L < used; L++){
       var mine = rowSegs.filter(function(sg){ return sg.lane === L; })
         .sort(function(a, b){ return a.col - b.col; });
-      /* 이 줄에서 이미 찬 칸 — 하루짜리 글자를 어디까지 흘려도 되는지 */
-      var occ = {};
-      mine.forEach(function(sg){ for (var i = 0; i < sg.len; i++) occ[sg.col + i] = 1; });
       slots += '<div class="gcal-bars">' + mine.map(function(sg){
-        var one = sg.len === 1 && !sg.cont && !sg.goes;
-        var span = sg.len;
-        if (one){ var c = sg.col + 1; while (c < 7 && !occ[c]){ span++; c++; } }
-        var body = one
-          ? '<i class="evd evd-' + esc(sg.ev.color) + '"></i>' +
-            (sg.ev.time ? '<em>' + esc(slotTime(sg.ev)) + '</em>' : '') +
-            '<span>' + esc(schedShownText(sg.ev)) + '</span>'
-          : esc(schedShownText(sg.ev));
+        var span=sg.len, body=esc(schedShownText(sg.ev));
+
+
+
+
+
+
+
+
+
+
+
         return '<button type="button" class="gcal-ev evc-' + esc(sg.ev.color) +
-          (one ? ' one' : '') + (sg.cont ? ' cont' : '') + (sg.goes ? ' goes' : '') + '"' +
+          (sg.cont ? ' cont' : '') + (sg.goes ? ' goes' : '') + '"' +
           ' style="grid-column:' + (sg.col + 1) + ' / span ' + span + '"' +
           ' data-gsched="' + esc(sg.from) + '">' + body + '</button>';
       }).join('') + '</div>';
