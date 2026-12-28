@@ -3829,7 +3829,6 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 .wr-reader .wr-title{margin-bottom:12px}
 .wr-reader .wr-cal-head{padding-bottom:5px}
 .wr-reader .wr-cal-row{border:0}
-.wr-cal-row .wr-middle{font-size:11px;line-height:1.25;color:var(--reader-accent);white-space:normal;word-break:keep-all;max-width:100%;text-wrap:balance}
 .wr-reader .wr-list-head small,.wr-day-head small{white-space:normal;min-width:0;word-break:keep-all}
 .wr-cal-row .wr-reader-date{min-height:47px;padding:1px 0 3px;gap:0}
 .wr-reader .wr-test{width:100%;margin-top:2px}
@@ -18468,10 +18467,7 @@ function weanReaderCalendar(month, selected, firsts) {
         return '<span class="wr-test">' + weanIngIcon(id) + '<span>' + esc(weanRawName(id)) + '</span></span>';
       }).join('');
       var more = ids.length > 2 ? '<small>+' + (ids.length - 2) + '</small>' : '';
-      var stage = cell.out ? '' : weanMiddleDay(cell.ds, true);
-      var badge = stage ? '<small class="wr-middle">' + esc(stage) + '</small>' : '';
-      if (stage) label += ', ' + weanMiddleDay(cell.ds);
-      return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + badge + stickers + more, selected, cell.out, label);
+      return weanReaderDayButton(cell.ds, '<b>' + cell.n + '</b>' + stickers + more, selected, cell.out, label);
     }).join('') + '</div>';
   }).join('');
   var items = firsts.get(selected) || [];
