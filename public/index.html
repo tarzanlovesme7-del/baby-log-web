@@ -4101,17 +4101,37 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #trip-info li{padding:2px 0}
 #trip-info li::marker{color:var(--sl-fg)}
 #trip-info ul:last-child{margin-bottom:0}
-#gcal-grid .gcal-day{color:var(--fg);font-size:16px;font-weight:550;gap:5px;min-height:45px;padding:6px 0 4px}
-#gcal-grid .gcal-day.selected{background:var(--sky-pale);color:var(--sky-ink);box-shadow:inset 0 0 0 1.5px var(--butter);font-weight:750}
-#gcal-grid .gcal-wk{border-top:1px solid var(--border);padding-top:3px}
-#gcal-grid .gcal-ev,#gcal-grid .day-chip{font-size:12px;font-weight:650;line-height:17px;letter-spacing:-.02em}
-#gcal-grid .day-chip{display:block;border-radius:6px;word-break:keep-all;width:calc(100% - 3px);white-space:normal;overflow-wrap:anywhere;padding:1px}
-#gcal-grid .gcal-day{justify-content:flex-start;min-width:0}#gcal-grid .day-chip+.day-chip{margin-top:-3px}
+#gcal-title{font-size:var(--display-size,21px);font-weight:720;letter-spacing:-.04em}
+#gcal-dow{font-size:12px;color:var(--muted);padding-bottom:5px}
+#gcal-grid .gcal-day{color:var(--fg);font-size:15px;font-weight:650;gap:2px;min-height:47px;padding:1px 0 3px;box-shadow:none}
+#gcal-grid .gcal-day>b{font:inherit;line-height:28px}
+#gcal-grid .gcal-day.today:not(.selected)>b{text-decoration:underline;text-underline-offset:3px}
+#gcal-grid .gcal-day.selected{background:transparent;color:var(--sky-ink)}
+#gcal-grid .gcal-wk{position:relative;isolation:isolate;padding:2px 0 4px}
+#gcal-grid .gcal-pick{position:absolute;pointer-events:none;z-index:-1;top:0;bottom:0;left:calc(100% * var(--col) / 7);width:calc(100% / 7);background:var(--sky-pale);border-radius:12px}
+#gcal-grid .gcal-bars{column-gap:0}
+#gcal-grid .gcal-ev{margin:0 2px;width:calc(100% - 4px)}
+#gcal-grid .gcal-ev,#gcal-grid .day-chip{font-size:12px;font-weight:500;line-height:1.25;letter-spacing:-.02em;padding-block:3px}
+#gcal-day{border:0;padding-top:0}
+#gcal-day .hd{background:var(--band);padding:7px 10px;align-items:center;gap:6px;border-radius:8px}
+#gcal-day .hd b,#gcal-day .hd button{font-size:13px;line-height:1.4;font-weight:650}
+#gcal-day .hd em{font-size:12px}
+#gcal-now{font:inherit;font-size:13px;font-weight:600;color:var(--sky-ink);background:var(--sky-pale);border:0;border-radius:16px;padding:6px 11px}
+#gcal-now[hidden]{display:none}
+#gcal-grid .gcal-day .day-chip+.day-chip{margin-top:0}
+
+
+
+#gcal-grid .day-chip{display:block;border-radius:6px;word-break:keep-all;width:calc(100% - 4px);white-space:normal;overflow-wrap:anywhere;padding-inline:1px}
+#gcal-grid .gcal-day{justify-content:flex-start;min-width:0}
 #gcal-day .gline .bd b{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 #gcal-day .gline .bd .who{float:none;display:block;font-size:13px;margin-bottom:3px;color:var(--muted)}
 #gcal-day .gline .ic i{width:12px!important;height:12px!important}
-#month-agenda{margin:18px 0 30px;color:var(--fg)}
-#month-agenda h3{font-size:17px;margin:0 0 8px}
+#gcal-month-all{margin:14px 0 30px;border-top:1px solid var(--border)}
+#gcal-month-all[hidden]{display:none}
+#gcal-month-all summary{padding:14px 0;cursor:pointer;font-size:14px;font-weight:650;color:var(--muted)}
+#month-agenda{color:var(--fg)}
+
 #month-agenda button{background:transparent;color:inherit;border:0;border-top:1px solid var(--border);display:flex;width:100%;padding:14px 0;gap:12px;text-align:left;align-items:flex-start;font:inherit}
 #month-agenda .ag-date{flex:0 0 40px;text-align:center;font-weight:700;font-size:19px}
 #month-agenda small{display:block;color:var(--muted);font-weight:500;font-size:13px;line-height:1.5}
@@ -4466,20 +4486,20 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="card gcal-card">
         <div class="gcal-head">
           <button type="button" class="log-arrow" id="gcal-prev">‹</button>
-          <div class="gcal-title" id="gcal-title"></div>
+          <div class="gcal-title" id="gcal-title"></div><button type="button" id="gcal-now" data-i18n="todayBtn" hidden>오늘</button>
           <button type="button" class="log-arrow" id="gcal-next">›</button>
         </div>
         <div class="gcal-dow" id="gcal-dow"></div>
         <div class="gcal-grid gcal-weeks" id="gcal-grid"></div>
   
       </div>
-      <!-- built in renderGrowthCalendar: a dot and its word, so the grid's
-           marks can actually be read -->
 
-      <!-- 날짜를 누르면 그날이 여기 펴진다(개편안 H). 전체화면으로 나가는 건
-           고칠 때만 — 읽는 일이 훨씬 잦다. -->
+
+
+
+
       <div class="gday-panel" id="gcal-day" hidden></div>
-      <div id="month-agenda" hidden></div>
+          <details id="gcal-month-all" hidden><summary></summary><div id="month-agenda"></div></details>
       <div class="memo-fab-wrap">
         <button type="button" class="fab" id="gcal-fab" aria-label="growth add">+</button>
       </div>
@@ -8769,16 +8789,20 @@ function tripDetails(){
 }
 function calendarAgenda(list,mk){
  var box=document.getElementById('month-agenda'),vi=state.lang==='vi',groups={};
- box.hidden=!list.length;if(!list.length){box.innerHTML='';return;}
+ var all=document.getElementById('gcal-month-all');
+ if(all.dataset.month!==mk){all.open=false;all.dataset.month=mk;}
+ all.hidden=!list.length;
+ all.querySelector('summary').textContent=vi?'Toàn bộ lịch tháng '+Number(mk.slice(-2)):Number(mk.slice(-2))+'월 전체 일정';
+ if(!list.length){box.innerHTML='';return;}
  list.forEach(function(s){var key=s.date<mk+'-01'?mk+'-01':s.date;(groups[key]=groups[key]||[]).push(s);});
- box.innerHTML='<h3>'+(vi?'Lịch tháng '+Number(mk.slice(-2)):Number(mk.slice(-2))+'월 일정')+'</h3>'+Object.keys(groups).sort().map(function(ds){
+ box.innerHTML=Object.keys(groups).sort().map(function(ds){
    return '<button type="button" data-jump="'+ds+'"><span class="ag-date">'+Number(ds.slice(-2))+'<small>'+esc(t('weekday_short')[new Date(ds+'T12:00:00').getDay()])+'</small></span><span class="ag-body">'+groups[ds].sort(byScheduleTime).map(function(s){
      var when=s.date!==s.endDate?s.date.slice(5).replace('-','/')+' – '+s.endDate.slice(5).replace('-','/'):slotTime(s);
      if(vi&&s.date!==s.endDate)when=when.replace(/(\d\d)\/(\d\d)/g,'$2/$1');
      return '<span class="ag-item" style="border-color:var(--ev-'+esc(s.color)+'-fg)">'+(when?'<small>'+esc(when)+'</small>':'')+esc(schedShownText(s))+'</span>';
    }).join('')+'</span></button>';
  }).join('');
- $$('[data-jump]',box).forEach(function(b){b.onclick=function(){state.gDate=b.dataset.jump;renderGrowthCalendar();document.getElementById('gcal-day').scrollIntoView({block:'center'});};});
+ $$('[data-jump]',box).forEach(function(b){b.onclick=function(){all.open=false;state.gDate=b.dataset.jump;renderGrowthCalendar();document.getElementById('gcal-day').scrollIntoView({block:'center'});};});
 }
 function renderStoolNotice(entries, nowMs){
   var notice = document.getElementById('stool-notice');
@@ -11267,6 +11291,8 @@ function gShiftMonth(delta){
   var mk = gMonthKey();
   var d = new Date(Number(mk.slice(0, 4)), Number(mk.slice(5, 7)) - 1 + delta, 1);
   state.gMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  state.gDate=state.gMonth+'-'+String(Math.min(last,Number(gSelectedDate().slice(-2)))).padStart(2,'0');
   renderGrowth();
 }
 /* the Sunday the week view opens on */
@@ -11310,7 +11336,8 @@ function renderGrowthCalendar(){
   var firstDow = new Date(y, mo - 1, 1).getDay();
   var daysInMonth = new Date(y, mo, 0).getDate();
   var todayStr = toDateValue();
-  if(state.gDate&&state.gDate.slice(0,7)!==mk) state.gDate=null;
+  if(!state.gDate||state.gDate.slice(0,7)!==mk)state.gDate=todayStr.slice(0,7)===mk?todayStr:mk+'-01';
+  document.getElementById('gcal-now').hidden=state.gDate===todayStr;
   var sel=gSelectedDate();
   var allEvents=readSchedules(), singles={};
   allEvents.forEach(function(x){if(x.date===x.endDate&&x.tripKey==='kr2701')(singles[x.date]=singles[x.date]||[]).push(x);});
@@ -11345,7 +11372,7 @@ function renderGrowthCalendar(){
         return '<span class="day-chip evc-'+esc(ev.color)+'">'+esc(label)+(grouped?' +'+(dayItems.length-1):'')+'</span>';
       }).join('');
     }
-    cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '" aria-pressed="'+(ds===state.gDate)+'" aria-label="'+esc([ds].concat(dayItems.map(schedShownText)).join(', '))+'">' + d + marks + chip + '</button>');
+    cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '" aria-pressed="'+(ds===state.gDate)+'" aria-label="'+esc([ds].concat(dayItems.map(schedShownText)).join(', '))+'">' + '<b>'+d+'</b>' + marks + chip + '</button>');
   }
   while (cells.length % 7) cells.push('<span class="gcal-day"></span>');
 
@@ -11413,7 +11440,9 @@ function renderGrowthCalendar(){
           ' data-gsched="' + esc(sg.from) + '">' + body + '</button>';
       }).join('') + '</div>';
     }
-    weeks.push('<div class="gcal-wk"><div class="gcal-nums">' + nums + '</div>' +
+    var col=firstDow+Number(sel.slice(-2))-1-w*7;
+    var pick=col>=0&&col<7?'<span class="gcal-pick" aria-hidden="true" style="--col:'+col+'"></span>':'';
+    weeks.push('<div class="gcal-wk">'+pick+'<div class="gcal-nums">' + nums + '</div>' +
       (used ? '<div class="gcal-slots">' + slots + '</div>' : '') + '</div>');
   }
   grid.innerHTML = weeks.join('');
@@ -11426,21 +11455,26 @@ function renderGrowthCalendar(){
       renderGrowthCalendar();
     });
   });
-  /* 누르면 그날이 **아래에** 펴진다. 같은 날을 다시 누르면 접힌다 —
-     식단표 달력과 같은 규칙. 전체화면으로 나가는 건 고칠 때뿐이다. */
-  $$('[data-gday]', grid).forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var ds2 = btn.dataset.gday;
-      state.gDate = (state.gDate === ds2) ? null : ds2;
+  $$('[data-gday]',grid).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      state.gDate=btn.dataset.gday;
       renderGrowthCalendar();
-      if (state.gDate){
-        var panel = document.getElementById('gcal-day');
-        if (panel) requestAnimationFrame(function(){
-          panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        });
-      }
     });
   });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   renderGrowthDayPanel();
 }
 /* 고른 날 하나 — 일기·발달·측정·일정을 읽는 줄로. 달력이 끝나고 900px이
@@ -11469,7 +11503,7 @@ function renderGrowthDayPanel(){
     rows.push(gLineHtml(null, schedShownText(x), x.author, null, '', null, x.color, slotTime(x)));
   });
   box.innerHTML = '<div class="hd"><b>' +
-      esc(dayHeading(new Date(ds + 'T00:00:00').toISOString())) + '</b>' +
+    (ds===toDateValue()?esc(t('todayBtn'))+' · ':'')+esc(dayHeading(new Date(ds + 'T00:00:00').toISOString())) + '</b>' +
       '<em>' + esc(albumDDay(ds)) + '</em>' +
       '<button type="button" id="gcal-day-open">' + esc(t('gEdit')) + ' \u203a</button></div>' +
     (rows.length ? rows.join('') : '<div class="gempty">' + esc(t('gDayEmpty')) + '</div>');
@@ -20996,6 +21030,9 @@ function wireEvents(){
   document.getElementById('ot-sheet-close').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-cancel').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-save').addEventListener('click', saveOtSheet);
+  document.getElementById('gcal-now').addEventListener('click',function(){
+    state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);renderGrowthCalendar();
+  });
   document.getElementById('gcal-prev').addEventListener('click', function(){ gShiftMonth(-1); });
   document.getElementById('gcal-next').addEventListener('click', function(){ gShiftMonth(1); });
   /* what she types into the measure boxes lives in the draft too, so a
@@ -21093,7 +21130,7 @@ function wireEvents(){
   $$('#insight-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       state.insTab = b.dataset.ins;
-      /* coming back to 모아보기 starts at the top again */
+      if(state.insTab==='gcal'){state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);document.getElementById('gcal-month-all').open=false;}
 
       syncInsight();
     });
