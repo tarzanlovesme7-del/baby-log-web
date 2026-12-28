@@ -1606,7 +1606,20 @@
   /* growth calendar: a month at a glance, where only the days that carry a
      record speak up — dark number, dot under it — and the rest stay pale */
   .gcal-card{ --pad:12px; padding:14px 12px 12px; }
-  .gcal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  #cal-dates .gcal-head{
+  display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(0,1fr) 32px;
+  align-items:center;margin-bottom:8px;min-height:38px
+}
+#cal-dates .gcal-head>*{grid-row:1;white-space:nowrap}
+#cal-dates .gcal-head .log-arrow{width:32px;height:38px}
+#gcal-prev{grid-column:1}
+#gcal-title{grid-column:3;text-align:center}
+#gcal-now{grid-column:4;justify-self:end;margin-right:4px}
+#gcal-next{grid-column:5}
+@media(max-width:370px){
+  #cal-dates #gcal-title{font-size:18px}
+  #cal-dates #gcal-now{font-size:12px;padding-inline:6px;margin-right:2px}
+}
   /* THE CALENDAR IS READ, NOT SCANNED. Every size on this screen was set
      for density — 9px event pills, a 12px weekday strip, 14px date numbers —
      which is fine at a desk and no use at all to someone holding a phone
