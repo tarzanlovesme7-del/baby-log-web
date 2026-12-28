@@ -1337,6 +1337,33 @@ function applyMutation(prevState, type, payload, opts) {
        문화센터. A date, an optional time-of-day, free text. Translated in
        the background like memos and diary pages so the nanny can read
        them; several may share a day. */
+    case 'changeTripItem': {
+      const group = (state.krPacking27 || []).find(g => g.id === payload.group);
+      if (!group || !Array.isArray(group.items)) throw httpError(400,'Unknown group');
+      const op = payload.op;
+      const items = group.items;
+      const index = items.findIndex(row => row.id === payload.id);
+      const row = items[index];
+      if (op !== 'add' && !row) {
+        if (op === 'remove') return {state, result:{}};
+        throw httpError(400,'Item missing');
+      }
+      if (op === 'check' && typeof payload.done === 'boolean') row.done = payload.done;
+      else if (op === 'remove') items.splice(index,1);
+      else if (op === 'add' || op === 'edit') {
+        const label = key => typeof payload[key] === 'string' ? payload[key].trim().slice(0,160) : '';
+        const ko = label('ko'), vi = label('vi');
+        if (!ko && !vi) throw httpError(400,'Missing name');
+        if (op === 'add') {
+          if (items.length >= 300) throw httpError(400,'List full');
+          items.push({id:uid('pk_'),ko,vi,done:false});
+        } else {
+          if (payload.oldKo !== row.ko || payload.oldVi !== row.vi) throw httpError(400,'Item changed');
+          Object.assign(row,{ko,vi});
+        }
+      } else throw httpError(400,'Unknown action');
+      return {state, result:{}};
+    }
     case 'addSchedule': {
       const text = String(payload.text || '').trim().slice(0, 120);
       if (!text) throw httpError(400, 'schedule text required');
