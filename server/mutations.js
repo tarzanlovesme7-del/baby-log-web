@@ -1346,8 +1346,28 @@ function applyMutation(prevState, type, payload, opts) {
        문화센터. A date, an optional time-of-day, free text. Translated in
        the background like memos and diary pages so the nanny can read
        them; several may share a day. */
+    case 'changeChecklist': {
+      const lists = state.checklists || (state.checklists = []);
+      const field = k => typeof payload[k] === 'string' ? payload[k].trim().slice(0,160) : '';
+      const ko = field('ko'), vi = field('vi');
+      if (payload.op === 'create') {
+        if (!ko && !vi) throw httpError(400,'Missing title');
+        if (lists.length >= 100) throw httpError(400,'Too many lists');
+        const id = uid('cl_');
+        lists.unshift({id,ko,vi,items:[]});
+        return {state,result:{id}};
+      }
+      const index = lists.findIndex(g => g.id === payload.id);
+      if (index < 0) throw httpError(400,'Unknown list');
+      const g = lists[index];
+      if (g.ko !== payload.oldKo || g.vi !== payload.oldVi) throw httpError(400,'Title changed');
+      if (payload.op === 'remove' && !g.items.length) lists.splice(index,1);
+      else if (payload.op === 'rename' && (ko || vi)) Object.assign(g,{ko,vi});
+      else throw httpError(400,'Invalid list change');
+      return {state,result:{}};
+    }
     case 'changeTripItem': {
-      const group = (state.krPacking27 || []).find(g => g.id === payload.group);
+      const group = (state.krPacking27 || []).concat(state.checklists || []).find(g => g.id === payload.group);
       if (!group || !Array.isArray(group.items)) throw httpError(400,'Unknown group');
       const op = payload.op;
       const items = group.items;
