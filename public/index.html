@@ -4145,7 +4145,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #gcal-month-all summary{padding:14px 0;cursor:pointer;font-size:14px;font-weight:650;color:var(--muted)}
 #month-agenda{color:var(--fg)}
 
-#month-agenda button{background:transparent;color:inherit;border:0;border-top:1px solid var(--border);display:flex;width:100%;padding:14px 0;gap:12px;text-align:left;align-items:flex-start;font:inherit}
+
 #month-agenda .ag-date{flex:0 0 40px;text-align:center;font-weight:700;font-size:19px}
 #month-agenda small{display:block;color:var(--muted);font-weight:500;font-size:13px;line-height:1.5}
 #month-agenda .ag-body{flex:1;min-width:0}
@@ -4153,35 +4153,73 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #month-agenda .ag-item+.ag-item{margin-top:12px}
 </style>
 <style>
-#fp-gday-body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-#fp-gday .fp-head h1{min-width:0;font-size:17px}
-#fp-gday #fp-gday-mode{width:auto;min-width:60px;min-height:38px;border-radius:19px;padding:6px 14px;background:var(--ev-sky-bg);color:var(--ev-sky-fg)!important;font:inherit;font-weight:700;font-size:15px}
-#fp-gday .section-title{margin:18px 0 10px;color:var(--fg);font-size:17px;font-weight:700}
-#fp-gday-body label,#fp-gday .se-palette{font-size:14px;font-weight:550;color:var(--muted);min-width:0}
-#fp-gday-body .se-compose,#fp-gday-body .sched-edit{background:var(--surface-2);border-radius:16px;padding:14px;border:0;margin-bottom:12px}
-#fp-gday-body .se-compose:not([hidden]){display:grid;gap:15px}
-#fp-gday .se-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}
-#fp-gday-body .se-label,#fp-gday-body .se-dates label{display:grid;gap:6px}
-#fp-gday-body input:not([type=checkbox]){box-sizing:border-box;min-width:0;width:100%;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:11px;font:inherit;font-size:16px;font-weight:500;line-height:1.3;min-height:45px;padding:9px;color:var(--fg)}
+#gcal-day .ev-edit,#month-agenda .ev-edit{flex:none;align-self:center;background:transparent;color:var(--sky-ink);font-size:13px;font-weight:650;min-height:42px;min-width:42px;padding:0 3px;border:0}
+#gcal-day .gline{padding-right:0}
+#month-agenda .ag-group{display:flex;align-items:flex-start;gap:10px;border-top:1px solid var(--border);padding:12px 0}
+#month-agenda button{background:transparent;color:inherit;border:0;padding:0}
+#month-agenda .ag-line{display:flex;gap:8px;align-items:center}
+#month-agenda .ag-line+.ag-line{margin-top:10px}
+#month-agenda .ag-line .ag-item{flex:1;min-width:0;text-align:left;padding-left:9px;border-left:3px solid}
+#fp-gday-body{padding:4px 20px calc(40px + env(safe-area-inset-bottom));font-size:15px;color:var(--fg)}
+#fp-gday .fp-head{padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
+#fp-gday .fp-head h1{font-size:17px;top:calc(50% + env(safe-area-inset-top)/2)}
+#fp-gday-back,#ev-no-end{width:42px;height:42px;border:0;background:none;color:var(--muted);font-size:26px;font-weight:400}
+#fp-gday-mode,#ev-kinds button{font:inherit;font-weight:600;font-size:14px;min-height:38px;border-radius:22px;border:0;padding:6px 16px}
+#fp-gday-mode{margin-left:auto;background:var(--sky-pale);color:var(--sky-ink)}
+#ev-kinds{display:flex;gap:6px;margin:12px 0}
+#ev-kinds button{background:var(--band);color:var(--muted)}
+#ev-kinds button[aria-pressed=true]{background:var(--ev-sky-bg);color:var(--ev-sky-fg)}
+#fp-gday-body input:not([type=checkbox]){box-sizing:border-box;min-width:0;font:inherit;font-size:16px;border:0;background:var(--band);color:var(--fg);border-radius:10px;padding:9px 10px;max-width:100%;height:42px}
+#fp-gday-body #gday-sched-text{display:block;width:100%;height:62px;background:transparent;font-size:23px;font-weight:600;letter-spacing:-.025em;padding:6px 0 14px}
 #fp-gday-body input:focus-visible{outline:2px solid var(--ev-sky-fg)}
-#fp-gday-body input[type=date]{padding:7px 4px;font-size:15px}
-#fp-gday-body input::-webkit-date-and-time-value{text-align:center}
-#fp-gday .se-switch,#fp-gday .se-time,#fp-gday #se-when:not([hidden]),#fp-gday .se-palette{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#fp-gday .se-time,#fp-gday .se-palette{justify-content:space-between}
-#fp-gday #se-when input{width:125px}
-#se-all{accent-color:var(--ev-sky-fg);height:20px;width:20px;margin:0}
-#fp-gday .se-switch{min-height:36px;color:var(--fg)}
-#fp-gday .sched-colors{display:flex;flex-wrap:wrap;gap:10px;padding:4px}
-#fp-gday .sc-dot{width:28px;height:28px}
-#fp-gday #gday-sched-add{border:0;background:var(--ev-sky-bg);color:var(--ev-sky-fg);font:inherit;font-weight:650;border-radius:11px;min-height:44px;font-size:15px}
-#fp-gday .sched-edit summary{cursor:pointer;overflow-wrap:anywhere;color:var(--fg);font-size:15px;line-height:1.5}
-#fp-gday .sched-edit summary small{color:var(--muted);display:block;font-size:13px;padding-left:17px}
-#fp-gday .sched-edit .se-top{margin:12px 0}
-#fp-gday .sched-edit label:last-child{grid-column:1/-1}
-#fp-gday .sched-edit.is-removed summary{text-decoration:line-through;opacity:.6}
-#fp-gday #gday-sched-list:not(:empty){padding-top:6px}
-#fp-gday-body .weight-form input{flex:1}
-@media(max-width:370px){#fp-gday .se-dates{grid-template-columns:1fr}}
+#fp-gday-body .ev-block{border-top:1px solid var(--border);padding:14px 0}
+#fp-gday-body .ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;min-width:0}
+#fp-gday-body .ev-field{position:relative;width:min(57%,172px);min-width:0;display:block}
+#fp-gday-body .ev-field input{width:100%;display:block}
+#fp-gday-body .ev-field span{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;border-radius:10px;background:var(--band);color:var(--muted)}
+#fp-gday-body .ev-field input:valid+span,#fp-gday-body .ev-field input:focus+span{display:none}
+#ev-end-row label{flex:1}
+#fp-gday-body #ev-end-row{gap:4px}
+#fp-gday-body #ev-no-end{width:32px;padding:0}
+#fp-gday-body #se-all{appearance:none;-webkit-appearance:none;width:44px;height:26px;padding:3px;border:0;border-radius:20px;background:var(--muted-2);margin:0;cursor:pointer}
+#se-all:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+#fp-gday-body #se-all:checked{background:var(--sl-fg)}
+#se-all:checked:before{transform:translateX(18px)}
+#fp-gday-body #ev-add-end,#ev-delete{border:0;font:inherit;font-size:14px;font-weight:600;color:var(--ev-sky-fg);background:none;min-height:44px;padding:0}
+#fp-gday-body #ev-delete{color:var(--danger-text);display:block;margin:8px auto}
+#ev-palette>span{display:block;margin:4px 0 12px}
+#gday-sched-colors{display:flex;justify-content:space-between;max-width:320px;padding:5px}
+#fp-gday .sc-dot{width:31px;height:31px}
+#fp-gday .sc-dot[aria-pressed=true]:after{content:"✓";font-weight:700;color:var(--fg)}
+#ev-measures input{width:115px;text-align:right}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </style>
 <style>
 #trip-info .pk{background:var(--ev-sky-bg);color:var(--ev-sky-fg)}
@@ -4979,101 +5017,127 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
   </div>
 
-  <!-- ============ FULL PAGE: A DAY ON THE GROWTH CALENDAR ============
-       Second depth: the calendar is for finding the day, this page is for
-       reading and writing it — measurements, the firsts, and the diary. -->
-  <div class="fullpage" id="fp-gday">
-    <div class="fp-head">
-      <button type="button" class="fp-back" id="fp-gday-back">‹</button>
-      <h1 id="fp-gday-title">-</h1>
-      <button type="button" class="ico-btn" id="fp-gday-mode" style="margin-left:auto;color:var(--link)"></button>
-    </div>
-    <div class="fp-body" id="fp-gday-body">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      <div id="gday-sec-sched">
-        <div class="section-title" data-i18n="schedTitle">일정</div>
-        <div id="gday-sched-form" class="se-compose">
-          <label class="se-label"><span data-se="title"></span><input type="text" id="gday-sched-text" maxlength="120" autocomplete="off" data-i18n-ph="schedPh"></label>
-          <div class="se-dates">
-            <label><span data-se="start"></span><input type="date" id="gday-sched-start" required></label>
-            <label><span data-se="end"></span><input type="date" id="gday-sched-end" required></label>
-          </div>
-          <div class="se-time">
-            <label class="se-switch"><input type="checkbox" id="se-all" checked><span data-se="all"></span></label>
-            <label id="se-when" hidden><span data-se="hour"></span><input type="time" id="gday-sched-time"></label>
-          </div>
-          <div class="se-palette"><span data-se="color"></span><div id="gday-sched-colors" class="sched-colors"></div></div>
-          <button type="button" id="gday-sched-add" data-se="more"></button>
-        </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <div id="gday-sched-list"></div>
-      </div>
-      <div id="gday-sec-measure">
-        <div class="section-title" data-i18n="gMeasures">측정</div>
-        <div id="gday-measure-view"></div>
-        <!-- no 저장 of its own: the ✓ in the corner saves the whole page -->
-        <div class="weight-form" id="gday-measure-form">
-          <input type="text" id="gday-kg" inputmode="decimal" autocomplete="off" placeholder="7.6" />
-          <span class="w-unit">kg</span>
-          <input type="text" id="gday-cm" inputmode="decimal" autocomplete="off" placeholder="66.5" />
-          <span class="w-unit">cm</span>
-        </div>
-      </div>
-
-
-
-
-
-
-
-
-
-
-
-
-      <div class="empty-note" id="gday-empty" hidden data-i18n="emptyDay">이 날은 기록이 없어요</div>
-    </div>
+<div class="fullpage" id="fp-gday">
+  <div class="fp-head">
+    <button type="button" class="fp-back" id="fp-gday-back">×</button>
+    <h1 id="fp-gday-title"></h1>
+    <button type="button" id="fp-gday-mode" data-ev="save"></button>
   </div>
+  <div class="fp-body" id="fp-gday-body">
+    <div id="ev-kinds">
+      <button type="button" data-ev="event" id="ev-event"></button>
+      <button type="button" data-ev="measure" id="ev-measure"></button>
+    </div>
+    <input type="text" id="gday-sched-text" maxlength="120" autocomplete="off">
+    <div class="ev-block">
+      <label id="ev-all-row" class="ev-row"><span data-ev="all"></span><input type="checkbox" id="se-all" role="switch"></label>
+      <label class="ev-row"><span id="ev-start-label"></span><span class="ev-field"><input type="date" id="gday-sched-start" required><span data-ev="choose"></span></span></label>
+      <label id="se-when" class="ev-row" hidden><span data-ev="time"></span><input type="time" id="gday-sched-time"></label>
+      <button type="button" id="ev-add-end" data-ev="addEnd" aria-controls="ev-end-row"></button>
+      <div id="ev-end-row" hidden class="ev-row"><label class="ev-row"><span data-ev="end"></span><span class="ev-field"><input type="date" id="gday-sched-end"><span data-ev="choose"></span></span></label><button id="ev-no-end" type="button">×</button></div>
+    </div>
+    <div class="ev-block" id="ev-palette"><span data-ev="color"></span><div id="gday-sched-colors"></div></div>
+    <div class="ev-block" id="ev-measures" hidden>
+      <label class="ev-row" id="ev-weight"><span data-ev="kg"></span><input type="text" inputmode="decimal" autocomplete="off" id="gday-kg" placeholder="kg"></label>
+      <label class="ev-row" id="ev-height"><span data-ev="cm"></span><input type="text" inputmode="decimal" autocomplete="off" id="gday-cm" placeholder="cm"></label>
+    </div>
+    <button id="ev-delete" type="button" data-ev="remove" hidden></button>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   <!-- ============ FULL PAGE: THE BIN ============ -->
   <!-- a list that only grows, so it lives one tap in rather than sitting
@@ -6593,7 +6657,7 @@ var state = {
 
   feedSub: 'term',    // 수유 section sub-screen: 'term' (수유텀) | 'stats' (수유량)
   sleepSub: 'term',   // 수면 section sub-screen: 'term' (잠텀) | 'stats' (수면 통계)
-  gMode: 'view',      // the day page: 'view' (기록 보기) | 'edit' (입력·수정)
+
   logDate: null,      // 'YYYY-M-D' when a single day is being viewed
   logDays: 7,         // how many recent days the log is showing
   crossMidAsked: false,   // guards the "다음날 아침인가요?" question from re-asking
@@ -8954,6 +9018,7 @@ function renderCalPage(){
   var main=tabs.querySelector('[data-page="dates"]'),prep=tabs.querySelector('[data-page="trip"]');
   main.textContent=pkText('달력','Lịch');
   prep.textContent=pkText('한국 방문 체크리스트','Chuẩn bị đi Hàn Quốc');
+  document.getElementById('gcal-fab').setAttribute('aria-label',pkText('일정 또는 측정값 추가','Thêm sự kiện hoặc số đo'));
   main.setAttribute('aria-pressed',String(!trip));
   prep.setAttribute('aria-pressed',String(trip));
   dates.hidden=trip;
@@ -9001,11 +9066,11 @@ function calendarAgenda(list,mk){
  if(!list.length){box.innerHTML='';return;}
  list.forEach(function(s){var key=s.date<mk+'-01'?mk+'-01':s.date;(groups[key]=groups[key]||[]).push(s);});
  box.innerHTML=Object.keys(groups).sort().map(function(ds){
-   return '<button type="button" data-jump="'+ds+'"><span class="ag-date">'+Number(ds.slice(-2))+'<small>'+esc(t('weekday_short')[new Date(ds+'T12:00:00').getDay()])+'</small></span><span class="ag-body">'+groups[ds].sort(byScheduleTime).map(function(s){
+   return '<div class="ag-group"><button class="ag-date" type="button" data-jump="'+ds+'">'+Number(ds.slice(-2))+'<small>'+esc(t('weekday_short')[new Date(ds+'T12:00:00').getDay()])+'</small></button><span class="ag-body">'+groups[ds].sort(byScheduleTime).map(function(s){
      var when=s.date!==s.endDate?s.date.slice(5).replace('-','/')+' – '+s.endDate.slice(5).replace('-','/'):slotTime(s);
      if(vi&&s.date!==s.endDate)when=when.replace(/(\d\d)\/(\d\d)/g,'$2/$1');
-     return '<span class="ag-item" style="border-color:var(--ev-'+esc(s.color)+'-fg)">'+(when?'<small>'+esc(when)+'</small>':'')+esc(schedShownText(s))+'</span>';
-   }).join('')+'</span></button>';
+     return '<span class="ag-line"><button type="button" data-jump="'+ds+'" class="ag-item" style="border-color:var(--ev-'+esc(s.color)+'-fg)">'+(when?'<small>'+esc(when)+'</small>':'')+esc(schedShownText(s))+'</button>'+evEditButton('s',s.id,schedShownText(s))+'</span>';
+   }).join('')+'</span></div>';
  }).join('');
  $$('[data-jump]',box).forEach(function(b){b.onclick=function(){all.open=false;state.gDate=b.dataset.jump;renderGrowthCalendar();document.getElementById('gcal-day').scrollIntoView({block:'center'});};});
 }
@@ -11699,24 +11764,24 @@ function renderGrowthDayPanel(){
 
 
   readWeights().filter(function(x){ return x.date === ds; }).forEach(function(x){
-    rows.push(gLineHtml('w', t('weightTitle') + ' ' + fmtDec(x.kg) + 'kg', x.author, null, '', null));
+    rows.push(gLineHtml('w', t('weightTitle')+' '+fmtDec(x.kg)+'kg',x.author,null,'',null,null,'',x.id));
   });
   readHeights().filter(function(x){ return x.date === ds; }).forEach(function(x){
-    rows.push(gLineHtml('h', t('heightTitle') + ' ' + fmtDec(x.cm) + 'cm', x.author, null, '', null));
+    rows.push(gLineHtml('h', t('heightTitle')+' '+fmtDec(x.cm)+'cm',x.author,null,'',null,null,'',x.id));
   });
   schedulesOnDay(ds).forEach(function(x){
-    rows.push(gLineHtml(null, schedShownText(x), x.author, null, '', null, x.color, slotTime(x)));
+    rows.push(gLineHtml(null, schedShownText(x), x.author, null, '', null, x.color, slotTime(x),x.id));
   });
   box.innerHTML = '<div class="hd"><b>' +
     (ds===toDateValue()?esc(t('todayBtn'))+' · ':'')+esc(dayHeading(new Date(ds + 'T00:00:00').toISOString())) + '</b>' +
-      '<em>' + esc(albumDDay(ds)) + '</em>' +
-      '<button type="button" id="gcal-day-open">' + esc(t('gEdit')) + ' \u203a</button></div>' +
+      '<em>' + esc(albumDDay(ds)) + '</em></div>' +
+
     (rows.length ? rows.join('') : '<div class="gempty">' + esc(t('gDayEmpty')) + '</div>');
-  var open = document.getElementById('gcal-day-open');
-  if (open) open.addEventListener('click', function(){ openGrowthDay('edit'); });
+
+
 }
 /* 한 줄 = 그림 하나 + 제목 + 누가 + 본문 + 사진 */
-function gLineHtml(kind, title, author, at, body, photos, color, time){
+function gLineHtml(kind, title, author, at, body, photos, color, time, id){
   var ic = kind ? growthIconHtml(kind, 'ic')
     : '<span class="ic"><i style="display:block;width:9px;height:9px;border-radius:50%;' +
       'background:var(--ev-' + esc(color || 'sky') + '-bg)"></i></span>';
@@ -11731,7 +11796,7 @@ function gLineHtml(kind, title, author, at, body, photos, color, time){
           return '<img src="' + esc(displayPhotoUrl(ph.id, true)) + '" alt="" loading="lazy" />';
         }).join('') + '</span>'
       : '') +
-  '</span></div>';
+    '</span>'+evEditButton(kind||'s',id,title)+'</div>';
 }
 
 
@@ -11853,421 +11918,568 @@ function albumDDay(ds){
 
 
 
-function openGrowthDay(mode){
-  state.gMode = mode || 'view';
-
-  gDraft = null;
-  resetSchedForm();
-  renderGrowthDay();
-  openFullpage('fp-gday');
-}
-function closeGrowthDay(){
-
-  gDraft = null;
-  closeFullpage('fp-gday');
-  /* the month behind may have gained a mark while the page was open */
-  renderGrowth();
-}
-/* ============ the day page: two faces ============
-   VIEW — clean read-only rows, nothing to press on them.
-   EDIT (연필) — the WHOLE page becomes editable at once: measures as
-   inputs, every milestone and schedule as its own editable row (✕ marks a
-   row for removal, the color dot cycles the pastels), every diary page
-   removable. The ✓ in the corner is the page's single save: it commits
-   every change together. No per-item 수정/삭제 buttons anywhere. */
-var gDraft = null;
-function buildGrowthDraft(){
-  var ds = gSelectedDate();
-  var w = readWeights().filter(function(x){ return x.date === ds; })[0];
-  var h = readHeights().filter(function(x){ return x.date === ds; })[0];
-  gDraft = {
-    w: w || null, h: h || null,
-    kg: w ? fmtDec(w.kg) : '', cm: h ? fmtDec(h.cm) : '',
-
-
-
-    scheds: schedulesOnDay(ds).map(function(s){
-      return { id: s.id, text: s.text, time: s.time || '', date: s.date,
-               endDate: s.endDate, color: s.color, author: s.author,
-               orig: { lang:s.lang, translation:s.translation||"", text: s.text, time: s.time || '', date: s.date, endDate: s.endDate, color: s.color },
-               removed: false };
-    }),
-
-    newScheds: [],
-
+var evDraft=null, evBusy=false;
+function evNode(id){return document.getElementById(id);}
+function evWord(k){
+  var words={
+    save:['저장','Lưu'],event:['일정','Sự kiện'],measure:['측정값','Số đo'],newEvent:['새 일정','Sự kiện mới'],
+    change:['일정 수정','Sửa sự kiện'],changeMeasure:['측정값 수정','Sửa số đo'],title:['제목 추가','Thêm tiêu đề'],
+    all:['종일','Cả ngày'],start:['시작일','Ngày bắt đầu'],end:['종료일','Ngày kết thúc'],date:['측정일','Ngày đo'],
+    choose:['날짜 선택','Chọn ngày'],time:['시작 시간','Giờ bắt đầu'],addEnd:['＋ 종료일 추가','＋ Thêm ngày kết thúc'],
+    dropEnd:['종료일 제거','Bỏ ngày kết thúc'],color:['일정 색상','Màu sự kiện'],kg:['몸무게 (kg)','Cân nặng (kg)'],cm:['키 (cm)','Chiều cao (cm)'],
+    remove:['삭제','Xóa'],cancel:['닫기','Đóng'],sure:['삭제할까요?','Bạn muốn xóa mục này?'],
+    badEnd:['종료일은 시작일보다 빠를 수 없어요.','Ngày kết thúc không được trước ngày bắt đầu.'],
+    conflict:['변경된 기록이 있어요. 다시 열어 주세요.','Dữ liệu đã thay đổi. Vui lòng mở lại.'],
+    exists:['이 날짜에 이미 측정값이 있어요. 해당 항목에서 수정해 주세요.','Ngày này đã có số đo. Hãy sửa trực tiếp số đo đó.']
   };
+  return words[k][state.lang==='vi'?1:0];
 }
-function renderGrowthDay(){
-  var card = document.getElementById('fp-gday-body');
-  if (!card) return;
-  var ds = gSelectedDate();
-  document.getElementById('fp-gday-title').textContent =
-    dayHeading(new Date(ds + 'T00:00:00').toISOString());
-  var editing = state.gMode === 'edit';
-  if (editing && !gDraft) buildGrowthDraft();
-  var w = readWeights().filter(function(x){ return x.date === ds; })[0];
-  var h = readHeights().filter(function(x){ return x.date === ds; })[0];
-  /* read once, up here: the same counts decide what the read view draws AND
-     which headings survive at the bottom of this function */
-
-  var daySched = schedulesOnDay(ds);
-  var kgEl = document.getElementById('gday-kg');
-  var cmEl = document.getElementById('gday-cm');
-  if (editing){
-    if (document.activeElement !== kgEl) kgEl.value = gDraft.kg;
-    if (document.activeElement !== cmEl) cmEl.value = gDraft.cm;
-  }
-  var modeBtn = document.getElementById('fp-gday-mode');
-  modeBtn.textContent=editing?seText('save'):t('gEdit');
-  $$('[data-se]',card).forEach(function(el){el.textContent=seText(el.dataset.se);});
-  modeBtn.setAttribute('aria-label', t(editing ? 'gDone' : 'gEdit'));
-  document.getElementById('gday-measure-form').hidden = !editing;
-
-  document.getElementById('gday-sched-form').hidden = !editing;
-
-  var mv = document.getElementById('gday-measure-view');
-  mv.hidden = editing;
-  if (!editing){
-    var mrows = [];
-    if (w) mrows.push('<div class="gday-row">' + growthIconHtml('w') + '<span>' + esc(t('weightTitle')) + '</span><b>' + esc(fmtDec(w.kg)) + 'kg</b></div>');
-    if (h) mrows.push('<div class="gday-row">' + growthIconHtml('h') + '<span>' + esc(t('heightTitle')) + '</span><b>' + esc(fmtDec(h.cm)) + 'cm</b></div>');
-    mv.innerHTML = mrows.join('');
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /* ---- the day's schedule: read rows, or fully editable rows ---- */
-  var sl = document.getElementById('gday-sched-list');
-  if (editing){
-    var schedRowHtml = function(s, kind, i){
-      var removable = kind === 'gsn' || canTouch(s.author) || s.removed;
-      return '<details class="sched-edit' + (s.removed ? ' is-removed' : '') + '"'+(s.removed?' open':'')+'><summary><i class="evd evd-'+esc(s.color)+'"></i> '+esc(s.text)+'<small>'+esc(s.date+(s.endDate!==s.date?' – '+s.endDate:'')+(s.time?' · '+s.time:''))+'</small></summary>' +
-        '<div class="se-top">' +
-          '<button type="button" class="sc-dot" data-' + kind + '-c="' + i + '" style="background:var(--ev-' + s.color + '-bg)" aria-label="' + s.color + '"></button>' +
-          '<input type="text" maxlength="120" data-' + kind + '-t="' + i + '" value="' + esc(s.text) + '" />' +
-          (removable ? '<button type="button" class="gx-x" data-' + kind + '-x="' + i + '">' + (s.removed ? '\u21BA' : '\u2715') + '</button>' : '') +
-        '</div>' +
-        '<div class="se-dates">' +
-          '<label>'+seText('start')+'<input type="date" data-' + kind + '-d1="' + i + '" value="' + esc(s.date) + '" /></label>' +
-
-          '<label>'+seText('end')+'<input type="date" data-' + kind + '-d2="' + i + '" value="' + esc(s.endDate) + '" /></label>' +
-          '<label>'+seText('hour')+'<input type="time" data-' + kind + '-tm="' + i + '" value="' + esc(s.time) + '" /></label>' +
-        '</div>' +
-        '</details>';
-    };
-    sl.innerHTML = gDraft.scheds.concat(gDraft.newScheds).sort(byScheduleTime).map(function(s){
-      return s.orig?schedRowHtml(s,'gse',gDraft.scheds.indexOf(s)):schedRowHtml(s,'gsn',gDraft.newScheds.indexOf(s));
-    }).join('');
-
-    var wireSchedRows = function(kind, arr){
-      var at = function(el, key){ return arr[Number(el.getAttribute('data-' + kind + '-' + key))]; };
-      $$('[data-' + kind + '-t]', sl).forEach(function(inp){
-        inp.addEventListener('input', function(){ at(inp, 't').text = inp.value; });
-      });
-      $$('[data-' + kind + '-d1]', sl).forEach(function(inp){
-        inp.addEventListener('change', function(){
-          var s = at(inp, 'd1');
-        if (!inp.value){inp.value=s.date;return;}
-        var same=s.date===s.endDate;
-        s.date=inp.value;
-        if(same||s.endDate<s.date)s.endDate=s.date;
-        inp.closest('.se-dates').querySelector('[data-'+kind+'-d2]').value=s.endDate;
-
-
-        });
-      });
-      $$('[data-' + kind + '-d2]', sl).forEach(function(inp){
-        inp.addEventListener('change', function(){
-          var s = at(inp, 'd2');
-          s.endDate = (inp.value && inp.value > s.date) ? inp.value : s.date;
-          if (inp.value !== s.endDate) inp.value = s.endDate;
-        });
-      });
-      $$('[data-' + kind + '-tm]', sl).forEach(function(inp){
-        inp.addEventListener('change', function(){ at(inp, 'tm').time = inp.value || ''; });
-      });
-      /* tapping the dot walks through the six pastels */
-      $$('[data-' + kind + '-c]', sl).forEach(function(b){
-        b.addEventListener('click', function(){
-          var s = at(b, 'c');
-          s.color = SCHED_COLOR_IDS[(SCHED_COLOR_IDS.indexOf(s.color) + 1) % SCHED_COLOR_IDS.length];
-          b.style.background = 'var(--ev-' + s.color + '-bg)';
-          b.setAttribute('aria-label', s.color);
-        });
-      });
-      $$('[data-' + kind + '-x]', sl).forEach(function(b){
-        b.addEventListener('click', function(){
-          var idx = Number(b.getAttribute('data-' + kind + '-x'));
-          if (kind === 'gsn') arr.splice(idx, 1);
-          else arr[idx].removed = !arr[idx].removed;
-          renderGrowthDay();
-        });
-      });
-    };
-    wireSchedRows('gse', gDraft.scheds);
-    wireSchedRows('gsn', gDraft.newScheds);
-  } else {
-    sl.innerHTML = daySched.map(function(s){
-          var shown = schedShownText(s);
-          var second = (s.translated && s.translated !== s.text)
-            ? (shown === s.text ? s.translated : s.text) : '';
-          var n = schedNights(s);
-          return '<div class="gday-row"><i class="evd evd-' + s.color + '"></i>' +
-            (s.time ? '<span style="color:var(--muted-2);font-size:var(--fs-micro);font-variant-numeric:tabular-nums;flex:0 0 auto;">' + esc(slotTime(s)) + '</span>' : '') +
-            '<span style="flex:1;min-width:0;">' + esc(shown) +
-              (n > 1 ? ' <span class="nth">' + schedDayIndex(s, ds) + '/' + n + '</span>' : '') +
-              (second ? '<span class="gweek-sub" style="display:block">' + esc(second) + '</span>' : '') +
-            '</span>' +
-            '<span class="gweek-sub" style="flex:0 0 auto">' + esc(localizeAuthorName(s.author)) + '</span>' +
-          '</div>';
-        }).join('');
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  var has = {
-    'gday-sec-measure': !!(w || h),
-
-    'gday-sec-sched': daySched.length > 0,
-
-  };
-  var anything = false;
-  Object.keys(has).forEach(function(id){
-    if (has[id]) anything = true;
-    var el = document.getElementById(id);
-    if (el) el.hidden = !editing && !has[id];
-  });
-  /* four headings collapse to one sentence when the day is simply empty */
-  var emptyEl = document.getElementById('gday-empty');
-  if (emptyEl) emptyEl.hidden = editing || anything;
+function evEditButton(kind,id,title){
+  return '<button type="button" class="ev-edit" data-ek="'+kind+'" data-eid="'+esc(id)+'" aria-label="'+esc(t('gEdit')+' '+title)+'">'+esc(t('gEdit'))+'</button>';
 }
-
-
-
-
-
-/* the corner ✓ — one save for the whole page. Everything the draft holds
-   is diffed against what the server knew and committed as one ordered
-   chain of writes (ordered, not parallel: racing them is how "too many
-   concurrent writes" happens). */
-/* ONE TAP ON ✓ IS ONE SAVE. The writes go out as a chain of requests and
-   the page only leaves edit mode when the last of them answers — so a
-   second tap a moment later found the draft still there and sent the whole
-   lot again, and the day ended up with the schedule (and the milestone, and
-   the weigh-in) two or three times over. The button is shut for the
-   duration of its own save. */
-var gCommitting = false;
-function commitGrowthDay(){
-  if (gCommitting) return;
-  if(!validSchedForm())return;
-  if(gDraft&&gDraft.scheds.concat(gDraft.newScheds).some(function(s){return !s.removed&&!s.text.trim();})){toast(seText('title'));return;}
-  for(var measure of [['kg',0.3,30],['cm',20,130]]){
-    var fld=document.getElementById('gday-'+measure[0]),n=numVal(fld);
-    if(fld.value.trim()&&(!isFinite(n)||n<measure[1]||n>measure[2])){fld.focus();toast(measure[1]+' – '+measure[2]+' '+measure[0]);return;}
-  }
-  gCommitting = true;
-  var modeBtn = document.getElementById('fp-gday-mode');
-  if (modeBtn) modeBtn.disabled = true;
-  var ds = gSelectedDate();
-  var d = gDraft || {scheds: [], newScheds: []};
-  var chain = Promise.resolve();
-  var q = function(fn){ chain = chain.then(fn); };
-
-  /* measures: a changed number writes, an emptied box deletes (when allowed) */
-  var kgRaw = document.getElementById('gday-kg').value.trim();
-  var kg = numVal(kgRaw);
-  if (kgRaw && isFinite(kg) && kg >= 0.3 && kg <= 30 && (!d.w || Math.round(kg * 100) / 100 !== d.w.kg))
-    q(function(){ return apiMutate('addWeight', { date: ds, kg: Math.round(kg * 100) / 100, author: state.author }); });
-  else if (!kgRaw && d.w && canTouch(d.w.author))
-    q(function(){ return apiMutate('deleteWeight', { id: d.w.id }); });
-  var cmRaw = document.getElementById('gday-cm').value.trim();
-  var cm = numVal(cmRaw);
-  if (cmRaw && isFinite(cm) && cm >= 20 && cm <= 130 && (!d.h || Math.round(cm * 10) / 10 !== d.h.cm))
-    q(function(){ return apiMutate('addHeight', { date: ds, cm: Math.round(cm * 10) / 10, author: state.author }); });
-  else if (!cmRaw && d.h && canTouch(d.h.author))
-    q(function(){ return apiMutate('deleteHeight', { id: d.h.id }); });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /* schedules — edits, removals, staged new ones, and whatever sits typed
-     in the form but never got its 추가. Text changes re-translate. */
-  d.scheds.forEach(function(s){
-    if (s.removed){ q(function(){ return apiMutate('deleteSchedule', { id: s.id }); }); return; }
-    var tx = (s.text || '').trim();
-    if (!tx) return;
-    var endOut = (s.endDate && s.endDate > s.date) ? s.endDate : '';
-    var origEnd = (s.orig.endDate && s.orig.endDate > s.orig.date) ? s.orig.endDate : '';
-    if (tx === s.orig.text && s.time === s.orig.time && s.date === s.orig.date &&
-        endOut === origEnd && s.color === s.orig.color) return;
-    var lang=tx===s.orig.text?s.orig.lang:detectLang(tx);
-    q(function(){ return apiMutate('updateSchedule', { id: s.id, text: tx, time: s.time,
-      date: s.date, endDate: endOut, color: s.color, lang: lang, translation:tx===s.orig.text?s.orig.translation:"" }); });
-    if (tx !== s.orig.text && (lang === 'ko' || lang === 'vi')){
-      q(function(){
-        return apiTranslate(tx, lang === 'ko' ? 'vi' : 'ko').then(function(tr){
-          if (tr) return apiMutate('updateSchedule', { id: s.id, translation: tr });
-        }).catch(function(){});
-      });
+function evList(kind){return kind==='w'?readWeights():kind==='h'?readHeights():readSchedules();}
+function evFind(kind,id){return evList(kind).find(function(x){return String(x.id)===String(id);});}
+function evChangeKind(measure){
+  evDraft.measure=measure;
+  var edit=!!evDraft.item;
+  evNode('fp-gday-title').textContent=evWord(measure?(edit?'changeMeasure':'measure'):(edit?'change':'newEvent'));
+  evNode('ev-kinds').hidden=edit;
+  evNode('ev-event').setAttribute('aria-pressed',String(!measure));
+  evNode('ev-measure').setAttribute('aria-pressed',String(measure));
+  evNode('ev-start-label').textContent=evWord(measure?'date':'start');
+  ['gday-sched-text','ev-palette','ev-all-row'].forEach(function(id){evNode(id).hidden=measure;});
+  evNode('ev-measures').hidden=!measure;
+  evNode('ev-weight').hidden=evDraft.kind==='h';
+  evNode('ev-height').hidden=evDraft.kind==='w';
+  evNode('gday-sched-start').disabled=edit&&measure;
+  evRefresh();
+}
+function evRefresh(){
+  var event=!evDraft.measure, range=event&&evDraft.range;
+  var start=evNode('gday-sched-start'),end=evNode('gday-sched-end');
+  evNode('se-when').hidden=!event||evNode('se-all').checked;
+  evNode('ev-add-end').hidden=!event||range;
+  evNode('ev-add-end').setAttribute('aria-expanded',String(range));
+  evNode('ev-end-row').hidden=!range;
+  end.min=start.value;end.required=range;
+}
+function evOpen(kind,id){
+  if(evBusy)return;
+  var item=id?evFind(kind,id):null;
+  if(id&&!item){toast(evWord('conflict'));return;}
+  var event=kind==='s',range=!!(event&&item&&item.endDate>item.date);
+  evDraft={kind:kind,item:item&&Object.assign({},item),range:range};
+  var page=evNode('fp-gday');
+  $$('[data-ev]',page).forEach(function(el){el.textContent=evWord(el.dataset.ev);});
+  evNode('fp-gday-back').setAttribute('aria-label',evWord('cancel'));
+  evNode('ev-no-end').setAttribute('aria-label',evWord('dropEnd'));
+  var title=evNode('gday-sched-text');
+  title.placeholder=evWord('title');title.setAttribute('aria-label',title.placeholder);
+  title.value=event&&item?item.text:'';
+  evNode('gday-sched-start').value=item?item.date:'';
+  evNode('gday-sched-end').value=range?item.endDate:'';
+  evNode('gday-sched-time').value=event&&item?item.time||'':'';
+  evNode('se-all').checked=!evNode('gday-sched-time').value;
+  evNode('gday-kg').value=kind==='w'?fmtDec(item.kg):'';
+  evNode('gday-cm').value=kind==='h'?fmtDec(item.cm):'';
+  evNode('ev-delete').hidden=!item||!canTouch(item.author);
+  gSchedColor=event&&item?item.color:'sky';
+  renderSchedColorDots();
+  evChangeKind(!event);openFullpage('fp-gday');evNode('fp-gday-body').scrollTop=0;
+}
+function evClose(){
+  if(evBusy)return;
+  evDraft=null;closeFullpage('fp-gday');renderGrowth();
+}
+function evNeeds(el,msg){toast(msg);el.focus();return false;}
+async function evSubmit(remove){
+  if(!evDraft||evBusy)return;
+  var d=evDraft,x=d.item,kind=d.kind,start=evNode('gday-sched-start'),end=evNode('gday-sched-end');
+  var date=start.value,ops=[],target=date,changed=false;
+  if(x){
+    var current=evFind(kind,x.id);
+    if(!current||['date','endDate','color','text','time','kg','cm'].some(function(k){return current[k]!==x[k];})){
+      toast(evWord('conflict'));return;
     }
+  }
+  if(remove){
+    if(!x||!canTouch(x.author)||!confirm((x.text||x.date)+'\n'+evWord('sure')))return;
+    ops.push([kind==='s'?'deleteSchedule':kind==='w'?'deleteWeight':'deleteHeight',{id:x.id}]);
+    target=state.gDate;
+  }else{
+    var title=evNode('gday-sched-text'),tx=title.value.trim();
+    if(!d.measure&&!tx)return evNeeds(title,evWord('title'));
+    if(!date)return evNeeds(start,evWord('choose'));
+    if(d.measure){
+      for(var spec of [['w','kg',0.3,30,'addWeight'],['h','cm',20,130,'addHeight']]){
+        if(x&&kind!==spec[0])continue;
+        var input=evNode('gday-'+spec[1]);
+        if(!x&&!input.value.trim())continue;
+        var val=numVal(input.value);
+        if(!isFinite(val)||val<spec[2]||val>spec[3])return evNeeds(input,spec[2]+' – '+spec[3]+' '+spec[1]);
+        if(!x&&evList(spec[0]).some(function(r){return r.date===date;}))return evNeeds(start,evWord('exists'));
+        var data={date:date,author:state.author};data[spec[1]]=val;ops.push([spec[4],data,input]);
+      }
+      if(!ops.length)return evNeeds(evNode('gday-kg'),evWord('measure'));
+    }else{
+      if(d.range&&!end.value)return evNeeds(end,evWord('end'));
+      if(d.range&&end.value<date)return evNeeds(end,evWord('badEnd'));
+      var tm=evNode('gday-sched-time'),all=evNode('se-all').checked;
+      if(!all&&!tm.value)return evNeeds(tm,evWord('time'));
+      changed=!x||tx!==x.text;
+      var p={date:date,endDate:d.range?end.value:'',time:all?'':tm.value,color:gSchedColor,text:tx,
+        lang:changed?detectLang(tx):x.lang,translation:changed?'':(current.translation||'')};
+      if(x){
+        p.id=x.id;
+        if(date===x.date&&state.gDate>=date&&state.gDate<=(p.endDate||date))target=state.gDate;
+      }else p.author=state.author;
+      ops.push([x?'updateSchedule':'addSchedule',p]);
+    }
+  }
+  evBusy=true;
+  var controls=$$('button,input',evNode('fp-gday')).filter(function(el){return !el.disabled;});
+  controls.forEach(function(el){el.disabled=true;});
+  var ok=false;
+  try{
+    for(var op of ops){
+      await apiMutate(op[0],op[1]);
+      if(op[2]&&!x)op[2].value='';
+    }
+    if(changed&&x)delete schedTranslateTried[x.id];
+    state.gDate=target;state.gMonth=target.slice(0,7);ok=true;
+  }catch(err){toast(err.message||'Error');}
+  finally{controls.forEach(function(el){el.disabled=false;});evBusy=false;}
+  if(ok){evClose();toast(t('savedToast'));}
+}
+function wireEventEditor(){
+  evNode('gcal-fab').onclick=function(){evOpen('s');};
+  evNode('cal-dates').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-ek]');if(btn)evOpen(btn.dataset.ek,btn.dataset.eid);
   });
-  var addSched = function(s){ if(s.committed)return;
-    var tx = (s.text || '').trim();
-    if (!tx) return;
-    var date = s.date || ds;
-    var endOut = (s.endDate && s.endDate > date) ? s.endDate : '';
-    var lang = detectLang(tx);
-    q(function(){
-      return apiMutate('addSchedule', { date: date, endDate: endOut, time: s.time || '',
-        color: s.color || 'sky', text: tx, lang: lang, author: state.author })
-        .then(function(res){ s.committed=true;
-          var id = res && res.schedule && res.schedule.id;
-          if (id && (lang === 'ko' || lang === 'vi')){
-            return apiTranslate(tx, lang === 'ko' ? 'vi' : 'ko').then(function(tr){
-              if (tr) return apiMutate('updateSchedule', { id: id, translation: tr });
-            }).catch(function(){});
-          }
-        });
-    });
-  };
-  d.newScheds.forEach(addSched);
-  var ftx = document.getElementById('gday-sched-text').value.trim();
-  if (ftx) addSched({ text: ftx,
-    date: document.getElementById('gday-sched-start').value || ds,
-    endDate: document.getElementById('gday-sched-end').value || '',
-    time: document.getElementById('gday-sched-time').value || '',
-    color: gSchedColor });
-
-
-
-
-
-
-
-  chain.then(function(){
-    if(ftx){state.gDate=document.getElementById('gday-sched-start').value;state.gMonth=state.gDate.slice(0,7);}
-    toast(t('savedToast'));state.gMode='view';closeGrowthDay();
-  }).catch(function(err){toast(err.message||'error');}).finally(function(){
-    gCommitting=false;modeBtn.disabled=false;
-  });
-
-
-
-
-
-
-
-
-
-
-
+  evNode('fp-gday-back').onclick=evClose;
+  evNode('fp-gday-mode').onclick=function(){evSubmit(false);};
+  evNode('ev-delete').onclick=function(){evSubmit(true);};
+  evNode('ev-event').onclick=function(){evChangeKind(false);};
+  evNode('ev-measure').onclick=function(){evChangeKind(true);};
+  evNode('ev-add-end').onclick=function(){evDraft.range=true;evRefresh();};
+  evNode('ev-no-end').onclick=function(){evDraft.range=false;evNode('gday-sched-end').value='';evRefresh();};
+  evNode('gday-sched-start').onchange=evRefresh;
+  evNode('se-all').onchange=evRefresh;
 }
 
-/* the schedule pastels — ids shared with the server's allowlist */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 var SCHED_COLOR_IDS = ['sky', 'mint', 'peach', 'lilac', 'lemon', 'rose'];
 var gSchedColor = 'sky';
 function renderSchedColorDots(){
@@ -12281,33 +12493,33 @@ function renderSchedColorDots(){
     b.addEventListener('click', function(){ gSchedColor = b.dataset.sc; renderSchedColorDots(); });
   });
 }
-function resetSchedForm(){
-  gSchedColor = 'sky';
-  var ds = gSelectedDate();
-  var tEl = document.getElementById('gday-sched-text');
-  var tmEl = document.getElementById('gday-sched-time');
-  var sEl = document.getElementById('gday-sched-start');
-  var eEl = document.getElementById('gday-sched-end');
-  if (tEl) tEl.value = '';
-  if (tmEl){tmEl.value = '';tmEl.required=false;}
-  /* start AND end are always filled: they prefill to the open day, and the
-     + button's "pick a date" is exactly these two boxes */
-  if (sEl) sEl.value = ds;
-  if (eEl) eEl.value = ds;
-  renderSchedColorDots();
-  document.getElementById('se-all').checked=true;
-  document.getElementById('se-when').hidden=true;
-  if(eEl)eEl.min=ds;
-}
-function seText(k){
- var labels={title:['일정 제목','Tên sự kiện'],start:['시작일','Ngày bắt đầu'],end:['종료일','Ngày kết thúc'],hour:['시작 시간','Giờ bắt đầu'],all:['종일','Cả ngày'],color:['색상','Màu sắc'],more:['＋ 일정 더 입력','＋ Nhập thêm sự kiện'],save:['저장','Lưu']};
- return labels[k][state.lang==='vi'?1:0];
-}
-function validSchedForm(){
- var tx=document.getElementById('gday-sched-text');
- if(!tx.value.trim())return true;
- return ['start','end','time'].every(function(k){return document.getElementById('gday-sched-'+k).reportValidity();});
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -12462,6 +12674,7 @@ function backfillScheduleTranslations(){
   apiTranslate(s.text, s.lang === 'ko' ? 'vi' : 'ko').then(function(tr){
     if (!tr) return;
     var cur = (appState.schedules || []).filter(function(x){ return x.id === s.id; })[0];
+    if(!cur||cur.text!==s.text||cur.translation)return;
     if (cur && !cur.translation){
       cur.translation = tr;
       if (state.tab === 'stats' && growthInsOn()) renderGrowth();
@@ -13828,7 +14041,7 @@ function renderGrowth(){
   $$('[data-gv-panel]').forEach(function(pnl){ pnl.hidden = !on || pnl.dataset.gvPanel !== gv; });
   if (!on){
     /* 그날 화면은 제 깊이라 열려 있으면 따라 갱신 */
-    if (document.getElementById('fp-gday').classList.contains('show') && state.gMode !== 'edit') renderGrowthDay();
+
     return;
   }
   if (gv === 'cal'){
@@ -13842,7 +14055,7 @@ function renderGrowth(){
   /* the day page is its own depth; keep it fresh while it is open — but
      NEVER re-render mid-edit: the draft (and half-typed rows) live in the
      DOM, and the 4s poll must not eat them. The commit refreshes at the end. */
-  if (document.getElementById('fp-gday').classList.contains('show') && state.gMode !== 'edit') renderGrowthDay();
+
 }
 
 /* ================================================================
@@ -16204,7 +16417,7 @@ function drainPhotoQueue(){
 function repaintLocalPhotos(){
   try { if (typeof renderMemoList === 'function') renderMemoList(); } catch (e) {}
   try { if (typeof renderGrowth === 'function' && state && state.tab === 'stats' && growthInsOn()) renderGrowth(); } catch (e) {}
-  try { if (typeof renderGrowthDay === 'function' && state && state.gMode === 'edit') renderGrowthDay(); } catch (e) {}
+
 }
 window.addEventListener('online', function(){ drainPhotoQueue(); });
 
@@ -21179,23 +21392,23 @@ function wireEvents(){
 
 
 
-  document.getElementById('fp-gday-back').addEventListener('click', closeGrowthDay);
-  /* 연필 opens the whole page for editing; the ✓ is the page's ONE save —
-     it commits every change on the page together */
-  document.getElementById('fp-gday-mode').addEventListener('click', function(){
-    if (state.gMode === 'edit'){ commitGrowthDay(); return; }
-    state.gMode = 'edit';
-    buildGrowthDraft();
-    resetSchedForm();
-    renderGrowthDay();
-  });
-  /* the + on the calendar: today's page, pen already in hand.
-     고른 날이 있으면 그 날이다 — 아래에 펴 놓고 + 를 누르는 길이 자연스럽다. */
-  document.getElementById('gcal-fab').addEventListener('click', function(){
-    var month=gMonthKey(),today=toDateValue();
-    if(!state.gDate||state.gDate.slice(0,7)!==month)state.gDate=today.slice(0,7)===month?today:month+'-01';
-    openGrowthDay('edit');
-  });
+  wireEventEditor();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   /* 그래프의 + : 측정 입력칸을 편다(카드 한가운데에 늘 펴져 있던 것) */
   document.getElementById('gw-fab').addEventListener('click', function(){
     var form = document.getElementById('weight-form');
@@ -21247,10 +21460,6 @@ function wireEvents(){
   });
   document.getElementById('gcal-prev').addEventListener('click', function(){ gShiftMonth(-1); });
   document.getElementById('gcal-next').addEventListener('click', function(){ gShiftMonth(1); });
-  /* what she types into the measure boxes lives in the draft too, so a
-     staging re-render never wipes a half-entered number */
-  document.getElementById('gday-kg').addEventListener('input', function(){ if (gDraft) gDraft.kg = this.value; });
-  document.getElementById('gday-cm').addEventListener('input', function(){ if (gDraft) gDraft.cm = this.value; });
 
 
 
@@ -21262,18 +21471,6 @@ function wireEvents(){
 
 
 
-  var sEl=document.getElementById('gday-sched-start'),eEl=document.getElementById('gday-sched-end');
-  sEl.addEventListener('change',function(){
-    if(!sEl.value)sEl.value=gSelectedDate();
-    if(!eEl.value||eEl.value===eEl.min||eEl.value<sEl.value)eEl.value=sEl.value;
-    eEl.min=sEl.value;
-  });
-  document.getElementById('se-all').addEventListener('change',function(){
-    var tm=document.getElementById('gday-sched-time');
-    document.getElementById('se-when').hidden=this.checked;
-    tm.required=!this.checked;
-    tm.value=this.checked?'':(tm.value||'09:00');
-  });
 
 
 
@@ -21285,22 +21482,38 @@ function wireEvents(){
 
 
 
-  // a schedule typed on the day page — translated in the background so the
-  // nanny reads it in her own words
-  renderSchedColorDots();
-  document.getElementById('gday-sched-add').addEventListener('click', function(){
-    var inp = document.getElementById('gday-sched-text');
-    var text = inp.value.trim();
-    if(!text){inp.focus();return;}if(!validSchedForm())return;
-    var start = document.getElementById('gday-sched-start').value || gSelectedDate();
-    var end = document.getElementById('gday-sched-end').value || start;
-    if (end < start) end = start;
-    if (!gDraft) buildGrowthDraft();
-    gDraft.newScheds.push({ text: text, date: start, endDate: end,
-      time: document.getElementById('gday-sched-time').value || '', color: gSchedColor });
-    resetSchedForm();
-    renderGrowthDay();
-  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   // weight: save (optimistic — the free-tier server may be waking up)
   document.getElementById('weight-save').addEventListener('click', function(){
