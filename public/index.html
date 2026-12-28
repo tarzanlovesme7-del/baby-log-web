@@ -4079,6 +4079,37 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry .fp-foot{border:0;padding-top:9px}
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 </style>
+<style>
+#trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:var(--ev-sky-bg);color:var(--ev-sky-fg);font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
+#trip-link svg{width:21px;height:21px;flex:none}
+#trip-link small{margin-left:auto;font-size:13px;font-weight:550;white-space:nowrap}
+#trip-link b{font-size:21px;line-height:1}
+#trip-link[hidden],#trip-info[hidden],#month-agenda[hidden]{display:none}
+#trip-info{margin:8px 0 14px;background:var(--ev-sky-bg);color:var(--ev-sky-fg);border-radius:15px;font-size:14px;line-height:1.55}
+#trip-info summary{padding:12px 14px;cursor:pointer;font-weight:650}
+#trip-info summary span{display:block;font-size:13px;font-weight:500;margin-left:16px}
+#trip-info div{padding:0 16px 14px;color:var(--fg);white-space:pre-line;user-select:text;-webkit-user-select:text}
+#trip-info a{display:inline-block;padding-top:6px;font-weight:650;color:var(--ev-sky-fg)}
+#gcal-grid .gcal-day{color:var(--fg);font-size:16px;font-weight:550;gap:5px;min-height:45px;padding:6px 0 4px}
+#gcal-grid .gcal-day.selected{background:var(--ev-sky-bg);color:var(--ev-sky-fg);font-weight:750}
+#gcal-grid .gcal-wk{border-top:1px solid var(--border);padding-top:3px}
+#gcal-grid .gcal-ev{font-size:12px;font-weight:650;line-height:20px}
+#gcal-grid .day-chip{display:block;border-radius:6px;font-size:11px;font-weight:650;line-height:17px;width:calc(100% - 3px);white-space:normal;overflow-wrap:anywhere;padding:1px}
+#gcal-day .gline .bd b,#gweek-list .tx{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+#gcal-day .gline .bd .who{float:none;display:block;font-size:13px;margin-bottom:3px;color:var(--muted)}
+#gcal-day .gline .ic i{width:12px!important;height:12px!important}
+#gweek-list .gweek-body{gap:9px}
+#gweek-list .gweek-evt{flex-wrap:wrap;row-gap:2px}
+#gweek-list .gweek-evt .tx{flex:1 1 130px}
+#month-agenda{margin:18px 0 30px;color:var(--fg)}
+#month-agenda h3{font-size:17px;margin:0 0 8px}
+#month-agenda button{background:transparent;color:inherit;border:0;border-top:1px solid var(--border);display:flex;width:100%;padding:14px 0;gap:12px;text-align:left;align-items:flex-start;font:inherit}
+#month-agenda .ag-date{flex:0 0 40px;text-align:center;font-weight:700;font-size:19px}
+#month-agenda small{display:block;color:var(--muted);font-weight:500;font-size:13px;line-height:1.5}
+#month-agenda .ag-body{flex:1;min-width:0}
+#month-agenda .ag-item{display:block;font-size:15px;line-height:1.5;font-weight:560;overflow-wrap:anywhere;border-left:3px solid;padding-left:10px}
+#month-agenda .ag-item+.ag-item{margin-top:12px}
+</style>
 </head>
 <body class="booting">
 
@@ -4148,6 +4179,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </button>
 
     <div class="dash4" id="dash4"></div>
+    <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="9" cy="15" r="2" fill="currentColor"/></svg><span></span><small></small><b aria-hidden="true">›</b></button>
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
       <!-- 아침 출근 도장. 내니 폰에서만, 06:00~08:00에만, 기록 화면 맨 위에.
@@ -4393,6 +4425,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
         <button type="button" data-gcv="month" aria-pressed="true" data-i18n="gViewMonth">월간</button>
         <button type="button" data-gcv="week" aria-pressed="false" data-i18n="gViewWeek">주간</button>
       </div>
+      <details id="trip-info" hidden></details>
       <div class="card gcal-card">
         <div class="gcal-head">
           <button type="button" class="log-arrow" id="gcal-prev">‹</button>
@@ -4409,6 +4442,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <!-- 날짜를 누르면 그날이 여기 펴진다(개편안 H). 전체화면으로 나가는 건
            고칠 때만 — 읽는 일이 훨씬 잦다. -->
       <div class="gday-panel" id="gcal-day" hidden></div>
+      <div id="month-agenda" hidden></div>
       <div class="memo-fab-wrap">
         <button type="button" class="fab" id="gcal-fab" aria-label="growth add">+</button>
       </div>
@@ -8642,6 +8676,46 @@ function sleepCell(entries, nowMs){
   }
   return { icon:'sleep', lab:t('dashAwake'), v:value };
 }
+function krDate(ms){return new Date(ms+32400000).toISOString().slice(0,10);}
+function tripLink(now){
+  var b=document.getElementById('trip-link'),show=now>=Date.UTC(2026,11,27,15)&&now<Date.UTC(2027,0,29,15);
+  b.hidden=!show;
+  if(show&&b.dataset.lang!==state.lang){
+    b.dataset.lang=state.lang;
+    b.querySelector('span').textContent=state.lang==='vi'?'Lịch ở Hàn Quốc':'한국 방문 일정';
+    b.querySelector('small').textContent=state.lang==='vi'?'10–29/01':'1월 10일–29일';
+  }
+}
+function goTrip(){
+  var ds=krDate(Date.now());
+  state.gMonth='2027-01';state.gDate=ds<'2027-01-10'?'2027-01-10':ds;
+  state.gWeek=null;state.gCalView='month';state.insTab='gcal';state.gTab='cal';
+  switchTab('stats');
+}
+function slotTime(s){return (s.time||'')+(s.time&&s.until?'–'+s.until:'');}
+function tripDetails(view){
+  var box=document.getElementById('trip-info'),vi=state.lang==='vi';
+  var s=readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
+  var first=new Date(gWeekStart()+'T12:00:00');first.setDate(first.getDate()+6);
+  box.hidden=!s||!(view==='month'?gMonthKey()==='2027-01':gWeekStart()<='2027-01-29'&&toDateValue(first)>='2027-01-10');
+  if(box.hidden)return;
+  var c=s.tripInfo;
+  box.innerHTML='<summary>'+ (vi?'Lịch ở Hàn Quốc · 10–29/01':'한국 방문 일정 · 1월 10–29일')+'<span>'+
+    (vi?'Giờ Hàn Quốc · Địa chỉ và số điện thoại':'한국 시간 기준 · 집 주소와 연락처')+'</span></summary><div>'+esc(c.address)+'<br><a href="tel:'+String(c.phone).replace(/[^0-9+]/g,'')+'">'+(vi?'Gọi mẹ · ':'엄마 전화 · ')+esc(c.phone)+'</a></div>';
+}
+function calendarAgenda(list,mk){
+ var box=document.getElementById('month-agenda'),vi=state.lang==='vi',groups={};
+ box.hidden=!list.length;if(!list.length){box.innerHTML='';return;}
+ list.forEach(function(s){var key=s.date<mk+'-01'?mk+'-01':s.date;(groups[key]=groups[key]||[]).push(s);});
+ box.innerHTML='<h3>'+(vi?'Lịch tháng '+Number(mk.slice(-2)):Number(mk.slice(-2))+'월 일정')+'</h3>'+Object.keys(groups).sort().map(function(ds){
+   return '<button type="button" data-jump="'+ds+'"><span class="ag-date">'+Number(ds.slice(-2))+'<small>'+esc(t('weekday_short')[new Date(ds+'T12:00:00').getDay()])+'</small></span><span class="ag-body">'+groups[ds].map(function(s){
+     var when=s.date!==s.endDate?s.date.slice(5).replace('-','/')+' – '+s.endDate.slice(5).replace('-','/'):slotTime(s);
+     if(vi&&s.date!==s.endDate)when=when.replace(/(\d\d)\/(\d\d)/g,'$2/$1');
+     return '<span class="ag-item" style="border-color:var(--ev-'+esc(s.color)+'-fg)">'+(when?'<small>'+esc(when)+'</small>':'')+esc(schedShownText(s))+'</span>';
+   }).join('')+'</span></button>';
+ }).join('');
+ $$('[data-jump]',box).forEach(function(b){b.onclick=function(){state.gDate=b.dataset.jump;renderGrowthCalendar();document.getElementById('gcal-day').scrollIntoView({block:'center'});};});
+}
 function renderStoolNotice(entries, nowMs){
   var notice = document.getElementById('stool-notice');
   var last = lastOfType(entries, function(e){
@@ -8664,6 +8738,7 @@ function renderDash4(){
   var sleep = sleepCell(entries, now);
   document.getElementById('btn-egg').classList.toggle('is-asleep', !!sleep.asleep);
   var cells = [mealCell(entries, now), sleep];
+  tripLink(now);
   renderStoolNotice(entries, now);
   var markup = cells.map(function(cell, index){
     var key = index === 0 ? 'feed' : 'sleep';
@@ -11174,7 +11249,8 @@ function renderGrowthCalendar(){
   grid.hidden = view !== 'month';
   dowEl.hidden = view !== 'month';
   if (weekEl) weekEl.hidden = view !== 'week';
-  if (view === 'week'){ renderGrowthWeek(); return; }
+  tripDetails(view);
+  if (view === 'week'){ calendarAgenda([]);document.getElementById('gcal-day').hidden=true;renderGrowthWeek(); return; }
   var mk = gMonthKey();
   var y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
   titleEl.textContent = state.lang === 'vi' ? (mo + '/' + y) : (y + '년 ' + mo + '월');
@@ -11193,7 +11269,10 @@ function renderGrowthCalendar(){
   var firstDow = new Date(y, mo - 1, 1).getDay();
   var daysInMonth = new Date(y, mo, 0).getDate();
   var todayStr = toDateValue();
-  var sel = gSelectedDate();
+  if(state.gDate&&state.gDate.slice(0,7)!==mk) state.gDate=null;
+  var sel=gSelectedDate();
+  var allEvents=readSchedules(), singles={};
+  allEvents.forEach(function(x){if(x.date===x.endDate&&x.tripKey==='kr2701')(singles[x.date]=singles[x.date]||[]).push(x);});
 
   var cells = [];
   for (var b2 = 0; b2 < firstDow; b2++) cells.push('<span class="gcal-day"></span>');
@@ -11206,7 +11285,17 @@ function renderGrowthCalendar(){
       ['w','h','m','d'].filter(function(k){ return flags[k]; })
         .map(function(k){ return '<i class="gm" style="background:' + GROWTH_ICONS[k].color +
           '" title="' + esc(t(GROWTH_ICONS[k].label)) + '"></i>'; }).join('') + '</span>' : '';
-    cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '">' + d + marks + '</button>');
+    var dayItems=singles[ds]||[], chip='';
+    if(dayItems.length){
+      var item=dayItems[0], vi=state.lang==='vi', shorts={
+        '10':['입국','Đến'], '11':['일정','Lịch'], '12':['접종','Tiêm'], '13':['외출','Đi ra'], '14':['외출','Đi ra'],
+        '18':['휴가','Nghỉ'], '20':['수술','Mổ'], '21':['진료','Khám'], '24':['외출','Đi ra'], '25':['휴가','Nghỉ'], '29':['귀국','Về']
+      };
+      var trip=dayItems.find(function(x){return x.tripKey==='kr2701';});
+      var short=trip&&ds.slice(0,7)==='2027-01'&&shorts[ds.slice(-2)]?shorts[ds.slice(-2)][vi?1:0]:schedShownText(item);
+      chip='<span class="day-chip evc-'+esc((trip||item).color)+'">'+esc(short)+(dayItems.length>1?' +'+(dayItems.length-1):'')+'</span>';
+    }
+    cells.push('<button type="button" class="' + cls + '" data-gday="' + ds + '" aria-pressed="'+(ds===state.gDate)+'" aria-label="'+esc([ds].concat(dayItems.map(schedShownText)).join(', '))+'">' + d + marks + chip + '</button>');
   }
   while (cells.length % 7) cells.push('<span class="gcal-day"></span>');
 
@@ -11214,7 +11303,9 @@ function renderGrowthCalendar(){
      줄(lane)은 **달 전체에서 한 번만** 정한다. 주마다 다시 정하면 열흘짜리
      띠가 주를 넘을 때마다 위아래로 튄다. 겹치지 않는 둘은 같은 줄을 쓴다. */
   var mFrom = mk + '-01', mTo = mk + '-' + String(daysInMonth).padStart(2, '0');
-  var evs = readSchedules().filter(function(x){ return x.date <= mTo && x.endDate >= mFrom; })
+  var monthItems=allEvents.filter(function(x){ return x.date <= mTo && x.endDate >= mFrom; });
+  calendarAgenda(monthItems,mk);
+  var evs = monthItems.filter(function(x){return x.date!==x.endDate||x.tripKey!=='kr2701';})
     .sort(function(a, b){
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       /* 같은 날 시작이면 긴 것이 위 — 짧은 것이 긴 것 위에 얹히면 읽기 어렵다 */
@@ -11325,7 +11416,7 @@ function renderGrowthDayPanel(){
     rows.push(gLineHtml('h', t('heightTitle') + ' ' + fmtDec(x.cm) + 'cm', x.author, null, '', null));
   });
   schedulesOnDay(ds).forEach(function(x){
-    rows.push(gLineHtml(null, schedShownText(x), x.author, null, '', null, x.color, x.time));
+    rows.push(gLineHtml(null, schedShownText(x), x.author, null, '', null, x.color, slotTime(x)));
   });
   box.innerHTML = '<div class="hd"><b>' +
       esc(dayHeading(new Date(ds + 'T00:00:00').toISOString())) + '</b>' +
@@ -11383,7 +11474,7 @@ function renderGrowthWeek(){
       /* a stay of n days announces which day this is: 1/3, 2/3 … */
       var n = schedNights(s);
       lines.push('<span class="gweek-evt"><i class="evd evd-' + s.color + '"></i>' +
-        (s.time && ds === s.date ? '<span class="tm">' + esc(s.time) + '</span>' : '') +
+        (s.time && ds === s.date ? '<span class="tm">' + esc(slotTime(s)) + '</span>' : '') +
         '<span class="tx">' + esc(schedShownText(s)) + '</span>' +
         (n > 1 ? '<span class="nth">' + schedDayIndex(s, ds) + '/' + n + '</span>' : '') +
       '</span>');
@@ -11721,7 +11812,7 @@ function renderGrowthDay(){
             ? (shown === s.text ? s.translated : s.text) : '';
           var n = schedNights(s);
           return '<div class="gday-row"><i class="evd evd-' + s.color + '"></i>' +
-            (s.time ? '<span style="color:var(--muted-2);font-size:var(--fs-micro);font-variant-numeric:tabular-nums;flex:0 0 auto;">' + esc(s.time) + '</span>' : '') +
+            (s.time ? '<span style="color:var(--muted-2);font-size:var(--fs-micro);font-variant-numeric:tabular-nums;flex:0 0 auto;">' + esc(slotTime(s)) + '</span>' : '') +
             '<span style="flex:1;min-width:0;">' + esc(shown) +
               (n > 1 ? ' <span class="nth">' + schedDayIndex(s, ds) + '/' + n + '</span>' : '') +
               (second ? '<span class="gweek-sub" style="display:block">' + esc(second) + '</span>' : '') +
@@ -20739,6 +20830,8 @@ function bumpCube(ing, d, id){
 }
 
 function wireEvents(){
+  document.getElementById('trip-link').addEventListener('click',goTrip);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)tripLink(Date.now());});
   /* 비번 화면 — 단추로도, 엔터로도 */
   var gGo = document.getElementById('gate-go');
   if (gGo) gGo.addEventListener('click', gateTry);
@@ -20911,6 +21004,13 @@ function wireEvents(){
   // month ⇄ week on the growth calendar
   $$('#gcal-sub button').forEach(function(b){
     b.addEventListener('click', function(){
+      if(b.dataset.gcv==='week'&&state.gDate&&state.gDate.slice(0,7)===gMonthKey()){
+        var dd=new Date(state.gDate+'T12:00:00');dd.setDate(dd.getDate()-dd.getDay());state.gWeek=toDateValue(dd);
+      }
+      if(b.dataset.gcv==='month'&&state.gCalView==='week'&&state.gWeek){
+        var midWeek=new Date(state.gWeek+'T12:00:00');midWeek.setDate(midWeek.getDate()+3);
+        state.gMonth=toDateValue(midWeek).slice(0,7);
+      }
       state.gCalView = b.dataset.gcv;
       renderGrowth();
     });
