@@ -4104,10 +4104,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #trip-info details{border-radius:14px;font-size:14px;line-height:1.55}
 #trip-info #trip-home{background:var(--sky-pale);color:var(--sky-ink)}
 #trip-info #trip-hospital{background:var(--sl-bg);color:var(--sl-fg)}
-#trip-info summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:13px 16px;cursor:pointer;font-size:15px;font-weight:650}
-#trip-info summary::-webkit-details-marker{display:none}
-#trip-info summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 3px 4px 12px}
-#trip-info details[open] summary::after{transform:rotate(225deg);margin-top:6px}
+:is(#trip-info,#pk-root) summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:13px 16px;cursor:pointer;font-size:15px;font-weight:650}
+:is(#trip-info,#pk-root) summary::-webkit-details-marker{display:none}
+:is(#trip-info,#pk-root) summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 3px 4px 12px}
+:is(#trip-info,#pk-root) details[open] summary::after{transform:rotate(225deg);margin-top:6px}
 #trip-info div{padding:0 16px 14px;color:var(--fg);white-space:pre-line;user-select:text;-webkit-user-select:text}
 #trip-info a{display:inline-block;padding-top:8px;font-weight:650;color:var(--sky-ink)}
 #trip-info ul{padding-left:19px;margin:6px 0 12px}
@@ -4175,11 +4175,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-gday-body #gday-sched-text{display:block;width:100%;height:52px;font-size:17px;font-weight:550;padding:12px 14px;margin:16px 0 4px}
 #fp-gday-body input:focus-visible{outline:2px solid var(--ev-sky-fg)}
 #fp-gday-body .ev-block{padding:12px 0;font-weight:600}
-#fp-gday-body #se-when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--band);border-radius:15px;padding:12px;margin:8px 0}
-#se-when label{display:grid;min-width:0;justify-items:center;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
-#fp-gday-body #se-when input{width:100%;text-align:center;font-weight:650;height:38px;padding:4px;color:var(--fg)}
-#se-when input::-webkit-date-and-time-value{text-align:center}
-#fp-gday-body #se-when[hidden]{display:none}
+
+
+
+
+
 #fp-gday-body .ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;min-width:0}
 #fp-gday-body .ev-field{position:relative;width:min(57%,172px);min-width:0;display:block;background:var(--band);border-radius:15px}
 #fp-gday-body .ev-field input{width:100%;display:block}
@@ -4231,11 +4231,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 </style>
 <style>
-#trip-info .pk{background:var(--ev-sky-bg);color:var(--ev-sky-fg)}
-#trip-info #pk-shop{background:var(--ev-mint-bg);color:var(--ev-mint-fg)}
-#trip-info .pk summary{gap:8px}
-#trip-info .pk summary::after{flex:none}
-#trip-info .pk summary small{margin-left:auto;font-size:13px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pk-root .pk{background:var(--ev-sky-bg);color:var(--ev-sky-fg)}
+#pk-root #pk-shop{background:var(--ev-mint-bg);color:var(--ev-mint-fg)}
+#pk-root .pk summary{gap:8px}
+#pk-root .pk summary::after{flex:none}
+#pk-root .pk summary small{margin-left:auto;font-size:13px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pk section{margin:0 6px 6px;padding:0 10px;border-radius:10px;background:var(--surface);color:var(--fg)}
 .pk h4{margin:0;display:flex;align-items:center;gap:6px;min-height:45px;font-size:14px;line-height:1.4}
 .pk h4 small{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -4265,28 +4265,69 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 </style>
 <style>
 #tab-stats [data-gv-panel="cal"]{gap:14px}
-#cal-pages{display:grid;grid-template-columns:1fr 2fr;gap:3px;background:var(--band);padding:4px;border-radius:14px}
-#cal-pages button{min-height:39px;border:0;border-radius:11px;background:none;font:inherit;font-size:14px;font-weight:550;line-height:1.3;padding:5px;color:var(--muted)}
-#cal-pages button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:700}
+#fp-gday-body #gday-sched-text{background:var(--surface);border:1.5px solid var(--muted-2);border-radius:14px;margin:8px 0 0;font-weight:550}
+#fp-gday-body #gday-sched-text:focus{border-color:var(--sky-ink);outline:solid 2px var(--sky-pale)}
+#fp-gday-body #gday-sched-text::placeholder{color:var(--muted);opacity:1}
+#fp-gday-body .ev-pair{background:var(--band);border-radius:16px;padding:5px 14px;margin-top:9px;min-width:0}
+#fp-gday-body .ev-pair .ev-row{min-height:48px;gap:6px;font-size:14px}
+#fp-gday-body .ev-pair .ev-clock{border-top:1px solid var(--border)}
+#fp-gday-body .ev-pair .ev-field{width:min(60%,175px)}
+#fp-gday-body .ev-pair input:not([type=checkbox]){background:transparent;padding:4px 0;text-align:right;min-width:0;height:42px;line-height:normal;font-weight:550}
+#fp-gday-body .ev-clock input{width:min(60%,175px)}
+#fp-gday-body .ev-pair input::-webkit-date-and-time-value{text-align:right}
+#fp-gday-body .ev-pair .ev-field span{justify-items:end;font-size:15px}
+#fp-gday-body #ev-add-end{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;font-size:14px}
+#ev-add-end span:last-child{font-weight:550;color:var(--sky-ink)}
+#ev-add-end .ev-same{color:var(--fg);font-weight:600}
+#fp-gday-body #ev-end-row{padding:0}
+#fp-gday-body #ev-finish.ev-compact{background:none;padding:0 4px;margin-top:0}
+#fp-gday-body .ev-compact #ev-add-end{justify-content:flex-start}
+#fp-gday-body #ev-no-end{width:25px}
+#fp-gday-body #ev-palette{padding:10px 0}
+#ev-palette>span{margin:2px 0 14px}
+#fp-gday-body #ev-all-row{min-height:42px}
+#ev-kinds button[aria-pressed=false]{background:var(--band)}
+#trip-ref{border-bottom:1px solid var(--border);padding-bottom:10px}
+#trip-ref>summary{cursor:pointer;font-size:14px;line-height:1.5;color:var(--sky-ink);font-weight:600;padding:6px 0}
+#trip-ref #trip-info{margin:8px 0 0}
+#pk-root{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#pk-root .pk-tools{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#pk-root .pk-tools button{font:inherit;font-size:14px;font-weight:650;border:0;background:var(--sky-pale);color:var(--sky-ink);padding:9px 12px;border-radius:12px;min-height:40px}
+#pk-root .pk-tools label{font-size:13px;display:flex;gap:6px;align-items:center;min-height:40px;color:var(--muted)}
+#pk-hide{accent-color:var(--sl-fg);width:17px;height:17px}
+#pk-root #pk-lists{background:none;color:var(--fg)}
+#pk-root #pk-lists details{border-bottom:1px solid var(--border)}
+#pk-root .pk footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pk-root .pk footer button{width:auto;font-size:14px;flex-shrink:0}
+#pk-root .pk-head{font-size:18px;line-height:1.4;font-weight:700;margin:14px 0 0}
+#pk-root .pack-date{margin:-6px 0 0;font-size:13px;color:var(--muted)}
+#pk-root summary{line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+#pk-root #pk-shop{border-radius:14px}
+#pk-root .pk section{font-size:14px}
+#pk-root .pk summary small{flex-shrink:0}
+#pk-root .pk article span{font-weight:450}
+#pk-root .pk-empty{color:var(--muted);font-size:13px;padding-top:10px;display:block}
+
+
 #cal-dates{display:flex;flex-direction:column;gap:12px}
 #cal-dates #gcal-day,#cal-dates #gcal-month-all{margin-top:0}
 #trip-info{margin:0 0 24px;min-width:0;grid-template-columns:minmax(0,1fr)}
-#trip-info .pack-date{font-size:13px;font-weight:550;color:var(--muted);margin:0 0 4px}
-#trip-info #pk-out{background:none;color:var(--fg)}
+#pk-root .pack-date{font-size:13px;font-weight:550;color:var(--muted);margin:0 0 4px}
+#pk-root #pk-out{background:none;color:var(--fg)}
 .pk-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;font-size:16px;font-weight:700}
 .pk-progress small{margin-left:auto;font-size:13px;color:var(--sky-ink)}
 .pk-progress progress{flex-basis:100%;width:100%;height:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--band);accent-color:var(--butter)}
 .pk-progress progress::-webkit-progress-bar{background:var(--band)}
 .pk-progress progress::-webkit-progress-value{background:var(--butter);border-radius:8px}
-#trip-info .pk details{border-radius:0;border-bottom:1px solid var(--border)}
-#trip-info .pk details summary{padding:14px 2px;font-size:15px;font-weight:550}
-#trip-info .pk details small{color:var(--muted);font-weight:500}
-#trip-info .pk details.pk-complete small{color:var(--ev-mint-fg)}
-#trip-info .pk details[open] summary{font-weight:700;color:var(--sky-ink)}
-#trip-info .pk details section{margin:0;padding:0 2px}
-#trip-info summary{overflow-wrap:anywhere}
-#trip-info #pk-shop{margin-top:6px}
-#trip-info #pk-shop summary{font-size:15px}
+#pk-root .pk details{border-radius:0;border-bottom:1px solid var(--border)}
+#pk-root .pk details summary{padding:14px 2px;font-size:15px;font-weight:550}
+#pk-root .pk details small{color:var(--muted);font-weight:500}
+#pk-root .pk details.pk-complete small{color:var(--ev-mint-fg)}
+#pk-root .pk details[open] summary{font-weight:700;color:var(--sky-ink)}
+#pk-root .pk details section{margin:0;padding:0 2px}
+#pk-root summary{overflow-wrap:anywhere}
+#pk-root #pk-shop{margin-top:6px}
+#pk-root #pk-shop summary{font-size:15px}
 </style>
 </head>
 <body class="booting">
@@ -4471,7 +4512,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <button type="button" data-ins="poop" aria-pressed="false" data-i18n="poopTitle">배변</button>
       <button type="button" data-ins="sleep" aria-pressed="false" data-i18n="statsSleepTitle">수면</button>
       <button type="button" data-ins="gcal" aria-pressed="false" data-i18n="gCal">캘린더</button>
-
+        <button type="button" data-ins="gcheck" aria-pressed="false" data-i18n="gCheck">체크리스트</button>
       <button type="button" data-ins="ggraph" aria-pressed="false" data-i18n="gGraph">그래프</button>
     </div>
 
@@ -4596,15 +4637,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="empty-note" id="term-empty" hidden data-i18n="patternEmpty">이 기간엔 기록이 없어요</div>
     </div>
     <!-- 성장(옛 새싹 탭) — 통계와 한 탭, 한 줄의 서브탭으로 합쳤다(2026-12-10) -->
-    <div class="ins-panel" data-gv-panel="cal" hidden>
-      <div id="cal-pages" role="group">
-        <button type="button" data-page="dates" aria-pressed="true" aria-controls="cal-dates">달력</button>
-        <button type="button" data-page="trip" aria-pressed="false" aria-controls="trip-info">한국 방문 체크리스트</button>
-      </div>
-      <div id="trip-info" hidden>
+      <div class="ins-panel" data-gv-panel="check" id="pk-root" hidden>
+        <header class="pk-tools"><button type="button" id="pk-create"></button><label><input type="checkbox" id="pk-hide"><span id="pk-hide-text"></span></label></header>
+        <section id="pk-lists" class="pk"></section>
+        <h2 class="pk-head" id="pk-kr"></h2>
         <p class="pack-date" id="pack-date"></p>
-        <details id="trip-home"></details>
-        <details id="trip-hospital"></details>
         <details class="pk" id="pk-shop"></details>
         <section class="pk" id="pk-out"></section>
         <dialog id="pk-dialog" aria-labelledby="pk-title"><form>
@@ -4614,6 +4651,24 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
           <footer><button type="button" data-delete></button><button type="button" data-cancel></button><button type="submit"></button></footer>
         </form></dialog>
       </div>
+      <div class="ins-panel" data-gv-panel="cal" hidden>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       <div id="cal-dates">
       <div class="card gcal-card">
         <div class="gcal-head">
@@ -4631,6 +4686,9 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 
       <div class="gday-panel" id="gcal-day" hidden></div>
+          <details id="trip-ref" hidden><summary id="trip-ref-label"></summary>
+            <div id="trip-info"><details id="trip-home"></details><details id="trip-hospital"></details></div>
+          </details>
           <details id="gcal-month-all" hidden><summary></summary><div id="month-agenda"></div></details>
       <div class="memo-fab-wrap">
         <button type="button" class="fab" id="gcal-fab" aria-label="growth add">+</button>
@@ -5040,14 +5098,15 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <input type="text" id="gday-sched-text" maxlength="120" autocomplete="off">
     <div class="ev-block">
       <label id="ev-all-row" class="ev-row"><span data-ev="all"></span><input type="checkbox" id="se-all" role="switch"></label>
+      <section class="ev-pair">
       <label class="ev-row"><span id="ev-start-label"></span><span class="ev-field"><input type="date" id="gday-sched-start" required><span data-ev="choose"></span></span></label>
-
-      <button type="button" id="ev-add-end" data-ev="addEnd" aria-controls="ev-end-row"></button>
+        <label id="ev-start-clock" class="ev-row ev-clock" hidden><span data-ev="time"></span><input type="time" id="gday-sched-time"></label>
+      </section>
+      <section id="ev-finish" class="ev-pair">
+        <button type="button" id="ev-add-end" aria-controls="ev-end-row"><span class="ev-same" id="ev-same"></span><span data-ev="addEnd"></span></button>
       <div id="ev-end-row" hidden class="ev-row"><label class="ev-row"><span data-ev="end"></span><span class="ev-field"><input type="date" id="gday-sched-end"><span data-ev="choose"></span></span></label><button id="ev-no-end" type="button">×</button></div>
-      <div id="se-when" hidden>
-        <label><span data-ev="time"></span><input type="time" id="gday-sched-time"></label>
-        <label><span data-ev="until"></span><input type="time" id="gday-sched-until"></label>
-      </div>
+        <label id="ev-end-clock" class="ev-row ev-clock" hidden><span data-ev="until"></span><input type="time" id="gday-sched-until"></label>
+      </section>
     </div>
     <div class="ev-block" id="ev-palette"><span data-ev="color"></span><div id="gday-sched-colors"></div></div>
     <div class="ev-block" id="ev-measures" hidden>
@@ -5900,7 +5959,7 @@ ko: {
   hourMinTpl:"{h}시간 {m}분", minOnlyTpl:"{m}분", hourOnlyTpl:"{h}시간",
   paydayMemoTpl:"{payday} 급여일 · {from}–{to} 근무 {days}일, 오버타임 {ot} → {amount}",
   paydayMemoNoOt:"{payday} 급여일 · {from}–{to} 근무 {days}일 → {amount}",
-  insAll:"일과", tabGrowth:"성장", tabWean:"이유식", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
+  insAll:"일과", tabGrowth:"성장", tabWean:"이유식", gCheck:"체크리스트", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
   albumAll:"전체", albumMile:"발달", albumDiary:"일기",
   albumEmpty:"발달 기록과 육아일기가 여기 모여요",
   heightTitle:"키", milestoneTitle:"발달 기록", milestonePh:"뒤집기, 첫 웃음…",
@@ -6233,7 +6292,7 @@ vi: {
   hourMinTpl:"{h} giờ {m} phút", minOnlyTpl:"{m} phút", hourOnlyTpl:"{h} giờ",
   paydayMemoTpl:"Ngày lương {payday} · {from}–{to}: {days} ngày công, tăng ca {ot} → {amount}",
   paydayMemoNoOt:"Ngày lương {payday} · {from}–{to}: {days} ngày công → {amount}",
-  insAll:"Sinh hoạt", tabGrowth:"Phát triển", tabWean:"Ăn dặm", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
+  insAll:"Sinh hoạt", tabGrowth:"Phát triển", tabWean:"Ăn dặm", gCheck:"Danh sách", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
   albumAll:"Tất cả", albumMile:"Cột mốc", albumDiary:"Nhật ký",
   albumEmpty:"Cột mốc và nhật ký của bé sẽ hiện ở đây",
   heightTitle:"Chiều cao", milestoneTitle:"Cột mốc phát triển", milestonePh:"Lật người, nụ cười đầu…",
@@ -8930,7 +8989,7 @@ function tripLink(now){
 function goTrip(){
   var ds=krDate(Date.now());
   state.gMonth='2027-01';state.gDate=ds<'2027-01-10'?'2027-01-10':ds;
-  state.calPage='dates';state.insTab='gcal';state.gTab='cal';
+  state.insTab='gcal';state.gTab='cal';
   switchTab('stats');
 }
 function slotTime(s){return (s.time||'')+(s.time&&s.until?'–'+s.until:'');}
@@ -8941,14 +9000,21 @@ function pkDone(row){return pkPending.has(row.id)?pkPending.get(row.id):row.done
 function pkCount(items){return items.filter(pkDone).length+' / '+items.length;}
 function renderPacking(){
   var groups=appState.krPacking27||[];
-  [false,true].forEach(function(shop){
-    var box=document.getElementById(shop?'pk-shop':'pk-out');
-    var list=groups.filter(function(g){return (g.id==='return')===shop;});
+  var hide=document.getElementById('pk-hide').checked;
+  document.getElementById('pk-create').textContent=pkText('＋ 새 체크리스트','＋ Tạo danh sách');
+  document.getElementById('pk-hide-text').textContent=pkText('완료 숨기기','Ẩn mục đã xong');
+  document.getElementById('pk-kr').textContent=pkText('🇰🇷 한국 방문','🇰🇷 Chuyến đi Hàn Quốc');
+  document.getElementById('pack-date').textContent=pkText('2027.01.10 – 01.29 · 19박 20일','10–29/01/2027 · 20 ngày 19 đêm');
+  ['pk-lists','pk-shop','pk-out'].forEach(function(key){
+    var custom=key==='pk-lists',shop=key==='pk-shop',box=document.getElementById(key);
+    var list=custom?(appState.checklists||[]):groups.filter(function(g){return (g.id==='return')===shop;});
+
+
     box.hidden=!list.length;
     if(!list.length)return;
     var rows=list.reduce(function(a,g){return a.concat(g.items);},[]);
     var title=shop?pkText('한국에서 사올 것','Mua ở Hàn Quốc mang về'):pkText('출발 준비','Chuẩn bị trước khi đi');
-    var html=shop?'<summary>'+title+'<small>'+pkCount(rows)+'</small></summary>':
+    var html=custom?'':shop?'<summary>'+title+'<small>'+pkCount(rows)+'</small></summary>':
       '<header class="pk-progress">'+title+'<small>'+pkCount(rows)+'</small><progress aria-label="'+title+'" max="'+(rows.length||1)+'" value="'+rows.filter(pkDone).length+'"></progress></header>';
 
     html+=list.map(function(g){
@@ -8956,11 +9022,11 @@ function renderPacking(){
       var pencil='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>';
       var groupAttr=' data-pkg="'+esc(g.id)+'"';
       var complete=g.items.length&&g.items.every(pkDone);
-      return (shop?'<section'+groupAttr+'>':'<details'+groupAttr+(complete?' class="pk-complete"':'')+'>'+heading+'<section>')+g.items.map(function(r){
+      return (shop?'<section'+groupAttr+'>':'<details'+groupAttr+(complete?' class="pk-complete"':'')+'>'+heading+'<section>')+(hide&&complete?'<span class="pk-empty">'+pkText('모두 완료했어요','Đã hoàn thành tất cả')+'</span>':'')+g.items.filter(function(r){return !hide||!pkDone(r);}).map(function(r){
         var name=esc(pkLabel(r));
         return '<article><label><input type="checkbox" data-pkid="'+esc(r.id)+'"'+(pkDone(r)?' checked':'')+'><span>'+name+'</span></label>'+
           '<button type="button" data-editpk="'+esc(r.id)+'" aria-label="'+pkText('수정','Sửa')+' '+name+'">'+pencil+'</button></article>';
-      }).join('')+'<button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button></section>'+(shop?'':'</details>');
+      }).join('')+'<footer><button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button>'+(custom?'<button type="button" data-list-edit>'+pkText('목록 수정','Sửa danh sách')+'</button>':'')+'</footer></section>'+(shop?'':'</details>');
     }).join('');
     if(box._packing!==html){
       var opened=new Set(Array.from(box.querySelectorAll('details[open]'),function(el){return el.dataset.pkg;}));
@@ -8970,24 +9036,29 @@ function renderPacking(){
     else box.querySelectorAll('input[data-pkid]').forEach(function(input){input.checked=input.hasAttribute('checked');});
   });
 }
-function pkSave(p){
-  return apiMutate('changeTripItem',p).then(function(){renderPacking();},function(e){
+function pkSave(p,isList){
+  return apiMutate(isList?'changeChecklist':'changeTripItem',p).then(function(res){
+    renderPacking();
+    if(isList&&p.op==='create'&&res&&res.id){
+      document.querySelectorAll('#pk-lists details').forEach(function(el){if(el.dataset.pkg===res.id)el.open=true;});
+    }
+  },function(e){
     toast(pkText('저장하지 못했어요. 목록을 다시 확인해 주세요.','Không lưu được. Vui lòng kiểm tra lại danh sách.'));
   });
 }
-function pkEdit(group,row){
+function pkEdit(group,row,isList){
   var modal=document.getElementById('pk-dialog'), f=modal.querySelector('form');
   var del=f.querySelector('[data-delete]'),ko=f.elements.ko,vi=f.elements.vi;
-  f.querySelector('h3').textContent=row?pkText('항목 수정','Sửa mục'):pkText('항목 추가','Thêm mục');
+  f.querySelector('h3').textContent=isList?(row?pkText('목록 수정','Sửa danh sách'):pkText('새 체크리스트','Tạo danh sách')):row?pkText('항목 수정','Sửa mục'):pkText('항목 추가','Thêm mục');
   ko.value=row?row.ko:'';vi.value=row?row.vi:'';
   var first=state.lang==='vi'?vi:ko,second=first===ko?vi:ko;
   f.insertBefore(first.parentElement,second.parentElement);
   ko.setCustomValidity('');vi.setCustomValidity('');
   ko.oninput=vi.oninput=function(){first.setCustomValidity('');};
-  del.hidden=!row;del.textContent=pkText('삭제','Xóa');
+  del.hidden=!row||!!(isList&&row.items.length);del.textContent=pkText('삭제','Xóa');
   del.onclick=function(){
-    if(row&&confirm(pkLabel(row)+'\n'+pkText('이 항목을 삭제할까요?','Xóa mục này?'))){
-      modal.close();pkSave({op:'remove',group:group.id,id:row.id});
+    if(row&&confirm(pkLabel(row)+'\n'+(isList?pkText('빈 목록을 삭제할까요?','Xóa danh sách trống?'):pkText('이 항목을 삭제할까요?','Xóa mục này?')))){
+      modal.close();pkSave({op:'remove',group:group&&group.id,id:row.id,oldKo:row.ko,oldVi:row.vi},isList);
     }
   };
   var cancel=f.querySelector('[data-cancel]');
@@ -8998,14 +9069,16 @@ function pkEdit(group,row){
     if(!ko.value.trim()&&!vi.value.trim()){
       first.setCustomValidity(pkText('항목을 입력해 주세요.','Hãy nhập tên mục.'));first.reportValidity();return;
     }
-    var p={op:row?'edit':'add',group:group.id,ko:ko.value.trim(),vi:vi.value.trim()};
+    var p={op:isList?(row?'rename':'create'):(row?'edit':'add'),group:group&&group.id,ko:ko.value.trim(),vi:vi.value.trim()};
     if(row){p.id=row.id;p.oldKo=row.ko;p.oldVi=row.vi;}
-    modal.close();pkSave(p);
+    modal.close();pkSave(p,isList);
   };
   modal.showModal();first.focus();
 }
 function wirePacking(){
-  var box=document.getElementById('trip-info');
+  var box=document.getElementById('pk-root');
+  document.getElementById('pk-create').onclick=function(){pkEdit(null,null,true);};
+  document.getElementById('pk-hide').onchange=renderPacking;
   box.addEventListener('change',function(ev){
     var input=ev.target.closest('[data-pkid]');if(!input)return;
     var id=input.dataset.pkid,done=input.checked,group=input.closest('[data-pkg]').dataset.pkg;
@@ -9015,40 +9088,45 @@ function wirePacking(){
     });
   });
   box.addEventListener('click',function(ev){
-    var btn=ev.target.closest('button[data-new],button[data-editpk]');if(!btn)return;
+    var btn=ev.target.closest('button[data-new],button[data-editpk],button[data-list-edit]');if(!btn)return;
     var gid=btn.closest('[data-pkg]').dataset.pkg;
-    var group=appState.krPacking27.find(function(g){return g.id===gid;});
-    if(group)pkEdit(group,group.items.find(function(r){return r.id===btn.dataset.editpk;}));
+    var group=(appState.krPacking27||[]).concat(appState.checklists||[]).find(function(g){return g.id===gid;});
+    if(group&&btn.hasAttribute('data-list-edit'))pkEdit(null,group,true);
+    else if(group)pkEdit(group,group.items.find(function(r){return r.id===btn.dataset.editpk;}));
   });
 }
 
-function renderCalPage(){
-  var trip=state.calPage==='trip';
-  var dates=document.getElementById('cal-dates');
-  var info=document.getElementById('trip-info');
-  var tabs=document.getElementById('cal-pages');
-  tabs.setAttribute('aria-label',pkText('캘린더 보기','Chế độ xem lịch'));
-  var main=tabs.querySelector('[data-page="dates"]'),prep=tabs.querySelector('[data-page="trip"]');
-  main.textContent=pkText('달력','Lịch');
-  prep.textContent=pkText('한국 방문 체크리스트','Chuẩn bị đi Hàn Quốc');
-  document.getElementById('gcal-fab').setAttribute('aria-label',pkText('일정 또는 측정값 추가','Thêm sự kiện hoặc số đo'));
-  main.setAttribute('aria-pressed',String(!trip));
-  prep.setAttribute('aria-pressed',String(trip));
-  dates.hidden=trip;
-  info.hidden=!trip;
-  if(trip)tripDetails();
-  else renderGrowthCalendar();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function tripDetails(){
-  var box=document.getElementById('trip-info'),vi=state.lang==='vi';
-  var s=readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
-  var showTrip=!!s;
-  document.getElementById('pack-date').textContent=pkText('2027.01.10 – 01.29 · 19박 20일','10–29/01/2027 · 20 ngày 19 đêm');
-  document.getElementById('trip-home').hidden=!showTrip;
-  document.getElementById('trip-hospital').hidden=!showTrip;
-  if(!box.hidden)renderPacking();
-  if(!showTrip)return;
-  if(box.hidden)return;
+  var box=document.getElementById('trip-ref'),vi=state.lang==='vi';
+  var s=gMonthKey()==='2027-01'&&readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
+  box.hidden=!s;
+  if(!s){box.open=false;return;}
+  document.getElementById('trip-ref-label').textContent=pkText('🇰🇷 한국 방문 정보 · 주소 및 병원 준비물','🇰🇷 Địa chỉ và giấy tờ đi khám ở Hàn Quốc');
+
+
+
+
+
+
+
+
   var c=s.tripInfo,home=document.getElementById('trip-home'),hospital=document.getElementById('trip-hospital');
   function fill(el,html){if(el._rendered!==html){el.innerHTML=html;el._rendered=html;}}
   var street=String(c.address||'').split(/\r?\n/)[0].trim();
@@ -11243,7 +11321,7 @@ function renderTermView(kind){
    open section, since one DOM node cannot be in two), 배변 is all
    renderStats(). */
 /* 통계 탭의 성장 서브탭 셋(캘린더·모아보기·그래프) — 옛 새싹 탭의 보기 이름으로 */
-var GROWTH_INS = {gcal:'cal',ggraph:'graph'};
+var GROWTH_INS = {gcal:'cal',gcheck:'check',ggraph:'graph'};
 function growthInsOn(){ return !!GROWTH_INS[state.insTab]; }
 function syncInsight(){
   /* 예전 '이유식' 서브탭에 머물러 있던 폰은 일과로 (그건 이유식 탭으로 갔다) */
@@ -11589,6 +11667,8 @@ function gSelectedDate(){
   return state.gDate || toDateValue();
 }
 function renderGrowthCalendar(){
+  tripDetails();
+  document.getElementById('gcal-fab').setAttribute('aria-label',pkText('일정 또는 측정값 추가','Thêm sự kiện hoặc số đo'));
   var grid = document.getElementById('gcal-grid');
   var titleEl = document.getElementById('gcal-title');
 
@@ -11972,7 +12052,11 @@ function evChangeKind(measure){
 function evRefresh(){
   var event=!evDraft.measure, range=event&&evDraft.range;
   var start=evNode('gday-sched-start'),end=evNode('gday-sched-end');
-  evNode('se-when').hidden=!event||evNode('se-all').checked;
+  var timed=event&&!evNode('se-all').checked;
+  evNode('ev-start-clock').hidden=evNode('ev-end-clock').hidden=!timed;
+  evNode('ev-finish').hidden=!event;
+  evNode('ev-same').textContent=timed?pkText('같은 날','Cùng ngày'):'';
+  evNode('ev-finish').classList.toggle('ev-compact',!timed&&!range);
   evNode('ev-add-end').hidden=!event||range;
   evNode('ev-add-end').setAttribute('aria-expanded',String(range));
   evNode('ev-end-row').hidden=!range;
@@ -14067,7 +14151,9 @@ function renderGrowth(){
     return;
   }
   if (gv === 'cal'){
-    renderCalPage();
+    renderGrowthCalendar();
+  } else if(gv==='check'){
+    renderPacking();
 
 
   } else {
@@ -21471,12 +21557,12 @@ function wireEvents(){
   document.getElementById('ot-sheet-cancel').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-save').addEventListener('click', saveOtSheet);
   wirePacking();
-  document.getElementById('cal-pages').addEventListener('click',function(e){
-    var btn=e.target.closest('button[data-page]');
-    if(!btn)return;
-    state.calPage=btn.dataset.page;
-    renderCalPage();
-  });
+
+
+
+
+
+
   document.getElementById('gcal-now').addEventListener('click',function(){
     state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);renderGrowthCalendar();
   });
@@ -21577,7 +21663,7 @@ function wireEvents(){
   $$('#insight-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       state.insTab = b.dataset.ins;
-      if(state.insTab==='gcal'){state.calPage="dates";state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);document.getElementById('gcal-month-all').open=false;}
+      if(state.insTab==='gcal'){state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);document.getElementById('gcal-month-all').open=false;}
 
       syncInsight();
     });
