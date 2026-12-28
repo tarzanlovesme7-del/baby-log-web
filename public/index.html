@@ -4203,6 +4203,31 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #trip-home .trip-map{border-radius:12px;background:var(--surface)}
 #trip-home .trip-call{margin:4px 0 -6px}
 </style>
+<style>
+#tab-stats [data-gv-panel="cal"]{gap:14px}
+#cal-pages{display:grid;grid-template-columns:1fr 2fr;gap:3px;background:var(--band);padding:4px;border-radius:14px}
+#cal-pages button{min-height:39px;border:0;border-radius:11px;background:none;font:inherit;font-size:14px;font-weight:550;line-height:1.3;padding:5px;color:var(--muted)}
+#cal-pages button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:700}
+#cal-dates{display:flex;flex-direction:column;gap:12px}
+#cal-dates #gcal-day,#cal-dates #gcal-month-all{margin-top:0}
+#trip-info{margin:0 0 24px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#trip-info .pack-date{font-size:13px;font-weight:550;color:var(--muted);margin:0 0 4px}
+#trip-info #pk-out{background:none;color:var(--fg)}
+.pk-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;font-size:16px;font-weight:700}
+.pk-progress small{margin-left:auto;font-size:13px;color:var(--sky-ink)}
+.pk-progress progress{flex-basis:100%;width:100%;height:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--band);accent-color:var(--butter)}
+.pk-progress progress::-webkit-progress-bar{background:var(--band)}
+.pk-progress progress::-webkit-progress-value{background:var(--butter);border-radius:8px}
+#trip-info .pk details{border-radius:0;border-bottom:1px solid var(--border)}
+#trip-info .pk details summary{padding:14px 2px;font-size:15px;font-weight:550}
+#trip-info .pk details small{color:var(--muted);font-weight:500}
+#trip-info .pk details.pk-complete small{color:var(--ev-mint-fg)}
+#trip-info .pk details[open] summary{font-weight:700;color:var(--sky-ink)}
+#trip-info .pk details section{margin:0;padding:0 2px}
+#trip-info summary{overflow-wrap:anywhere}
+#trip-info #pk-shop{margin-top:6px}
+#trip-info #pk-shop summary{font-size:15px}
+</style>
 </head>
 <body class="booting">
 
@@ -4512,11 +4537,16 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
     <!-- 성장(옛 새싹 탭) — 통계와 한 탭, 한 줄의 서브탭으로 합쳤다(2026-12-10) -->
     <div class="ins-panel" data-gv-panel="cal" hidden>
+      <div id="cal-pages" role="group">
+        <button type="button" data-page="dates" aria-pressed="true" aria-controls="cal-dates">달력</button>
+        <button type="button" data-page="trip" aria-pressed="false" aria-controls="trip-info">한국 방문 체크리스트</button>
+      </div>
       <div id="trip-info" hidden>
+        <p class="pack-date" id="pack-date"></p>
         <details id="trip-home"></details>
         <details id="trip-hospital"></details>
-        <details class="pk" id="pk-out"></details>
         <details class="pk" id="pk-shop"></details>
+        <section class="pk" id="pk-out"></section>
         <dialog id="pk-dialog" aria-labelledby="pk-title"><form>
           <h3 id="pk-title"></h3>
           <label>한국어<input name="ko" maxlength="160" autocomplete="off"></label>
@@ -4524,6 +4554,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
           <footer><button type="button" data-delete></button><button type="button" data-cancel></button><button type="submit"></button></footer>
         </form></dialog>
       </div>
+      <div id="cal-dates">
       <div class="card gcal-card">
         <div class="gcal-head">
           <button type="button" class="log-arrow" id="gcal-prev">‹</button>
@@ -4543,6 +4574,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
           <details id="gcal-month-all" hidden><summary></summary><div id="month-agenda"></div></details>
       <div class="memo-fab-wrap">
         <button type="button" class="fab" id="gcal-fab" aria-label="growth add">+</button>
+      </div>
       </div>
     </div>
 
@@ -8808,7 +8840,7 @@ function tripLink(now){
 function goTrip(){
   var ds=krDate(Date.now());
   state.gMonth='2027-01';state.gDate=ds<'2027-01-10'?'2027-01-10':ds;
-  state.insTab='gcal';state.gTab='cal';
+  state.calPage='dates';state.insTab='gcal';state.gTab='cal';
   switchTab('stats');
 }
 function slotTime(s){return (s.time||'')+(s.time&&s.until?'–'+s.until:'');}
@@ -8825,19 +8857,26 @@ function renderPacking(){
     box.hidden=!list.length;
     if(!list.length)return;
     var rows=list.reduce(function(a,g){return a.concat(g.items);},[]);
-    var title=shop?pkText('한국에서 사올 것','Mua ở Hàn Quốc mang về'):pkText('한국 방문 준비 체크리스트','Chuẩn bị đi Hàn Quốc');
-    var html='<summary>'+title+'<small>'+pkCount(rows)+'</small></summary>';
-    if(!shop)html+='<span class="pk-note">'+pkText('2027.01.10 – 01.29 · 19박 20일','10–29/01/2027 · 20 ngày 19 đêm')+'</span>';
+    var title=shop?pkText('한국에서 사올 것','Mua ở Hàn Quốc mang về'):pkText('출발 준비','Chuẩn bị trước khi đi');
+    var html=shop?'<summary>'+title+'<small>'+pkCount(rows)+'</small></summary>':
+      '<header class="pk-progress">'+title+'<small>'+pkCount(rows)+'</small><progress aria-label="'+title+'" max="'+(rows.length||1)+'" value="'+rows.filter(pkDone).length+'"></progress></header>';
+
     html+=list.map(function(g){
-      var heading=shop?'':'<h4>'+esc(pkLabel(g))+'<small>'+pkCount(g.items)+'</small></h4>';
+      var heading=shop?'':'<summary>'+esc(pkLabel(g))+'<small>'+pkCount(g.items)+'</small></summary>';
       var pencil='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>';
-      return '<section data-pkg="'+esc(g.id)+'">'+heading+g.items.map(function(r){
+      var groupAttr=' data-pkg="'+esc(g.id)+'"';
+      var complete=g.items.length&&g.items.every(pkDone);
+      return (shop?'<section'+groupAttr+'>':'<details'+groupAttr+(complete?' class="pk-complete"':'')+'>'+heading+'<section>')+g.items.map(function(r){
         var name=esc(pkLabel(r));
         return '<article><label><input type="checkbox" data-pkid="'+esc(r.id)+'"'+(pkDone(r)?' checked':'')+'><span>'+name+'</span></label>'+
           '<button type="button" data-editpk="'+esc(r.id)+'" aria-label="'+pkText('수정','Sửa')+' '+name+'">'+pencil+'</button></article>';
-      }).join('')+'<button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button></section>';
+      }).join('')+'<button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button></section>'+(shop?'':'</details>');
     }).join('');
-    if(box._packing!==html){box.innerHTML=html;box._packing=html;}
+    if(box._packing!==html){
+      var opened=new Set(Array.from(box.querySelectorAll('details[open]'),function(el){return el.dataset.pkg;}));
+      box.innerHTML=html;box._packing=html;
+      box.querySelectorAll('details[data-pkg]').forEach(function(el){el.open=opened.has(el.dataset.pkg);});
+    }
     else box.querySelectorAll('input[data-pkid]').forEach(function(input){input.checked=input.hasAttribute('checked');});
   });
 }
@@ -8893,11 +8932,27 @@ function wirePacking(){
   });
 }
 
+function renderCalPage(){
+  var trip=state.calPage==='trip';
+  var dates=document.getElementById('cal-dates');
+  var info=document.getElementById('trip-info');
+  var tabs=document.getElementById('cal-pages');
+  tabs.setAttribute('aria-label',pkText('캘린더 보기','Chế độ xem lịch'));
+  var main=tabs.querySelector('[data-page="dates"]'),prep=tabs.querySelector('[data-page="trip"]');
+  main.textContent=pkText('달력','Lịch');
+  prep.textContent=pkText('한국 방문 체크리스트','Chuẩn bị đi Hàn Quốc');
+  main.setAttribute('aria-pressed',String(!trip));
+  prep.setAttribute('aria-pressed',String(trip));
+  dates.hidden=trip;
+  info.hidden=!trip;
+  if(trip)tripDetails();
+  else renderGrowthCalendar();
+}
 function tripDetails(){
   var box=document.getElementById('trip-info'),vi=state.lang==='vi';
   var s=readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
-  var month=gMonthKey(),showTrip=!!s&&month==='2027-01';
-  box.hidden=!showTrip&&(!appState.krPacking27||!['2026-12','2027-01'].includes(month));
+  var showTrip=!!s;
+  document.getElementById('pack-date').textContent=pkText('2027.01.10 – 01.29 · 19박 20일','10–29/01/2027 · 20 ngày 19 đêm');
   document.getElementById('trip-home').hidden=!showTrip;
   document.getElementById('trip-hospital').hidden=!showTrip;
   if(!box.hidden)renderPacking();
@@ -11454,7 +11509,7 @@ function renderGrowthCalendar(){
 
   var dowEl = document.getElementById('gcal-dow');
   if (!grid) return;
-  tripDetails();
+
   var mk = gMonthKey();
   var y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
   titleEl.textContent = state.lang === 'vi' ? (mo + '/' + y) : (y + '년 ' + mo + '월');
@@ -13764,7 +13819,7 @@ function renderGrowth(){
     return;
   }
   if (gv === 'cal'){
-    renderGrowthCalendar();
+    renderCalPage();
 
 
   } else {
@@ -21168,6 +21223,12 @@ function wireEvents(){
   document.getElementById('ot-sheet-cancel').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-save').addEventListener('click', saveOtSheet);
   wirePacking();
+  document.getElementById('cal-pages').addEventListener('click',function(e){
+    var btn=e.target.closest('button[data-page]');
+    if(!btn)return;
+    state.calPage=btn.dataset.page;
+    renderCalPage();
+  });
   document.getElementById('gcal-now').addEventListener('click',function(){
     state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);renderGrowthCalendar();
   });
@@ -21268,7 +21329,7 @@ function wireEvents(){
   $$('#insight-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       state.insTab = b.dataset.ins;
-      if(state.insTab==='gcal'){state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);document.getElementById('gcal-month-all').open=false;}
+      if(state.insTab==='gcal'){state.calPage="dates";state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);document.getElementById('gcal-month-all').open=false;}
 
       syncInsight();
     });
