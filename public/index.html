@@ -4160,7 +4160,12 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #month-agenda .ag-line{display:flex;gap:8px;align-items:center}
 #month-agenda .ag-line+.ag-line{margin-top:10px}
 #month-agenda .ag-line .ag-item{flex:1;min-width:0;text-align:left;padding-left:9px;border-left:3px solid}
-#fp-gday{background:var(--surface)}
+#fp-gday{
+  background:var(--surface);
+  --band:var(--surface-2);
+  --ev-field-line:var(--muted-2);
+  --ev-field-line:color-mix(in srgb,var(--muted-2) 62%,var(--surface));
+}
 #fp-gday-body{background:var(--surface);padding:8px 16px calc(40px + env(safe-area-inset-bottom));font-size:15px;color:var(--fg)}
 #fp-gday .fp-head{padding:calc(8px + env(safe-area-inset-top)) 16px 8px 8px}
 #fp-gday .fp-head h1{font-size:17px;top:calc(50% + env(safe-area-inset-top)/2)}
@@ -4171,9 +4176,18 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #ev-kinds button{background:var(--band);color:var(--muted)}
 #ev-kinds button{border-radius:13px;min-height:40px}
 #ev-kinds button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:680}
-#fp-gday-body input:not([type=checkbox]){box-sizing:border-box;min-width:0;font:inherit;font-size:16px;border:0;background:var(--band);color:var(--fg);border-radius:15px;padding:9px 10px;max-width:100%;height:42px}
-#fp-gday-body #gday-sched-text{display:block;width:100%;height:52px;font-size:17px;font-weight:550;padding:12px 14px;margin:16px 0 4px}
-#fp-gday-body input:focus-visible{outline:2px solid var(--ev-sky-fg)}
+#fp-gday-body input:not([type=checkbox]),#fp-gday-body .ev-field{
+  box-sizing:border-box;min-width:0;max-width:100%;font:inherit;font-size:16px;
+  background:var(--surface-2);border:1px solid var(--ev-field-line);color:var(--fg);
+  border-radius:12px;height:46px;padding:9px 12px
+}
+#fp-gday-body #gday-sched-text{display:block;width:100%;height:52px;font-size:17px;font-weight:550;padding:12px 14px;margin:10px 0 4px}
+#fp-gday-body .ev-field:focus-within,#fp-gday-body #gday-sched-text:focus,#ev-measures input:focus{
+  outline:3px solid var(--sky-pale);border-color:var(--sky-ink)
+}
+#fp-gday-body input::placeholder{color:var(--muted);opacity:1}
+
+
 #fp-gday-body .ev-block{padding:12px 0;font-weight:600}
 
 
@@ -4181,11 +4195,20 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 
 #fp-gday-body .ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;min-width:0}
-#fp-gday-body .ev-field{position:relative;width:min(57%,172px);min-width:0;display:block;background:var(--band);border-radius:15px}
-#fp-gday-body .ev-field input{width:100%;display:block}
-#fp-gday-body .ev-field span{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;color:var(--muted);font-weight:500}
+#fp-gday-body .ev-pair .ev-field{position:relative;display:block;width:min(61%,185px);padding:0}
+#fp-gday-body .ev-field input:not([type=checkbox]){
+  display:block;position:relative;width:100%;height:100%;background:transparent;border:0;
+  padding:0 9px;text-align:center;line-height:normal;font-weight:550;outline:none;cursor:pointer
+}
+#fp-gday-body .ev-field input::-webkit-date-and-time-value{text-align:center}
+#fp-gday-body .ev-field span{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;color:var(--muted);font-weight:550;font-size:15px}
 #fp-gday-body .ev-field input.empty:not(:focus-visible){opacity:0}
 #fp-gday-body .ev-field input.empty:not(:focus-visible)+span{display:grid}
+#fp-gday-body .ev-field input::-webkit-calendar-picker-indicator{cursor:pointer}
+
+
+
+
 
 #ev-end-row label{flex:1}
 #fp-gday-body #ev-end-row{gap:4px}
@@ -4265,24 +4288,39 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 </style>
 <style>
 #tab-stats [data-gv-panel="cal"]{gap:14px}
-#fp-gday-body #gday-sched-text{background:var(--surface);border:1.5px solid var(--muted-2);border-radius:14px;margin:8px 0 0;font-weight:550}
-#fp-gday-body #gday-sched-text:focus{border-color:var(--sky-ink);outline:solid 2px var(--sky-pale)}
-#fp-gday-body #gday-sched-text::placeholder{color:var(--muted);opacity:1}
-#fp-gday-body .ev-pair{background:var(--band);border-radius:16px;padding:5px 14px;margin-top:9px;min-width:0}
-#fp-gday-body .ev-pair .ev-row{min-height:48px;gap:6px;font-size:14px}
-#fp-gday-body .ev-pair .ev-clock{border-top:1px solid var(--border)}
-#fp-gday-body .ev-pair .ev-field{width:min(60%,175px)}
-#fp-gday-body .ev-pair input:not([type=checkbox]){background:transparent;padding:4px 0;text-align:right;min-width:0;height:42px;line-height:normal;font-weight:550}
-#fp-gday-body .ev-clock input{width:min(60%,175px)}
-#fp-gday-body .ev-pair input::-webkit-date-and-time-value{text-align:right}
-#fp-gday-body .ev-pair .ev-field span{justify-items:end;font-size:15px}
-#fp-gday-body #ev-add-end{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;font-size:14px}
-#ev-add-end span:last-child{font-weight:550;color:var(--sky-ink)}
+#fp-gday-body .ev-pair{padding:0;margin-top:8px;min-width:0}
+#fp-gday-body .ev-pair .ev-row{min-height:54px;gap:8px;font-size:15px;line-height:1.35}
+#fp-gday-body .ev-pair .ev-row>span:first-child{flex:1;min-width:0}
+#fp-gday-body #ev-finish:not(.ev-compact){border-top:1px solid var(--border);padding-top:10px;margin-top:12px}
+#fp-gday-body #ev-add-end{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;font-size:15px;gap:8px}
+#ev-add-end span:last-child{display:grid;place-items:center;width:min(61%,185px);box-sizing:border-box;background:var(--sky-pale);color:var(--sky-ink);border-radius:12px;min-height:44px;padding:6px;font-size:14px;font-weight:650}
 #ev-add-end .ev-same{color:var(--fg);font-weight:600}
-#fp-gday-body #ev-end-row{padding:0}
-#fp-gday-body #ev-finish.ev-compact{background:none;padding:0 4px;margin-top:0}
-#fp-gday-body .ev-compact #ev-add-end{justify-content:flex-start}
-#fp-gday-body #ev-no-end{width:25px}
+#fp-gday-body #ev-finish.ev-compact{margin-top:4px}
+#fp-gday-body .ev-compact #ev-add-end span:last-child{width:100%}
+#fp-gday-body .ev-compact #ev-same{display:none}
+#fp-gday-body #ev-end-row{position:relative}
+#fp-gday-body #ev-end-row label{width:100%}
+#fp-gday-body #ev-end-row label>span:first-child{padding-right:33px}
+#fp-gday-body #ev-no-end{position:absolute;right:min(61%,185px);width:34px;font-size:23px}
+#fp-gday-body #ev-measures input{width:min(61%,185px)}
+#fp-gday-body .ev-field input:disabled{opacity:.7;cursor:default}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #fp-gday-body #ev-palette{padding:10px 0}
 #ev-palette>span{margin:2px 0 14px}
 #fp-gday-body #ev-all-row{min-height:42px}
@@ -5120,12 +5158,12 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <label id="ev-all-row" class="ev-row"><span data-ev="all"></span><input type="checkbox" id="se-all" role="switch"></label>
       <section class="ev-pair">
       <label class="ev-row"><span id="ev-start-label"></span><span class="ev-field"><input type="date" id="gday-sched-start" required><span data-ev="choose"></span></span></label>
-        <label id="ev-start-clock" class="ev-row ev-clock" hidden><span data-ev="time"></span><input type="time" id="gday-sched-time"></label>
+        <label id="ev-start-clock" class="ev-row ev-clock" hidden><span data-ev="time"></span><span class="ev-field"><input type="time" id="gday-sched-time"><span data-ev="chooseTime"></span></span></label>
       </section>
       <section id="ev-finish" class="ev-pair">
         <button type="button" id="ev-add-end" aria-controls="ev-end-row"><span class="ev-same" id="ev-same"></span><span data-ev="addEnd"></span></button>
       <div id="ev-end-row" hidden class="ev-row"><label class="ev-row"><span data-ev="end"></span><span class="ev-field"><input type="date" id="gday-sched-end"><span data-ev="choose"></span></span></label><button id="ev-no-end" type="button">×</button></div>
-        <label id="ev-end-clock" class="ev-row ev-clock" hidden><span data-ev="until"></span><input type="time" id="gday-sched-until"></label>
+        <label id="ev-end-clock" class="ev-row ev-clock" hidden><span data-ev="until"></span><span class="ev-field"><input type="time" id="gday-sched-until"><span data-ev="chooseTime"></span></span></label>
       </section>
     </div>
     <div class="ev-block" id="ev-palette"><span data-ev="color"></span><div id="gday-sched-colors"></div></div>
@@ -12084,7 +12122,7 @@ function evWord(k){
     save:['저장','Lưu'],event:['일정','Sự kiện'],measure:['측정값','Số đo'],newEvent:['새 일정','Sự kiện mới'],
     change:['일정 수정','Sửa sự kiện'],changeMeasure:['측정값 수정','Sửa số đo'],title:['제목 추가','Thêm tiêu đề'],
     all:['종일','Cả ngày'],start:['시작일','Ngày bắt đầu'],end:['종료일','Ngày kết thúc'],date:['측정일','Ngày đo'],
-    choose:['날짜 선택','Chọn ngày'],time:['시작 시간','Giờ bắt đầu'],addEnd:['＋ 종료일 추가','＋ Thêm ngày kết thúc'],
+    chooseTime:['시간 선택','Chọn giờ'],choose:['날짜 선택','Chọn ngày'],time:['시작 시간','Giờ bắt đầu'],addEnd:['＋ 종료일 추가','＋ Thêm ngày kết thúc'],
     until:['종료 시간','Giờ kết thúc'],badTime:['종료 시간은 시작 시간보다 늦어야 해요. 다음 날 끝나면 종료일을 추가해 주세요.','Giờ kết thúc phải sau giờ bắt đầu. Nếu kết thúc vào ngày hôm sau, hãy thêm ngày kết thúc.'],
     dropEnd:['종료일 제거','Bỏ ngày kết thúc'],color:['일정 색상','Màu sự kiện'],kg:['몸무게 (kg)','Cân nặng (kg)'],cm:['키 (cm)','Chiều cao (cm)'],
     remove:['삭제','Xóa'],cancel:['닫기','Đóng'],sure:['삭제할까요?','Bạn muốn xóa mục này?'],
@@ -12126,7 +12164,7 @@ function evRefresh(){
   evNode('ev-add-end').setAttribute('aria-expanded',String(range));
   evNode('ev-end-row').hidden=!range;
   end.min=start.value;end.required=range;
-  [start,end].forEach(function(el){el.classList.toggle('empty',!el.value);});
+  [start,end,evNode('gday-sched-time'),evNode('gday-sched-until')].forEach(function(el){el.classList.toggle('empty',!el.value);});
 }
 function evOpen(kind,id){
   if(evBusy)return;
@@ -12232,7 +12270,7 @@ function wireEventEditor(){
   evNode('ev-measure').onclick=function(){evChangeKind(true);};
   evNode('ev-add-end').onclick=function(){evDraft.range=true;evRefresh();};
   evNode('ev-no-end').onclick=function(){evDraft.range=false;evNode('gday-sched-end').value='';evRefresh();};
-  ['gday-sched-start','gday-sched-end'].forEach(function(id){
+  ['gday-sched-start','gday-sched-end','gday-sched-time','gday-sched-until'].forEach(function(id){
     evNode(id).oninput=evNode(id).onchange=evRefresh;
   });
   evNode('se-all').onchange=evRefresh;
