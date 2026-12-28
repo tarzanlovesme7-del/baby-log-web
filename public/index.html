@@ -4196,6 +4196,13 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-dialog [data-delete]{margin-right:auto;color:var(--ev-rose-fg)}
 #pk-dialog [type=submit]{background:var(--sky-pale);color:var(--sky-ink);border-radius:12px;font-weight:650;padding:0 16px}
 </style>
+<style>
+#trip-home p{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+#trip-home p small{display:block;font-size:12px;font-weight:650;color:var(--sky-ink);margin-bottom:2px}
+#trip-info #trip-home a{display:flex;justify-content:center;align-items:center;gap:6px;padding:0 8px;min-height:44px;text-decoration:none}
+#trip-home .trip-map{border-radius:12px;background:var(--surface)}
+#trip-home .trip-call{margin:4px 0 -6px}
+</style>
 </head>
 <body class="booting">
 
@@ -8898,7 +8905,17 @@ function tripDetails(){
   if(box.hidden)return;
   var c=s.tripInfo,home=document.getElementById('trip-home'),hospital=document.getElementById('trip-hospital');
   function fill(el,html){if(el._rendered!==html){el.innerHTML=html;el._rendered=html;}}
-  fill(home,'<summary>'+(vi?'Địa chỉ nhà và số điện thoại':'집 주소와 연락처')+'</summary><div>'+esc(c.address)+'<br><a href="tel:'+String(c.phone).replace(/[^0-9+]/g,'')+'">'+(vi?'Gọi mẹ · ':'엄마 전화 · ')+esc(c.phone)+'</a></div>');
+  var street=String(c.address||'').split(/\r?\n/)[0].trim();
+  var mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(street);
+  function homeLine(lang,label,value){
+    return value?'<p lang="'+lang+'"><small>'+label+'</small>'+esc(value)+'</p>':'';
+  }
+  var koLine=homeLine('ko','한국어',c.address),viLine=homeLine('vi','Tiếng Việt',c.addressVi);
+  fill(home,'<summary>'+(vi?'Địa chỉ nhà và số điện thoại':'집 주소와 연락처')+'</summary><div>'+
+    (vi?viLine+koLine:koLine+viLine)+
+    (street?'<a class="trip-map" target="_blank" rel="noopener noreferrer" href="'+esc(mapUrl)+'">'+
+      (vi?'Mở trong Google Maps':'구글 지도로 보기')+' <span aria-hidden="true">↗</span></a>':'')+
+    '<a class="trip-call" href="tel:'+String(c.phone).replace(/[^0-9+]/g,'')+'">'+(vi?'Gọi mẹ · ':'엄마 전화 · ')+esc(c.phone)+'</a></div>');
   var docs=c.hospital&&c.hospital[vi?'vi':'ko'];
   hospital.hidden=!Array.isArray(docs);
   if(hospital.hidden)return;
