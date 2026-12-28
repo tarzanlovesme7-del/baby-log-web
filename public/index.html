@@ -4080,29 +4080,33 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 </style>
 <style>
-#trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:#DDF3FF;color:#165C7D;font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
+#trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:#FFE9E9;color:#9E3642;font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
 #trip-link i{font-style:normal;font-size:18px;line-height:1;flex:none}
-:root[data-theme="dark"] #trip-link{background:#163B50;color:#BBE8FF}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #trip-link{background:#163B50;color:#BBE8FF}}
+:root[data-theme="dark"] #trip-link{background:#49282F;color:#FFC3C6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #trip-link{background:#49282F;color:#FFC3C6}}
 #trip-link small{margin-left:auto;font-size:13px;font-weight:550;white-space:nowrap}
 #trip-link b{font-size:21px;line-height:1}
 #trip-link[hidden],#trip-info[hidden],#month-agenda[hidden]{display:none}
-#trip-info{margin:8px 0 14px;background:var(--ev-sky-bg);color:var(--ev-sky-fg);border-radius:15px;font-size:14px;line-height:1.55}
-#trip-info summary{padding:12px 14px;cursor:pointer;font-weight:650}
-#trip-info summary span{display:block;font-size:13px;font-weight:500;margin-left:16px}
+#trip-info{display:grid;gap:8px;margin:6px 0 16px}
+#trip-info details{background:color-mix(in srgb,var(--ev-sky-bg) 68%,var(--surface));color:var(--ev-sky-fg);border-radius:14px;font-size:14px;line-height:1.55}
+#trip-info summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:13px 16px;cursor:pointer;font-size:15px;font-weight:650}
+#trip-info summary::-webkit-details-marker{display:none}
+#trip-info summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 3px 4px 12px}
+#trip-info details[open] summary::after{transform:rotate(225deg);margin-top:6px}
 #trip-info div{padding:0 16px 14px;color:var(--fg);white-space:pre-line;user-select:text;-webkit-user-select:text}
-#trip-info a{display:inline-block;padding-top:6px;font-weight:650;color:var(--ev-sky-fg)}
+#trip-info a{display:inline-block;padding-top:8px;font-weight:650;color:var(--ev-sky-fg)}
+#trip-info ul{padding-left:19px;margin:6px 0 12px}
+#trip-info li{padding:2px 0}
+#trip-info li::marker{color:var(--ev-sky-fg)}
+#trip-info ul:last-child{margin-bottom:0}
 #gcal-grid .gcal-day{color:var(--fg);font-size:16px;font-weight:550;gap:5px;min-height:45px;padding:6px 0 4px}
 #gcal-grid .gcal-day.selected{background:var(--ev-sky-bg);color:var(--ev-sky-fg);font-weight:750}
 #gcal-grid .gcal-wk{border-top:1px solid var(--border);padding-top:3px}
 #gcal-grid .gcal-ev{font-size:12px;font-weight:650;line-height:20px}
 #gcal-grid .day-chip{display:block;border-radius:6px;font-size:11px;font-weight:650;line-height:17px;width:calc(100% - 3px);white-space:normal;overflow-wrap:anywhere;padding:1px}
-#gcal-day .gline .bd b,#gweek-list .tx{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+#gcal-day .gline .bd b{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 #gcal-day .gline .bd .who{float:none;display:block;font-size:13px;margin-bottom:3px;color:var(--muted)}
 #gcal-day .gline .ic i{width:12px!important;height:12px!important}
-#gweek-list .gweek-body{gap:9px}
-#gweek-list .gweek-evt{flex-wrap:wrap;row-gap:2px}
-#gweek-list .gweek-evt .tx{flex:1 1 130px}
 #month-agenda{margin:18px 0 30px;color:var(--fg)}
 #month-agenda h3{font-size:17px;margin:0 0 8px}
 #month-agenda button{background:transparent;color:inherit;border:0;border-top:1px solid var(--border);display:flex;width:100%;padding:14px 0;gap:12px;text-align:left;align-items:flex-start;font:inherit}
@@ -4166,7 +4170,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
   <!-- ============ TAB: RECORD ============ -->
   <section class="panel" id="tab-record" data-tab-panel>
-    <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><i aria-hidden="true">✈️</i><span></span><small></small><b aria-hidden="true">›</b></button>
+    <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><i aria-hidden="true">🇰🇷</i><span></span><small></small><b aria-hidden="true">›</b></button>
 
     <button type="button" class="announce-row" id="memo-open-btn" hidden>
       <span class="a-emoji">📝</span>
@@ -4421,13 +4425,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
     <!-- 성장(옛 새싹 탭) — 통계와 한 탭, 한 줄의 서브탭으로 합쳤다(2026-12-10) -->
     <div class="ins-panel" data-gv-panel="cal" hidden>
-      <!-- month for the overview (schedules as small pills right on the
-           grid), week for reading: full schedule text, day by day -->
-      <div class="chips-nav" id="gcal-sub">
-        <button type="button" data-gcv="month" aria-pressed="true" data-i18n="gViewMonth">월간</button>
-        <button type="button" data-gcv="week" aria-pressed="false" data-i18n="gViewWeek">주간</button>
+      <div id="trip-info" hidden>
+        <details id="trip-home"></details>
+        <details id="trip-hospital"></details>
       </div>
-      <details id="trip-info" hidden></details>
       <div class="card gcal-card">
         <div class="gcal-head">
           <button type="button" class="log-arrow" id="gcal-prev">‹</button>
@@ -4436,7 +4437,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
         </div>
         <div class="gcal-dow" id="gcal-dow"></div>
         <div class="gcal-grid gcal-weeks" id="gcal-grid"></div>
-        <div id="gweek-list" hidden></div>
+  
       </div>
       <!-- built in renderGrowthCalendar: a dot and its word, so the grid's
            marks can actually be read -->
@@ -6427,8 +6428,7 @@ var state = {
   gAlbumLimit: 20,    // how many items of it are on screen
   gMonth: null,       // 'YYYY-MM' the calendar is showing (null = this month)
   gDate: null,        // 'YYYY-MM-DD' selected on the calendar (null = today)
-  gCalView: 'month',  // 캘린더 화면: 'month' (그리드+일정 pill) | 'week' (리스트)
-  gWeek: null,        // 'YYYY-MM-DD' the Sunday the week view starts on (null = this week)
+
   feedSub: 'term',    // 수유 section sub-screen: 'term' (수유텀) | 'stats' (수유량)
   sleepSub: 'term',   // 수면 section sub-screen: 'term' (잠텀) | 'stats' (수면 통계)
   gMode: 'view',      // the day page: 'view' (기록 보기) | 'edit' (입력·수정)
@@ -8691,19 +8691,25 @@ function tripLink(now){
 function goTrip(){
   var ds=krDate(Date.now());
   state.gMonth='2027-01';state.gDate=ds<'2027-01-10'?'2027-01-10':ds;
-  state.gWeek=null;state.gCalView='month';state.insTab='gcal';state.gTab='cal';
+  state.insTab='gcal';state.gTab='cal';
   switchTab('stats');
 }
 function slotTime(s){return (s.time||'')+(s.time&&s.until?'–'+s.until:'');}
-function tripDetails(view){
+function tripDetails(){
   var box=document.getElementById('trip-info'),vi=state.lang==='vi';
   var s=readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
-  var first=new Date(gWeekStart()+'T12:00:00');first.setDate(first.getDate()+6);
-  box.hidden=!s||!(view==='month'?gMonthKey()==='2027-01':gWeekStart()<='2027-01-29'&&toDateValue(first)>='2027-01-10');
+  box.hidden=!s||gMonthKey()!=='2027-01';
   if(box.hidden)return;
-  var c=s.tripInfo;
-  box.innerHTML='<summary>'+ (vi?'Lịch ở Hàn Quốc · 10–29/01':'한국 방문 일정 · 1월 10–29일')+'<span>'+
-    (vi?'Giờ Hàn Quốc · Địa chỉ và số điện thoại':'한국 시간 기준 · 집 주소와 연락처')+'</span></summary><div>'+esc(c.address)+'<br><a href="tel:'+String(c.phone).replace(/[^0-9+]/g,'')+'">'+(vi?'Gọi mẹ · ':'엄마 전화 · ')+esc(c.phone)+'</a></div>';
+  var c=s.tripInfo,home=document.getElementById('trip-home'),hospital=document.getElementById('trip-hospital');
+  function fill(el,html){if(el._rendered!==html){el.innerHTML=html;el._rendered=html;}}
+  fill(home,'<summary>'+(vi?'Địa chỉ nhà và số điện thoại':'집 주소와 연락처')+'</summary><div>'+esc(c.address)+'<br><a href="tel:'+String(c.phone).replace(/[^0-9+]/g,'')+'">'+(vi?'Gọi mẹ · ':'엄마 전화 · ')+esc(c.phone)+'</a></div>');
+  var docs=c.hospital&&c.hospital[vi?'vi':'ko'];
+  hospital.hidden=!Array.isArray(docs);
+  if(hospital.hidden)return;
+  function list(xs){return '<ul>'+xs.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
+  fill(hospital,'<summary>'+(vi?'Giấy tờ cần chuẩn bị khi đi khám':'병원 준비물')+'</summary><div><b>'+
+    (vi?'21/01 · Bệnh viện Kangbuk Samsung':'1월 21일 · 강북삼성병원')+'</b>'+list(docs.slice(0,5))+
+    '<b>'+(vi?'Giấy tờ cần lấy để yêu cầu bảo hiểm chi trả':'보험 청구용으로 받아올 서류')+'</b>'+list(docs.slice(5))+'</div>');
 }
 function calendarAgenda(list,mk){
  var box=document.getElementById('month-agenda'),vi=state.lang==='vi',groups={};
@@ -11201,27 +11207,12 @@ function renderHeightCard(){
 }
 /* ---- the calendar ------------------------------------------------------ */
 function gShiftMonth(delta){
-  /* the arrows serve whichever view is up: months in the grid, weeks in
-     the list */
-  if (state.gCalView === 'week'){
-    var ws = new Date(gWeekStart() + 'T00:00:00');
-    ws.setDate(ws.getDate() + delta * 7);
-    state.gWeek = toDateValue(ws);
-    renderGrowth();
-    return;
-  }
   var mk = gMonthKey();
   var d = new Date(Number(mk.slice(0, 4)), Number(mk.slice(5, 7)) - 1 + delta, 1);
   state.gMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
   renderGrowth();
 }
 /* the Sunday the week view opens on */
-function gWeekStart(){
-  if (state.gWeek) return state.gWeek;
-  var n = new Date();
-  n.setDate(n.getDate() - n.getDay());
-  return toDateValue(n);
-}
 function gMonthKey(){
   if (state.gMonth) return state.gMonth;
   var n = new Date();
@@ -11242,17 +11233,8 @@ function renderGrowthCalendar(){
       esc(t(GROWTH_ICONS[k].label)) + '</span>';
   }).join('');
   var dowEl = document.getElementById('gcal-dow');
-  var weekEl = document.getElementById('gweek-list');
   if (!grid) return;
-  var view = state.gCalView || 'month';
-  $$('#gcal-sub button').forEach(function(b){
-    b.setAttribute('aria-pressed', String(b.dataset.gcv === view));
-  });
-  grid.hidden = view !== 'month';
-  dowEl.hidden = view !== 'month';
-  if (weekEl) weekEl.hidden = view !== 'week';
-  tripDetails(view);
-  if (view === 'week'){ calendarAgenda([]);document.getElementById('gcal-day').hidden=true;renderGrowthWeek(); return; }
+  tripDetails();
   var mk = gMonthKey();
   var y = Number(mk.slice(0, 4)), mo = Number(mk.slice(5, 7));
   titleEl.textContent = state.lang === 'vi' ? (mo + '/' + y) : (y + '년 ' + mo + '월');
@@ -11449,64 +11431,7 @@ function gLineHtml(kind, title, author, at, body, photos, color, time){
 /* seven days as readable lines: the schedule text in full with its hour,
    the day's firsts, and a quiet line of what was measured — nothing needs
    a tap to be read. Tapping a day still opens its page. */
-function renderGrowthWeek(){
-  var weekEl = document.getElementById('gweek-list');
-  var titleEl = document.getElementById('gcal-title');
-  if (!weekEl) return;
-  var start = new Date(gWeekStart() + 'T00:00:00');
-  var end = new Date(start); end.setDate(end.getDate() + 6);
-  titleEl.textContent = state.lang === 'vi'
-    ? (start.getDate() + '/' + (start.getMonth() + 1) + ' – ' + end.getDate() + '/' + (end.getMonth() + 1))
-    : ((start.getMonth() + 1) + '월 ' + start.getDate() + '일 – ' +
-       (end.getMonth() === start.getMonth() ? '' : (end.getMonth() + 1) + '월 ') + end.getDate() + '일');
 
-  var mstones = readMilestones();
-  var weights = readWeights();
-  var heights = readHeights();
-  var diaries = readDiaries();
-  var todayStr = toDateValue();
-  var dows = t('weekday_short');
-  var anything = false;
-  var rows = [];
-  for (var i = 0; i < 7; i++){
-    var d = new Date(start); d.setDate(start.getDate() + i);
-    var ds = toDateValue(d);
-    var lines = [];
-    schedulesOnDay(ds).forEach(function(s){
-      /* a stay of n days announces which day this is: 1/3, 2/3 … */
-      var n = schedNights(s);
-      lines.push('<span class="gweek-evt"><i class="evd evd-' + s.color + '"></i>' +
-        (s.time && ds === s.date ? '<span class="tm">' + esc(slotTime(s)) + '</span>' : '') +
-        '<span class="tx">' + esc(schedShownText(s)) + '</span>' +
-        (n > 1 ? '<span class="nth">' + schedDayIndex(s, ds) + '/' + n + '</span>' : '') +
-      '</span>');
-    });
-    mstones.filter(function(m){ return m.date === ds; }).forEach(function(m){
-      lines.push('<span class="gweek-evt">' + growthIconHtml('m') + '<span class="tx">' + esc(m.text) + '</span></span>');
-    });
-    var subs = [];
-    var w = weights.filter(function(x){ return x.date === ds; })[0];
-    var h = heights.filter(function(x){ return x.date === ds; })[0];
-    if (w) subs.push(growthIconHtml('w') + esc(fmtDec(w.kg)) + 'kg');
-    if (h) subs.push(growthIconHtml('h') + esc(fmtDec(h.cm)) + 'cm');
-    if (diaries.some(function(x){ return x.date === ds; })) subs.push(growthIconHtml('d'));
-    if (subs.length) lines.push('<span class="gweek-sub">' + subs.join('<span aria-hidden="true">·</span>') + '</span>');
-    if (lines.length) anything = true;
-    rows.push('<button type="button" class="gweek-day' + (ds === todayStr ? ' today' : '') +
-      (lines.length ? '' : ' dim') + '" data-gday="' + ds + '">' +
-      '<span class="gweek-date"><b>' + d.getDate() + '</b><span>' + esc(dows[d.getDay()]) + '</span></span>' +
-      '<span class="gweek-body">' + (lines.join('') || '<span class="gweek-empty">·</span>') + '</span>' +
-    '</button>');
-  }
-  weekEl.innerHTML = rows.join('') +
-    (anything ? '' : '<div class="empty-note" style="padding:8px 0 2px;font-size:var(--fs-caption)">' + esc(t('gWeekEmpty')) + '</div>');
-  $$('[data-gday]', weekEl).forEach(function(btn){
-    btn.addEventListener('click', function(){
-      state.gDate = btn.dataset.gday;
-      openGrowthDay();
-    });
-  });
-}
 /* ============ 모아보기 ============
    발달 기록과 육아일기는 같은 것의 두 얼굴이다 — 오늘 아기가 무엇을 했는지.
    캘린더는 그것을 날짜 칸 안의 점으로 만들고, 하루를 열어야 읽힌다.
@@ -21002,20 +20927,6 @@ function wireEvents(){
     var sEl = document.getElementById('gday-sched-start');
     var eEl = document.getElementById('gday-sched-end');
     if (!eEl.value || eEl.value < sEl.value) eEl.value = sEl.value;
-  });
-  // month ⇄ week on the growth calendar
-  $$('#gcal-sub button').forEach(function(b){
-    b.addEventListener('click', function(){
-      if(b.dataset.gcv==='week'&&state.gDate&&state.gDate.slice(0,7)===gMonthKey()){
-        var dd=new Date(state.gDate+'T12:00:00');dd.setDate(dd.getDate()-dd.getDay());state.gWeek=toDateValue(dd);
-      }
-      if(b.dataset.gcv==='month'&&state.gCalView==='week'&&state.gWeek){
-        var midWeek=new Date(state.gWeek+'T12:00:00');midWeek.setDate(midWeek.getDate()+3);
-        state.gMonth=toDateValue(midWeek).slice(0,7);
-      }
-      state.gCalView = b.dataset.gcv;
-      renderGrowth();
-    });
   });
   // a schedule typed on the day page — translated in the background so the
   // nanny reads it in her own words
