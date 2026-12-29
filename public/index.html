@@ -9012,7 +9012,7 @@ function nextMealSlot(entries, nowMs){
     }
   }
   if (!step) return { type:'feed', time:morning.getTime() };
-  if (step === 5) return { type:'feed', time:lastTime + 240 * 60000, final:true };
+  if (step === 5) return { type:'feed', time:lastTime + 210 * 60000, final:true };
   return { type:sequence[step], time:lastTime + mealGap };
 }
 function mealCell(entries, nowMs){
