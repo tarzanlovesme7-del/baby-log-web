@@ -4356,6 +4356,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-root .pk section{font-size:14px}
 #pk-root .pk summary small{flex-shrink:0}
 #pk-root .pk article span{font-weight:450}
+#pk-root .pk-item-note{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 #pk-root .pk-empty{color:var(--muted);font-size:13px;padding-top:10px;display:block}
 
 
@@ -9065,6 +9066,10 @@ function goTrip(){
 function slotTime(s){return (s.time||'')+(s.time&&s.until?'–'+s.until:'');}
 var pkPending=new Map();
 function pkText(ko,vi){return state.lang==='vi'?vi:ko;}
+function pkItemNote(r){
+  var note=r.note&&pkLabel(r.note);
+  return note?'<small class="pk-item-note">'+esc(note)+'</small>':'';
+}
 function pkLabel(row){return row[state.lang]||row.ko||row.vi;}
 function pkDone(row){return pkPending.has(row.id)?pkPending.get(row.id):row.done;}
 function pkCount(items){return items.filter(pkDone).length+' / '+items.length;}
@@ -9173,7 +9178,7 @@ function renderPacking(){
       var complete=g.items.length&&g.items.every(pkDone);
       return '<section'+groupAttr+'>'+heading+(hide&&complete?'<span class="pk-empty">'+pkText('모두 완료했어요','Đã hoàn thành tất cả')+'</span>':'')+g.items.filter(function(r){return !hide||!pkDone(r);}).map(function(r){
         var name=esc(pkLabel(r));
-        return '<article><label><input type="checkbox" data-pkid="'+esc(r.id)+'"'+(pkDone(r)?' checked':'')+'><span>'+name+'</span></label>'+
+        return '<article><label><input type="checkbox" data-pkid="'+esc(r.id)+'"'+(pkDone(r)?' checked':'')+'><span>'+name+pkItemNote(r)+'</span></label>'+
           '<button type="button" data-editpk="'+esc(r.id)+'" aria-label="'+pkText('수정','Sửa')+' '+name+'">'+pencil+'</button></article>';
       }).join('')+'<footer><button type="button" data-new>＋ '+pkText('항목 추가','Thêm mục')+'</button>'+(custom?'<button type="button" data-list-edit>'+pkText('목록 수정','Sửa danh sách')+'</button>':'')+'</footer></section>';
     }).join('')+'</details>';
