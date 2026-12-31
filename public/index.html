@@ -745,13 +745,8 @@
      눌린 느낌만 손으로 준다 — 누르면 기록이 아니라 사진이 열린다. */
   .e-pic[data-epic]{ cursor:zoom-in; }
   .e-pic[data-epic]:active{ opacity:.72; }
-  /* 타임라인 줄에 붙는 "밤에 3번 깸" */
-  .e-wake-chip{
-    display:inline-block; margin-top:4px;
-    font-size:var(--fs-micro); font-weight:var(--fw-strong);
-    color:var(--c-sleep); background:var(--sl-bg);
-    border-radius:var(--radius-pill); padding:2px 8px;
-  }
+  .e-sleep-meta{margin-top:2px;font-size:var(--fs-micro);font-weight:400;color:var(--muted-2);line-height:1.4}
+  .e-sleep-meta span{display:inline-block;max-width:100%}
   /* 보충 수유 칸. 처음엔 점선으로 그렸는데 9px짜리 원의 점선은 그냥 지저분한
      원으로 보인다 — 이 크기에서 테두리 모양으로 뜻을 전달할 수는 없다.
      대신 세로 구분선 뒤로 한 칸 떼어놓는다. "반드시 넷, 그리고 하나 더"가
@@ -6045,6 +6040,7 @@ ko: {
   heightLedeTpl:"지금 <b>{cm}cm</b> · 태어나서 +{gain}cm",
   termAvgNap:"평균 낮잠", termAvgNight:"평균 밤잠",
   termFeedTitle:"수유텀", termFeedCaption:"칩은 이전 수유부터 걸린 시간",
+  logWakeGap:"이전 깨시 {n}", logBriefWakes:"중간에 {n}번 깸",
   termSleepTitle:"잠텀 · 깨시", termSleepCaption:"칩은 깨어 있던 시간",
   termAvgFeed:"평균 수유텀", termAvgWake:"평균 깨시", termAvgDay:"평균", termRangeTpl:"최근 {d}일",
   reply:"답글", replyPh:"답글 입력…", replySend:"보내기", retranslate:"재번역",
@@ -6377,6 +6373,7 @@ vi: {
   heightLedeTpl:"Hiện tại <b>{cm}cm</b> · tăng {gain}cm từ khi sinh",
   termAvgNap:"Ngủ ngày TB", termAvgNight:"Ngủ đêm TB",
   termFeedTitle:"Khoảng cách cữ bú", termFeedCaption:"Nhãn là thời gian từ cữ bú trước",
+  logWakeGap:"Trước đó thức {n}", logBriefWakes:"Thức giấc {n} lần",
   termSleepTitle:"Thời gian bé thức", termSleepCaption:"Nhãn là thời gian bé thức giữa hai giấc",
   termAvgFeed:"Cữ bú trung bình", termAvgWake:"Thức trung bình", termAvgDay:"TB", termRangeTpl:"{d} ngày qua",
   reply:"Trả lời", replyPh:"Nhập trả lời…", replySend:"Gửi", retranslate:"Dịch lại",
@@ -10387,6 +10384,27 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDay
 function newestEntriesFirst(a,b){
   return (new Date(b.start).getTime() || 0) - (new Date(a.start).getTime() || 0);
 }
+function timelineWakeGaps(entries){
+  var gaps = Object.create(null), previous = null;
+  // The timeline is newest first. Use the full history before filtering days.
+  for (var i=entries.length-1; i>=0; i--){
+    var e = entries[i];
+    if (e.type !== 'sleep') continue;
+    if (previous && previous.end){
+      var end = Date.parse(previous.end), gap = Date.parse(e.start) - end;
+      if (end > Date.parse(previous.start) && Math.round(gap/60000)>0) gaps[e.id] = gap;
+    }
+    previous = e;
+  }
+  return gaps;
+}
+function timelineSleepMeta(e, gap){
+  if (e.type !== 'sleep') return '';
+  var parts = [], count = wakesOf(e).length;
+  if (gap) parts.push(t('logWakeGap').replace('{n}',fmtDur(gap)));
+  if (count) parts.push(t('logBriefWakes').replace('{n}',String(count)));
+  return parts.length ? '<div class="e-sleep-meta">'+parts.map(function(p){return '<span>'+esc(p)+'</span>';}).join(' · ')+'</div>' : '';
+}
 function renderTimeline(){
   var container = document.getElementById('timeline');
   _surfaceRgb = null;   /* the theme may have changed since the last render */
@@ -10429,13 +10447,14 @@ function renderTimeline(){
   if (more) more.hidden = shownAll;
 
   var html = '';
+  var wakeGaps = timelineWakeGaps(entries);
   var todayKey = dayKey(nowIso);
   order.forEach(function(k){
     var day = agg[k];
     var dayEntries = day.entries.slice().sort(function(x,y){ return new Date(y.start)-new Date(x.start); });
     html += '<div class="day-group">';
     html += dayHeadHtml(day, todayKey);
-    dayEntries.forEach(function(e){ html += entryRowHtml(e, !!(day.cont && day.cont[e.id])); });
+    dayEntries.forEach(function(e){ html += entryRowHtml(e, !!(day.cont && day.cont[e.id]), wakeGaps[e.id]); });
     html += '</div>';
   });
   /* 그대로면 다시 그리지 않는다 — 빠른 기록 칸과 같은 이유다. 답이 올 때마다
@@ -10583,7 +10602,7 @@ function colorAttr(colorCss){
   var c = typeTextColor(colorCss);
   return c ? ' style="color:' + c + '"' : '';
 }
-function entryRowHtml(e, isCont){
+function entryRowHtml(e, isCont, wakeGap){
   var meta = typeMeta(e.type);
   if (!meta) return '';
   var title = meta.label;
@@ -10649,9 +10668,7 @@ function entryRowHtml(e, isCont){
   var noteHtml = entryNoteHtml(e, accent);
   /* 밤에 몇 번 깼는지는 줄을 열어보지 않아도 보여야 한다 — 아침에 훑는
      사람에게는 그게 그 밤에 대한 요약이다 */
-  var wakeChip = (e.type === 'sleep' && wakesOf(e).length)
-    ? '<div class="e-wake-chip">' + esc(sleepWakeCount(e)) + '</div>'
-    : '';
+  var sleepMeta = timelineSleepMeta(e, wakeGap);
   /* 사진이 붙은 기록은 줄에서도 사진이 보여야 한다 — 안 그러면 사진을
      남겼는지 알 방법이 들어가 보는 것뿐이다. 줄 전체가 <button>이라
      섬네일은 버튼이 아니라 span 이고(버튼 안의 버튼은 안 된다), 어느
@@ -10698,8 +10715,8 @@ function entryRowHtml(e, isCont){
         '<div class="e-title-line"><span class="e-title" style="color:'+esc(recordTextInk(accent))+'">'+esc(title)+'</span>' +
         (subParts.length ? '<span class="e-sub">'+esc(subParts.join(' · '))+'</span>' : '') + '</div>' +
       '</div>' +
-      ((mealHtml || wakeChip || noteHtml || picHtml || rxHtml)
-        ? '<div class="e-under">' + mealHtml + wakeChip + noteHtml + picHtml + rxHtml + '</div>' : '') +
+      ((mealHtml || sleepMeta || noteHtml || picHtml || rxHtml)
+        ? '<div class="e-under">' + mealHtml + sleepMeta + noteHtml + picHtml + rxHtml + '</div>' : '') +
       '</div>' +
     '</button>' +
   '</div>';
