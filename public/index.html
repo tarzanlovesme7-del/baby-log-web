@@ -3962,8 +3962,6 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #pay-records summary::after,#pay-period #pay-bydays::after{content:'›';font-size:18px}
 #pay-records[open] summary::after{transform:rotate(90deg)}
 #pay-records summary{margin:0 var(--bleed);width:calc(100% + 2 * var(--pad))}
-#pay-records .leave-box{border:0;border-radius:0;padding:4px 0 14px}
-#pay-records .leave-box .n b{font-size:var(--display-size)}
 #pay-outstanding .pay-warn{margin:0 var(--bleed);border-radius:0;padding:12px var(--pad)}
 #pay-settle-foot{border-top:0;margin:0;padding:16px 0}
 #pay-cal-card{padding:0}
@@ -5008,7 +5006,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div id="pay-outstanding"></div>
       <details id="pay-records">
         <summary data-i18n="payRecords"></summary>
-        <div id="pay-leave-year"></div>
         <div id="pay-history"></div>
       </details>
       <!-- 한 기간에 한 번 누르는 버튼 — 바닥으로 -->
@@ -5999,7 +5996,6 @@ ko: {
   leaveDaysTpl:"연차 {n}일", leaveLeftTpl:"남은 연차 {n}일",
   leaveLeftOfTpl:"남은 연차 {left}일 중 {n}일",
   leaveOverWarn:"남은 연차가 없어요 — 초과분이에요",
-  leaveYearTitle:"올해 연차",
   leaveWaitingTpl:"승인 기다리는 것 {n}일",
   leaveResetHint:"12월 31일에 다시 채워져요 (이월 없음)",
   leaveDaysLabel:"연차 일수", leavePayLabel:"연차 하루 금액", dayUnitShort:"일",
@@ -6010,7 +6006,7 @@ ko: {
   payThisPeriod:"이번 기간", payNotStampedYet:"아직 도장 안 찍었어요",
   payStampShortTpl:"{t} 출근",
   payCalcWork:"근무 급여", payCalcWorkTpl:"{n}일 × {w} ₫", payNoneYet:"아직 없어요",
-  payNoneThisPeriod:"이 기간엔 없어요", payRecords:"연차 현황 · 지난 급여", paySoFar:"이번 기간 누적 급여", payProgTpl:"출근 {a}일 / 총 {b}일",
+  payNoneThisPeriod:"이 기간엔 없어요", payRecords:"지난 급여", paySoFar:"이번 기간 누적 급여", payProgTpl:"출근 {a}일 / 총 {b}일",
   leaveUsedShortTpl:"{total}일 중 {n}일 썼어요", leaveLeftWord:"남음",
   payUnpaidBandTpl:"아직 안 드린 게 {n}건 있어요",
   payUnpaidBandSubTpl:"합쳐서 {sum} · 가장 오래된 건이 {n}일 지났어요",
@@ -6333,7 +6329,6 @@ vi: {
   leaveDaysTpl:"{n} ngày phép", leaveLeftTpl:"Còn {n} ngày phép",
   leaveLeftOfTpl:"{n} ngày trong {left} ngày còn lại",
   leaveOverWarn:"Đã hết ngày phép — vượt quá",
-  leaveYearTitle:"Ngày phép năm nay",
   leaveWaitingTpl:"Đang chờ duyệt {n} ngày",
   leaveResetHint:"Làm mới ngày 31/12 (không cộng dồn)",
   leaveDaysLabel:"Số ngày phép", leavePayLabel:"Tiền một ngày phép", dayUnitShort:"ngày",
@@ -6343,7 +6338,7 @@ vi: {
   payThisPeriod:"Kỳ này", payNotStampedYet:"Chưa điểm danh",
   payStampShortTpl:"Điểm danh {t}",
   payCalcWork:"Ngày công", payCalcWorkTpl:"{n} ngày × {w} ₫", payNoneYet:"Chưa có",
-  payNoneThisPeriod:"Kỳ này không có", payRecords:"Ngày phép và lương các kỳ trước", paySoFar:"Lương tích lũy kỳ này", payProgTpl:"Đi làm {a} / {b} ngày",
+  payNoneThisPeriod:"Kỳ này không có", payRecords:"Lương các kỳ trước", paySoFar:"Lương tích lũy kỳ này", payProgTpl:"Đi làm {a} / {b} ngày",
   leaveUsedShortTpl:"Đã dùng {n}/{total} ngày", leaveLeftWord:"Còn lại",
   payUnpaidBandTpl:"Còn {n} kỳ chưa trả",
   payUnpaidBandSubTpl:"Tổng {sum} · kỳ cũ nhất trễ {n} ngày",
@@ -13407,7 +13402,7 @@ function renderPay(){
      (2026-11-02). 치우고 나간다. */
   if (!canSeePayTab()){
     ['pay-today','pay-approvals','pay-mine','pay-day','pay-glance',
-     'pay-period','pay-leave-year','pay-history','pay-outstanding','pay-settle-foot'].forEach(function(id){
+     'pay-period','pay-history','pay-outstanding','pay-settle-foot'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.innerHTML = '';
     });
@@ -13431,7 +13426,6 @@ function renderPay(){
   renderPayToday();
   renderPayApprovals();
   renderPayMine();
-  renderPayLeaveYear();
   renderPayGlance();
   renderPayCalendar();
   renderPayDay();
@@ -13704,23 +13698,6 @@ function renderPayApprovals(){
     apiMutate('deleteLeave', { id: b.dataset.noLeave }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
   $$('[data-no-ot]', box).forEach(function(b){ b.addEventListener('click', function(){
     apiMutate('deleteOt', { id: b.dataset.noOt }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
-}
-/* 올해 연차 한 장. 왜 그 숫자인지(합의한 일수)를 같이 적는다. */
-function renderPayLeaveYear(){
-  var box = document.getElementById('pay-leave-year');
-  if (!box) return;
-  var st = leaveStat(toDateValue());
-  /* 남은 연차가 초록 큰 글씨로 금액보다 세게 나와 있었다. 숫자 블록으로
-     내리고, 쓴 날은 점으로 — 몇 개 남았는지가 세어보지 않아도 보이게. */
-  var dots = '';
-  for (var i = 0; i < st.total; i++) dots += '<i' + (i < st.used ? ' class="used"' : '') + '></i>';
-  box.innerHTML = '<div class="sec-h">' + esc(t('leaveYearTitle')) +
-      '<span class="r">' + esc(st.waiting
-        ? t('leaveWaitingTpl').replace('{n}', st.waiting) : t('leaveResetHint')) + '</span></div>' +
-    '<div class="leave-box"><div class="t">' +
-      '<b>' + esc(t('leaveUsedShortTpl').replace('{total}', st.total).replace('{n}', st.used)) + '</b>' +
-      '<div class="leave-dots">' + dots + '</div></div>' +
-    '<div class="n"><b>' + st.left + '</b><span>' + esc(t('leaveLeftWord')) + '</span></div></div>';
 }
 /* 내니 폰의 "엄마 승인 기다리는 중". 엄마 폰에는 승인할 것 카드가 이미 있다. */
 function renderPayMine(){
