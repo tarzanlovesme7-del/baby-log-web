@@ -5003,6 +5003,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <!-- 얼마인지가 먼저. 내니는 이걸 보러 들어오고, 엄마는 이걸 보고 보낸다.
            제목·연차·지난 급여는 전부 이 안에서 그려진다 — 카드와 회색 띠로
            나누던 것을 흰 종이 한 장에 올렸다(개편안). -->
+      <button type="button" hidden id="pay-memo-status" style="width:100%;padding:10px;background:transparent;color:var(--muted);font-size:var(--fs-small);border:0;opacity:1"></button>
       <div id="pay-period"></div>
       <div id="pay-outstanding"></div>
       <details id="pay-records">
@@ -13321,35 +13322,63 @@ function payMonthKey(){ return state.payMonth || paySelectedDate().slice(0, 7); 
 var paydayMemoTried = {};
 function paydayMemoKey(pr){ return 'payday_' + pr.from + '_' + pr.to; }
 function maybePostPaydayMemo(){
-  if (!appBooted) return;
-  var today = toDateValue();
-  var cur = periodOf(today);
+  var box = document.getElementById('pay-memo-status');
+  box.hidden = true;
+  if (!appBooted || !state.author) return;
+  var today = toDateValue(), cur = periodOf(today);
   var pr = today >= cur.payday ? cur : prevPeriod(cur);
-  if (pr.to < payroll().startDate) return;
-  if (today < pr.payday) return;
+  if (pr.to < payroll().startDate || today < pr.payday) return;
   var key = paydayMemoKey(pr);
-  if (paydayMemoTried[key]) return;
-  /* 이미 올라와 있으면 그만 — 서버 중복 방지와 별개로, 지운 뒤 다시 올리는 것도 막는다 */
-  if ((appState.memos || []).some(function(m){ return m.paydayKey === key; })) { paydayMemoTried[key] = true; return; }
-  var tot = periodTotals(pr.from, pr.to);
-  if (!tot.days && !tot.otMin) return;
-  paydayMemoTried[key] = true;
-  function line(lang){
-    var d = function(x){ return Number(x.slice(5,7)) + (lang === 'vi' ? '/' : '월 ') + Number(x.slice(8,10)) + (lang === 'vi' ? '' : '일'); };
-    var tpl = I18N[lang][tot.otMin ? 'paydayMemoTpl' : 'paydayMemoNoOt'];
-    var sep = lang === 'vi' ? '.' : ',';
-    var money = String(tot.amount).replace(/\B(?=(\d{3})+(?!\d))/g, sep) + ' ₫';
-    var h = Math.floor(tot.otMin / 60), mm = tot.otMin % 60;
-    var dur = !h ? I18N[lang].minOnlyTpl.replace('{m}', mm)
-      : (!mm ? I18N[lang].hourOnlyTpl.replace('{h}', h)
-             : I18N[lang].hourMinTpl.replace('{h}', h).replace('{m}', mm));
-    return tpl.replace('{payday}', d(pr.payday)).replace('{from}', d(pr.from)).replace('{to}', d(pr.to))
-      .replace('{days}', tot.days).replace('{ot}', dur).replace('{amount}', money);
+  function hasMemo(data){
+    return (data.memos || []).some(function(m){ return m.paydayKey === key; });
   }
-  apiMutate('addMemo', { text: line('ko'), lang: 'ko', translation: line('vi'),
-                         author: '지오로그', paydayKey: key, mid: key })
-    .then(function(){ renderMemoList(); updateMemoPreview(); })
-    .catch(function(){ paydayMemoTried[key] = false; });
+  function status(mode){
+    if (box.dataset.period !== key) return;
+    var vi = state.lang === 'vi';
+    box.hidden = mode === 'done' && today !== pr.payday;
+    box.disabled = mode !== 'error';
+    box.textContent = mode === 'done' ? (vi ? 'Đã đăng ghi chú lương' : '정산 메모 등록 완료')
+      : mode === 'error' ? (vi ? 'Chưa xác nhận được ghi chú lương · Thử lại' : '정산 메모 등록 미확인 · 다시 시도')
+      : (vi ? 'Đang kiểm tra ghi chú lương…' : '정산 메모 확인 중…');
+    box.onclick = function(){ delete paydayMemoTried[key]; renderPay(); };
+  }
+  box.dataset.period = key;
+  if (outbox.some(function(w){ return w.mid === key; })) return status('pending');
+  if (hasMemo(appState)) return status('done');
+  if (paydayMemoTried[key]) return status(paydayMemoTried[key]);
+  var local = periodTotals(pr.from,pr.to);
+  if (today !== pr.payday && !local.days && !local.otMin && !local.leaveDays) return;
+  paydayMemoTried[key] = 'pending';
+  status('pending');
+  withTimeout(apiGetState(),15000).then(function(json){
+    if (hasMemo(json.data) || hasMemo(appState)) return;
+    var tot = periodTotals(pr.from, pr.to);
+    if (!tot.days && !tot.otMin && !tot.leaveDays) { delete paydayMemoTried[key]; box.hidden=true; return; }
+    function line(lang){
+      var d = function(x){ var m=Number(x.slice(5,7)), day=Number(x.slice(8,10)); return lang === 'vi' ? day+'/'+m : m+'월 '+day+'일'; };
+      var tpl = I18N[lang][tot.otMin ? 'paydayMemoTpl' : 'paydayMemoNoOt'];
+      var sep = lang === 'vi' ? '.' : ',';
+      var money = String(tot.amount).replace(/\B(?=(\d{3})+(?!\d))/g, sep) + ' ₫';
+      var h = Math.floor(tot.otMin / 60), mm = tot.otMin % 60;
+      var dur = !h ? I18N[lang].minOnlyTpl.replace('{m}', mm)
+        : (!mm ? I18N[lang].hourOnlyTpl.replace('{h}', h)
+               : I18N[lang].hourMinTpl.replace('{h}', h).replace('{m}', mm));
+      return tpl.replace('{payday}', d(pr.payday)).replace('{from}', d(pr.from)).replace('{to}', d(pr.to))
+        .replace('{days}', tot.days).replace('{ot}', dur).replace('{amount}', money);
+    }
+  
+    return apiMutate('addMemo', { text: line('ko'), lang: 'ko', translation: line('vi'),
+      author: '지오로그', paydayKey: key, mid: key });
+  }).then(function(){
+    if (!paydayMemoTried[key]) return;
+    if (!hasMemo(appState)) throw new Error('Missing payday memo');
+    delete paydayMemoTried[key];
+    status('done');
+    renderMemoList(); updateMemoPreview();
+  }).catch(function(){
+    paydayMemoTried[key] = 'error';
+    status('error');
+  });
 }
 
 /* 11월 한 달은 업체를 통해 오신 다른 분이 출근한다. 그동안 **돈이 적힌
