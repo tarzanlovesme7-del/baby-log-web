@@ -13316,11 +13316,8 @@ function payStarted(ds){ return ds >= payroll().startDate; }
 function paySelectedDate(){ return state.payDate || toDateValue(); }
 function payMonthKey(){ return state.payMonth || paySelectedDate().slice(0, 7); }
 
-/* ---- 지급일 메모. 지급일이 지나면 그 기간 요약이 메모로 한 번 올라온다.
-   세 대의 폰이 동시에 올리려 해도 mid가 같아서 서버가 한 번만 반영한다. ---- */
-/* 급여 메모가 나가는 시각(그 지역 시간). 내니 퇴근 시각과 같다 —
-   그 시각까지의 출근이 다 들어온 상태에서 한 번만 나간다. */
-var PAYDAY_MEMO_HOUR = 17;
+/* 지급일 당일에는 정산 화면에서 시각 제한 없이 게시한다.
+   같은 기간은 모든 기기에서 같은 mid로 한 번만 등록한다. */
 var paydayMemoTried = {};
 function paydayMemoKey(pr){ return 'payday_' + pr.from + '_' + pr.to; }
 function maybePostPaydayMemo(){
@@ -13330,12 +13327,6 @@ function maybePostPaydayMemo(){
   var pr = today >= cur.payday ? cur : prevPeriod(cur);
   if (pr.to < payroll().startDate) return;
   if (today < pr.payday) return;
-  /* 지급일 당일에는 오후 5시가 지나야 올린다. 아침에 올리면 그날 출근이
-     아직 안 찍혀 있어서 하루가 통째로 빠진 금액이 나간다 — 2026-09-30에
-     실제로 그랬다(근무 12일로 나갔고 실제는 13일). 퇴근 시각이 17:00이라
-     그때면 그날 것이 다 들어와 있다. 지급일이 지난 뒤에 처음 열었다면
-     기다릴 이유가 없으니 바로 올린다. */
-  if (today === pr.payday && new Date().getHours() < PAYDAY_MEMO_HOUR) return;
   var key = paydayMemoKey(pr);
   if (paydayMemoTried[key]) return;
   /* 이미 올라와 있으면 그만 — 서버 중복 방지와 별개로, 지운 뒤 다시 올리는 것도 막는다 */
@@ -13382,7 +13373,6 @@ function canSeeSettle(){
 
 /* ---- 렌더 ---- */
 function renderPay(){
-  maybePostPaydayMemo();
   /* 탭이 가려진 동안에는 **그리지도 않는다**. 숨긴 칸에 금액이 적힌 마크업이
      남아 있으면, 그 칸을 다시 여는 길이 하나라도 생기는 순간 새어 나온다
      (2026-11-02). 치우고 나간다. */
@@ -13397,6 +13387,7 @@ function renderPay(){
   }
   var maySettle = canSeeSettle();
   var pv = (state.paySub === 'settle' && maySettle) ? 'settle' : 'stamp';
+  if (state.tab === 'pay' && pv === 'settle') maybePostPaydayMemo();
   $$('#pay-tabs button').forEach(function(b){
     b.hidden = (b.dataset.pv === 'settle') && !maySettle;
     b.setAttribute('aria-pressed', String(b.dataset.pv === pv));
