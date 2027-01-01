@@ -11917,7 +11917,7 @@ function renderGrowthCalendar(){
       var limit=dayItems.length>3&&dayItems.every(function(ev){return /지오.*(진료|검사)/.test(ev.text);})?1:3;
       chip=dayItems.slice(0,limit).map(function(ev){
         var pair=shorts[ev.text];
-        if(/^대한항공 KE470 /.test(ev.text))pair=['가족 입국','Cả nhà đến Hàn'];
+        if(/^대한항공 KE(?:470|472) /.test(ev.text))pair=['가족 입국','Cả nhà đến Hàn'];
         if(/^대한항공 KE475 /.test(ev.text))pair=['가족 귀국','Cả nhà về VN'];
         var label=pair?pair[vi?1:0]:schedShownText(ev);
         return '<span class="day-chip evc-'+esc(ev.color)+'">'+'<span>'+esc(label)+'</span>'+'</span>';
