@@ -679,7 +679,6 @@
   /* 밤잠 중에는 대시보드 바로 아래에 두 동작만 놓는다. */
   .announce-row.sleep-row{ flex-direction:column; align-items:stretch; gap:12px;
     padding:0 16px 14px; background:var(--surface); }
-  #stamp-row:not([hidden]) + .sleep-row,
   #stool-notice:not([hidden]) + .announce-stack .sleep-row{ padding-top:14px; }
   .sleep-row .sl-sub{ font-size:12px; text-align:center; color:var(--muted);
     font-variant-numeric:tabular-nums; }
@@ -4447,6 +4446,12 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
   <!-- ============ TAB: RECORD ============ -->
   <section class="panel" id="tab-record" data-tab-panel>
+    <div class="announce-row stamp-row" id="stamp-row" hidden>
+      <svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>
+      <div class="a-body"><span id="stamp-row-text"></span><time id="stamp-row-time"></time></div>
+      <button type="button" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
+    </div>
+
     <button id="trip-link" type="button" hidden aria-controls="gcal-grid"><i aria-hidden="true">🇰🇷</i><span></span><small></small><b aria-hidden="true">›</b></button>
 
     <button type="button" class="announce-row" id="memo-open-btn" hidden>
@@ -4465,11 +4470,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <div class="dash4" id="dash4"></div>
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
-      <div class="announce-row stamp-row" id="stamp-row" hidden>
-        <svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>
-        <div class="a-body"><span id="stamp-row-text"></span><time id="stamp-row-time"></time></div>
-        <button type="button" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
-      </div>
+
 
       <div class="announce-row sleep-row" id="sleep-row" role="group" hidden>
         <div class="sl-sub" id="sl-sub" hidden><strong></strong><span></span></div>
