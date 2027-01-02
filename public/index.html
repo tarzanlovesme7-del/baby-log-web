@@ -675,10 +675,10 @@
   #stamp-row time{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
   #stamp-row-btn{flex:none;border:0;border-radius:999px;background:var(--butter);color:#503a11;font:inherit;font-size:14px;font-weight:700;line-height:20px;min-height:40px;padding:9px 16px}
   #stamp-row-btn:active{filter:brightness(.95)}
-  #stamp-row[data-mode="done"],#stamp-row[data-mode="waiting"]{padding-block:9px}
-  #stamp-row:not([data-mode="ready"]) .a-body{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
-  #stamp-row:not([data-mode="ready"]) time{font-weight:650;font-size:14px}
-  #stamp-row[data-mode="done"] .stamp-ico{color:var(--fg);width:18px;height:18px}
+
+
+
+
 
   /* 밤잠 중에는 대시보드 바로 아래에 두 동작만 놓는다. */
   .announce-row.sleep-row{ flex-direction:column; align-items:stretch; gap:12px;
@@ -4448,7 +4448,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
       <div class="announce-row stamp-row" id="stamp-row" hidden>
-        <svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path id="stamp-mark" d="M12 6v6l4 2"/></svg>
+        <svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>
         <div class="a-body"><span id="stamp-row-text"></span><time id="stamp-row-time"></time></div>
         <button type="button" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
       </div>
@@ -9842,37 +9842,27 @@ function saveWakeAdd(){
       toast(err.message);
     });
 }
-/* The nanny can stamp from 06:00 until 08:00 local time. Keep a receipt until midnight. */
+/* Check-in is visible on the record tab only before stamping, 06:00–07:59 local time. */
 function renderStampRow(){
   var box=document.getElementById('stamp-row');if(!box)return;
-  var now=new Date(),today=toDateValue();
-  if(!isStampUser()||!payStarted(today)||leaveOn(today)){
-    box.hidden=true;syncAnnounceStack();return;
-  }
-  var shift=shiftOn(today);
-  var queued=outbox.some(function(w){return w.type==='stampIn'&&w.payload&&w.payload.date===today;});
-  var busy=queued||!!(shift&&String(shift.id).indexOf('tmp_sh_')===0);
-  var mode=busy||shift&&shift.status==='pending'?'waiting':shift?'done':'ready';
-  box.hidden=mode==='ready'&&(now.getHours()<6||now.getHours()>=8);
+  var hour=new Date().getHours(),today=toDateValue();
+  box.hidden=!isStampUser()||hour<6||hour>=8||!payStarted(today)||!!shiftOn(today)||!!leaveOn(today)||
+    outbox.some(function(w){return w.type==='stampIn'&&w.payload&&w.payload.date===today;});
   syncAnnounceStack();
   if(box.hidden)return;
-  var btn=document.getElementById('stamp-row-btn'),time=document.getElementById('stamp-row-time');
-  var label=mode==='ready'?wnText('아직 출근 도장 전이에요','Chưa điểm danh'):mode==='done'?wnText('출근 완료','Đã điểm danh'):busy?t('savingToast'):t('payPending');
-  var value=mode==='ready'?payDateLabel(today):shift&&shift.at?fmtTime(shift.at):'';
-  var key=[mode,label,value,today].join('|');
+  var key=state.lang+'|'+today;
   if(box.dataset.key===key)return;
-  box.dataset.key=key;box.dataset.mode=mode;
-  document.getElementById('stamp-row-text').textContent=label;
-  document.getElementById('stamp-mark').setAttribute('d',mode==='done'?'M7.5 12l3 3 6-6':'M12 6v6l4 2');
-  time.textContent=value;time.hidden=!value;time.dateTime=shift&&shift.at||today;
-  btn.hidden=mode!=='ready';btn.disabled=false;
+  box.dataset.key=key;
+  var btn=document.getElementById('stamp-row-btn'),time=document.getElementById('stamp-row-time');
+  document.getElementById('stamp-row-text').textContent=t('payStampNotYet');
+  time.textContent=payDateLabel(today);time.dateTime=today;
   btn.onclick=function(){
-    if(new Date().getHours()<6||new Date().getHours()>=8){renderStampRow();return;}
-    if(!isStampUser()||btn.disabled||btn.hidden||toDateValue()!==today||shiftOn(today)||leaveOn(today))return;
-    btn.disabled=true;doStamp(today);renderStampRow();
+    renderStampRow();
+    if(box.hidden||toDateValue()!==today)return;
+    doStamp(today);
+    renderStampRow();
   };
 }
-
 /* ================================================================
    RENDER: QUICK ACTIONS (local) — tap = instant record, hold = stopwatch
    ================================================================ */
