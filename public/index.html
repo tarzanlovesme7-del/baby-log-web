@@ -676,10 +676,6 @@
   #stamp-row-btn{flex:none;border:0;border-radius:999px;background:var(--butter);color:#503a11;font:inherit;font-size:14px;font-weight:700;line-height:20px;min-height:40px;padding:9px 16px}
   #stamp-row-btn:active{filter:brightness(.95)}
 
-
-
-
-
   /* 밤잠 중에는 대시보드 바로 아래에 두 동작만 놓는다. */
   .announce-row.sleep-row{ flex-direction:column; align-items:stretch; gap:12px;
     padding:0 16px 14px; background:var(--surface); }
@@ -1839,7 +1835,7 @@
      안에서도 줄마다 간격이 달라 보였다. 블록으로 두고 줄은 저마다의 패딩으로,
      줄이 아닌 것만 아래 여백을 준다. */
   .pay-today > .pay-row:first-child{ margin-bottom:9px; }
-  .pay-today > .pay-stamp-btn + .pay-vi{ margin-top:5px; }
+
   .pay-today > .pay-chip{ display:inline-block; margin-bottom:9px; }
   .pay-row{ display:flex; align-items:center; gap:10px; }
   .pay-row .grow, .pay-line .grow{ flex:1; min-width:0; }
@@ -1875,7 +1871,7 @@
   #tab-pay .t-value.is-quiet, #fp-payperiod .t-value.is-quiet{ color:var(--muted-2); }
   /* 부가 설명·작성자·요일 — t-caption과 같은 값. 기존 호출부가 많아 이름은 둔다 */
   .pay-sub{ font-size:var(--fs-micro); font-weight:var(--fw-body); color:var(--muted-2); }
-  .pay-vi{ font-size:var(--fs-micro); color:var(--muted-2); }
+
   .pay-stamp-btn{ border:0; border-radius:13px; padding:14px; width:100%;
     background:var(--primary); color:var(--primary-fg, #fff);
     font-size:var(--fs-title); font-weight:var(--fw-strong); }
@@ -3023,7 +3019,7 @@
   .htabs,
   .row-item,
   .trash-row,
-  .weight-row,
+
   .gday-row,
   .sched-edit,
   .gdiary-entry,
@@ -4111,6 +4107,28 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #tab-stats .wc-lbl{fill:var(--muted)}
 #tab-stats .stat-grid{margin:0}
 #tab-stats .stat-tile,#tab-stats .weight-row,#tab-stats .poop-day-row{padding:11px 0;min-height:44px;font-size:14px;border:0;box-shadow:none}
+#tab-stats .weight-row{display:grid;grid-template-columns:minmax(62px,1fr) minmax(78px,1fr) minmax(58px,1fr) 36px;gap:6px;margin:0;align-items:center;font-variant-numeric:tabular-nums}
+#tab-stats .weight-row .wr-date{padding-left:4px;color:var(--muted)}
+#tab-stats .weight-row .wr-kg{text-align:right}
+#tab-stats .weight-row .wr-diff{text-align:right;color:var(--muted);font-size:13px}
+#tab-stats .weight-row button{grid-column:4}
+#tab-stats #height-list .weight-row{grid-template-columns:1fr 1fr 1fr}
+#tab-stats .curve-read{display:flex;justify-content:space-between;align-items:center;gap:6px;border-radius:14px;background:var(--band);font-size:13px;font-variant-numeric:tabular-nums}
+#tab-stats .curve-read button{border:none;background:none;color:var(--fg);width:40px;height:40px;font:inherit;font-size:22px}
+#tab-stats .curve-read button:disabled{opacity:.25}
+#tab-stats .curve-read strong{margin-left:10px;font-size:15px}
+#tab-stats .curve-svg{cursor:pointer;touch-action:pan-y}
+#tab-stats #feed-amount{margin:14px 0 8px;background:color-mix(in srgb,var(--sky-pale) 56%,var(--surface))}
+#tab-stats #stat-bars .meter{height:142px}
+#tab-stats #stat-bars button[aria-pressed=true] i,#tab-stats #solid-bars button[aria-pressed=true] i{outline:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 32%, transparent)}
+#tab-stats #feed-stats-wrap .more-metric{display:block;font-size:14px;padding-block:0;border:0}
+#tab-stats #feed-stats-wrap .more-metric summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 0;font-weight:650;cursor:pointer}
+#tab-stats .more-metric summary::-webkit-details-marker{display:none}
+#tab-stats .more-metric summary:after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:6px}
+#tab-stats .more-metric[open] summary:after{transform:rotate(225deg)}
+#tab-stats #feed-stats-wrap .stat-card{padding-bottom:0}
+#tab-stats #feed-stats-wrap{gap:0!important}
+#tab-stats #feed-stats-wrap .more-metric[hidden]{display:none!important}
 #tab-stats .stat-tile .st-val span{font-size:15px!important}
 #tab-stats .stat-note,#tab-stats #feed-pace-lede{margin:6px 0 10px;line-height:1.55;font-size:12px;color:var(--muted)}
 #tab-stats #weekly-feed-card .stat-h{font-size:16px}
@@ -4605,7 +4623,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
       <div id="feed-stats-wrap" hidden style="display:flex;flex-direction:column;gap:18px;">
     <div class="card stat-card">
-      <div id="feed-amount" class="metric-summary"></div><div class="care-band">
+      <div class="care-band">
         <span id="feed-period"></span>
         <div class="seg seg-sm care-switch" id="stats-feed-range">
           <button type="button" data-range="7" aria-pressed="true" data-i18n="range7">7일</button>
@@ -4613,29 +4631,23 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
           <button type="button" data-range="30" aria-pressed="false" data-i18n="range30">30일</button>
         </div>
       </div>
-      <!-- "is he eating enough TODAY?" — today's running total against what
-           he had normally drunk by this same hour over the past week. The
-           daily average can only answer that question at bedtime. -->
+      <div id="feed-amount" class="metric-summary"></div>
       <div class="metric-bars" id="stat-bars"></div><div class="chart-detail" aria-live="polite"></div>
-      <div class="stat-lede" id="feed-pace-lede"></div>
-      <div id="solid-trend" hidden><div class="chart-cap" id="solid-cap"></div><div class="metric-bars" id="solid-bars"></div><div class="chart-detail" aria-live="polite"></div></div>
+      <details class="more-metric" id="solid-trend" hidden>
+        <summary id="solid-cap"></summary>
+        <div class="metric-bars" id="solid-bars"></div><div class="chart-detail" aria-live="polite"></div>
+      </details>
 
-
-
-      <div class="stat-grid" id="stat-tiles"></div>
-      <div class="stat-note" id="stat-tiles-note"></div>
     </div>
     <!-- One bar per week of his life. The daily chart says what happened;
          this says which way it is going as he grows. -->
-    <div class="card stat-card" id="weekly-feed-card">
-      <div class="stat-head">
-        <div class="stat-h" data-i18n="weeklyFeedTitle">주별 수유량</div>
-        <span class="stat-badge" data-i18n="byAgeWeek">생후 주수</span>
-      </div>
+    <details class="card stat-card more-metric" id="weekly-feed-card">
+      <summary data-i18n="weeklyFeedTitle">주별 수유량</summary>
+
       <div class="stat-lede" id="weekly-feed-lede"></div>
       <div class="bars" id="weekly-feed-bars"></div>
       <div class="stat-note" data-i18n="weeklyNote">막대 하나는 그 주의 하루 평균 · 오늘은 진행 중이라 뺐어요</div>
-    </div>
+    </details>
       </div>
     </div>
 
@@ -10705,7 +10717,7 @@ function renderStats(){
 
   /* -------- feed stats: range-toggleable (7/14/30 days) -------- */
   var days = [];
-  for (var i=feedDays-1;i>=0;i--){
+  for (var i=feedDays;i>=1;i--){
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
     days.push(d);
   }
@@ -10717,24 +10729,22 @@ function renderStats(){
     feedTotals.push(a ? a.feedMl : 0);
     feedCounts.push(a ? a.feedCount : 0);
   });
-  document.getElementById('feed-period').textContent = statsDateRange(days[0], now);
-  var todayMl=feedTotals[feedDays-1],bottles=feedCounts[feedDays-1];
-  document.getElementById('feed-amount').innerHTML=metricHero(t('feedToday'),bottles?todayMl:'–',bottles?'ml':'',bottles?t('countTimes').replace('{n}',bottles):t('noRecordYet'));
-
-
-  var doneCounts=feedCounts.slice(0,-1).filter(Boolean), doneDays=doneCounts.length;
-  var doneMl=feedTotals.slice(0,-1).reduce(function(a,b){return a+Number(b);},0);
-  var doneCount=doneCounts.reduce(function(a,b){return a+b;},0);
-  var avgMlPerDay=doneDays?Math.round(doneMl/doneDays):'–';
-  var avgFeedsPerDay=doneDays?fmtDec(doneCount/doneDays,1):'–';
-  var avgPerFeed=doneCount?Math.round(doneMl/doneCount):'–';
-
-  var noteEl = document.getElementById('stat-tiles-note');
-  if(noteEl)noteEl.textContent=metricAvgNote(doneDays);
-  document.getElementById('stat-tiles').innerHTML =
-    statTile(t('avgMlPerDay'), avgMlPerDay+' <small>'+t('ml')+'</small>') +
-    statTile(t('avgPerFeed'), avgPerFeed+' <small>'+t('ml')+'</small>') +
-    statTile(t('avgFeedsPerDay'), avgFeedsPerDay+' <small>'+ (state.lang==='vi'?'lần':'회') +'</small>');
+  document.getElementById('feed-period').textContent=statsDateRange(days[0],days[days.length-1]);
+  var previous=[],current=[];
+  days.forEach(function(d,i){
+    if(feedCounts[i])current.push(feedTotals[i]);
+    var prior=agg[dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-feedDays))];
+    if(prior&&prior.feedCount)previous.push(prior.feedMl);
+  });
+  function mean(a){return a.reduce(function(s,v){return s+Number(v);},0)/a.length;}
+  var compare=t('notEnoughData');
+  if(current.length===feedDays && previous.length===feedDays){
+    var delta=Math.round(mean(current)-mean(previous));
+    compare=wnText('직전 '+feedDays+'일 대비 ','So với '+feedDays+' ngày trước ')+(delta>0?'+':'')+delta+' ml';
+  }else if(current.length){
+    compare=wnText('기록이 있는 '+current.length+'일 평균 · 비교 자료 부족','TB '+current.length+' ngày có ghi chép · Chưa đủ dữ liệu so sánh');
+  }
+  document.getElementById('feed-amount').innerHTML=metricHero(wnText('어제까지 하루 평균 분유량','Lượng sữa trung bình mỗi ngày đến hôm qua'),current.length?Math.round(mean(current)):'–',current.length?'ml':'',compare);
 
   /* -------- sleep stats: fixed at 7 days -------- */
   var sleepDays = [];
@@ -10812,59 +10822,25 @@ function renderStats(){
       : t('wakeStatEmpty');
   }
 
-  /* -------- today's pace: is he behind, or is it just early? --------
-     The daily average can only answer "did he eat enough" at bedtime. This
-     compares what he has drunk SO FAR today against what he had normally
-     drunk by this same hour on the last seven logged days. */
-  var paceEl = document.getElementById('feed-pace-lede');
-  if (paceEl){
-    var cutMin = now.getHours()*60 + now.getMinutes();
-    var soFar = {};
-    entries.forEach(function(e){
-      if (e.type !== 'feed' || !e.amount) return;
-      var d = new Date(e.start);
-      if (isNaN(d) || d.getHours()*60 + d.getMinutes() > cutMin) return;
-      var k = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-      soFar[k] = (soFar[k] || 0) + Number(e.amount);
-    });
-    var todayKey = now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
-    var pastSum = 0, pastDays = 0;
-    for (var pd = 1; pd <= 7; pd++){
-      var dd = new Date(now.getFullYear(), now.getMonth(), now.getDate()-pd);
-      var pk = dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate();
-      /* a day nobody logged is not a day he drank nothing */
-      if (!agg[pk] || !agg[pk].feedCount) continue;
-      pastSum += (soFar[pk] || 0); pastDays++;
-    }
-    /* one or two days is not "평소" */
-    if (pastDays >= 3){
-      paceEl.hidden = false;
-      paceEl.innerHTML = t('feedPaceTpl')
-        .replace('{cur}', '<b>'+(soFar[todayKey] || 0)+t('ml')+'</b>')
-        .replace('{usual}', '<b>'+Math.round(pastSum/pastDays)+t('ml')+'</b>');
-    } else {
-      paceEl.hidden = true;
-      paceEl.innerHTML = '';
-    }
-  }
-
   var solids=[],milk=[];
   days.forEach(function(d,i){
-    var row=agg[dayKey(d)], date=fmtMonthDay(d), label=feedDays===7?t('weekday_short')[d.getDay()]:date;
-    var grams=0, count=0, estimated=false;
+    var row=agg[dayKey(d)], date=state.lang==='vi'?d.getDate()+'/'+(d.getMonth()+1):fmtMonthDay(d), label=date;
+    var grams=0,count=0,estimated=false,snack=null;var recorded=false;
+
     (row?row.entries:[]).forEach(function(e){
       if(e.type!=='wean')return;
       var g=mealGrams(e);if(g==null)return;
-      grams+=g;count++;if(estimatedMeal(e))estimated=true;
+      if(weanMealIdx(e.mealName)===3){snack=(snack||0)+g;return;}
+      recorded=true;grams+=g;if(g>0)count++;if(estimatedMeal(e))estimated=true;
     });
-    milk.push({v:feedCounts[i]?feedTotals[i]:null,text:feedTotals[i],label:label,detail:date+' · '+(feedCounts[i]?feedTotals[i]+' ml · '+t('countTimes').replace('{n}',feedCounts[i]):t('noRecordYet'))});
-    solids.push({v:count?grams:null,text:Math.round(grams),label:label,detail:date+' · '+(count?grams+' g · '+count+wnText('끼',' bữa')+(estimated?wnText(' · 추정량 포함',' · có ước tính'):''):t('noRecordYet'))});
+    milk.push({v:feedCounts[i]?feedTotals[i]:null,text:feedTotals[i],label:label,detail:date+' · '+(feedCounts[i]?wnText('분유 ','Sữa ')+feedTotals[i]+' ml':t('noRecordYet'))});
+    solids.push({v:recorded?grams:null,text:Math.round(grams),label:label,detail:date+' · '+(recorded?wnText('이유식 ','Ăn dặm ')+grams+' g · '+count+wnText('끼',' bữa')+(estimated?wnText(' · 추정량 포함',' · có ước tính'):''):t('noRecordYet'))+(snack!=null?wnText(' · 간식 ',' · Bữa phụ ')+snack+' g':'')});
   });
   metricBars(document.getElementById('stat-bars'),milk,'#f7c64d');
   var hasMeals=solids.some(function(p){return p.v!=null;});
   document.getElementById('solid-trend').hidden=!hasMeals;
   if(hasMeals){
-    document.getElementById('solid-cap').textContent=wnText('이유식 섭취량 (g)','Lượng ăn dặm (g)');
+    document.getElementById('solid-cap').textContent=wnText('이유식 섭취량 · 간식 제외','Lượng ăn dặm · không tính bữa phụ');
     metricBars(document.getElementById('solid-bars'),solids,'#8ac7e9');
   }
 
@@ -11455,39 +11431,66 @@ function fmtKgDiff(d){
 /* one curve for both growth numbers — weight in kg, height in cm. The x
    axis is TIME, not equal slots: a three-week gap looks like a three-week
    gap, which is the honest shape of a growth curve. */
-function growthCurveSvg(list, unit, gridStep){
-  var W = 340, H = 150, padL = 38, padR = 24, padT = 22, padB = 22;
+function growthCurveSvg(list,unit,gridStep,selected){
+  var index=Number.isInteger(selected)&&selected>=0&&selected<list.length?selected:list.length-1;
+  var W=340,H=198,padL=40,padR=28,padT=18,padB=32;
   var first = list[0], last = list[list.length - 1];
   var t0 = new Date(first.date + 'T00:00:00').getTime();
   var t1 = new Date(last.date + 'T00:00:00').getTime();
-  if (t1 <= t0) t1 = t0 + 86400000;
+  var single=t1<=t0;if(single)t1=t0+86400000;
   var vMin = Math.min.apply(null, list.map(function(w){ return w.v; }));
   var vMax = Math.max.apply(null, list.map(function(w){ return w.v; }));
   var span = Math.max(vMax - vMin, gridStep);
-  vMin -= span * 0.10; vMax += span * 0.10;
-  var X = function(w){ return padL + (new Date(w.date + 'T00:00:00').getTime() - t0) / (t1 - t0) * (W - padL - padR); };
+  gridStep=Math.max(gridStep,Math.ceil(span/(5*gridStep))*gridStep);
+  vMin-=span*.10;vMax+=span*.10;
+  var X = function(w){ return single?(padL+W-padR)/2:padL + (new Date(w.date + 'T00:00:00').getTime() - t0) / (t1 - t0) * (W - padL - padR); };
   var Y = function(v){ return padT + (vMax - v) / (vMax - vMin) * (H - padT - padB); };
   var pts = list.map(function(w){ return [X(w), Y(w.v)]; });
   var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
   var area = line + 'L' + pts[pts.length-1][0].toFixed(1) + ' ' + (H - padB) + 'L' + pts[0][0].toFixed(1) + ' ' + (H - padB) + 'Z';
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+  var svg='<svg class="curve-svg" viewBox="0 0 340 198" role="img" aria-label="'+esc(list[index].date+' · '+fmtDec(list[index].v)+' '+unit)+'">';
   for (var g = Math.ceil(vMin / gridStep) * gridStep; g <= vMax; g += gridStep){
     var gy = Y(g);
     svg += '<line class="wc-grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '"/>' +
            '<text class="wc-lbl" x="' + (padL - 5) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + esc(fmtDec(Math.round(g * 10) / 10)) + '</text>';
   }
   svg += '<path class="wc-area" d="' + area + '"/><path class="wc-line" d="' + line + '"/>';
-  pts.forEach(function(p, i){
-    svg += '<circle class="wc-dot' + (i === pts.length - 1 ? ' last' : '') + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.1"/>';
+  var x=pts[index][0],y=pts[index][1];
+  svg+='<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(H-padB)+'" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".55"/>';
+  pts.forEach(function(p,i){
+    if(i!==index)svg+='<circle class="wc-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="2.7"/>';
   });
-  var lp = pts[pts.length - 1];
-  var anchor = lp[0] > W - padR - 34 ? 'end' : 'middle';
-  svg += '<text class="wc-lbl val" x="' + lp[0].toFixed(1) + '" y="' + (lp[1] - 8).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(fmtDec(last.v)) + unit + '</text>';
-  var mmdd = function(d){ return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); };
-  svg += '<text class="wc-lbl" x="' + padL + '" y="' + (H - 6) + '">' + (first.date===last.date?'':mmdd(first.date)) + '</text>' +
-         '<text class="wc-lbl" x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end">' + mmdd(last.date) + '</text>';
-  return svg + '</svg>';
+  svg+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#75bce8" opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#439cca" stroke="var(--surface)" stroke-width="1.6"/>';
+  var ticks=[index];
+  function tick(i){if(ticks.every(function(j){return Math.abs(pts[j][0]-pts[i][0])>=48;}))ticks.push(i);}
+  tick(0);tick(pts.length-1);
+  for(var i=1;i<pts.length-1;i++)tick(i);
+  ticks.sort(function(a,b){return a-b;}).forEach(function(i){
+    var d=list[i].date.split('-'),label=state.lang==='vi'?Number(d[2])+'/'+Number(d[1]):Number(d[1])+'/'+Number(d[2]);
+    svg+='<text class="wc-lbl" style="font-size:11px;'+(i===index?'fill:var(--fg);font-weight:700':'')+'" text-anchor="middle" x="'+pts[i][0]+'" y="186">'+esc(label)+'</text>';
+  });
+  return svg+'</svg>';
 }
+function mountCurve(box,points,unit,step){
+  var n=points.length,last=points[n-1],i=box.dataset.latest===last.date?points.findIndex(function(p){return p.date===box.dataset.focus;}):-1;
+  if(i<0)i=n-1;
+  function draw(){
+    box.dataset.latest=last.date;box.dataset.focus=points[i].date;
+    var parts=points[i].date.split('-'),date=state.lang==='vi'?parts.reverse().join('/'):parts.join('.');
+    box.innerHTML=growthCurveSvg(points,unit,step,i)+'<div class="curve-read"><button type="button" aria-label="'+wnText('이전 측정','Lần đo trước')+'" '+(i===0?'disabled':'')+'>‹</button><span aria-live="polite">'+esc(date)+'<strong>'+esc(fmtDec(points[i].v))+' '+unit+'</strong></span><button type="button" aria-label="'+wnText('다음 측정','Lần đo sau')+'" '+(i===n-1?'disabled':'')+'>›</button></div>';
+    $$('button',box).forEach(function(btn,k){btn.onclick=function(){i=Math.max(0,Math.min(n-1,i+(k?1:-1)));draw();};});
+    var chart=box.querySelector('svg');
+    chart.onclick=function(ev){
+      var rect=chart.getBoundingClientRect();
+      var f=Math.min(1,Math.max(0,(340*(ev.clientX-rect.left)/rect.width-40)/272));
+      var start=Date.parse(points[0].date),target=start+f*(Date.parse(last.date)-start);
+      i=points.reduce(function(best,p,j){return Math.abs(Date.parse(p.date)-target)<Math.abs(Date.parse(points[best].date)-target)?j:best;},0);
+      draw();
+    };
+  }
+  draw();
+}
+
 function gMmdd(d){ return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); }
 
 function measurementSummary(key,rows,field,unit){
@@ -11519,7 +11522,7 @@ function renderWeightCard(){
     return;
   }
 
-  wrap.innerHTML = growthCurveSvg(ws.map(function(w){ return { date: w.date, v: w.kg }; }), 'kg', 0.5);
+  mountCurve(wrap,ws.map(function(w){ return { date: w.date, v: w.kg }; }), 'kg', 0.5);
 
   /* 다섯 줄이 ⋮ 를 달고 쌓이면 설정 화면처럼 보인다 — 최근 셋만, 나머지는
      '전부 보기'로(개편안 K). */
@@ -11622,7 +11625,7 @@ function renderHeightCard(){
     return;
   }
 
-  wrap.innerHTML = growthCurveSvg(hs.map(function(h){ return { date: h.date, v: h.cm }; }), 'cm', 2);
+  mountCurve(wrap,hs.map(function(h){ return { date: h.date, v: h.cm }; }), 'cm', 2);
 }
 /* ---- the calendar ------------------------------------------------------ */
 function gShiftMonth(delta){
@@ -12648,7 +12651,7 @@ function renderPayToday(){
   /* 도장은 오늘 치지 않았을 때만. 큰 버튼 하나 — 내니가 아침에 누르는 그것이다. */
   if (payStarted(today) && !sh && !lvT){
     html += '<button type="button" class="pay-stamp-btn" id="pay-stamp">' + esc(t('payStamp')) + '</button>';
-    if (state.lang !== 'vi') html += '<div class="pay-vi" style="text-align:center">Điểm danh hôm nay</div>';
+
   }
   /* 오버타임은 제 줄로. 근무 시간 범위에 합치면 쭉 이어 일한 것처럼 읽히는데,
      오버타임은 출근 전에도 붙고 여러 토막일 수도 있다. */
