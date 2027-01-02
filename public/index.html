@@ -669,14 +669,17 @@
      preview above, stacked directly under it (margin-top:0 instead of the
      -16px header-flush pull, so the two bands read as one continuous strip)
      with its own peach tint instead of the memo's amber */
-  /* 아침 출근 도장 띠 — 초록. 메모(노랑)·수유(주황)와 색으로 먼저 갈린다 */
-  .announce-row.stamp-row{ background:var(--sb-bg); align-items:center; }
-  .announce-row.stamp-row .a-label{ color:var(--sb-fg); }
-  .announce-row.stamp-row .a-orig{ color:var(--sb-ink); white-space:normal;
-    font-weight:var(--fw-strong); }
-  .sb-btn{ flex:0 0 auto; border:0; border-radius:12px; background:var(--sb-btn);
-    color:#fff; font-size:var(--fs-caption); font-weight:var(--fw-display);
-    padding:13px 16px; min-height:48px; white-space:nowrap; }
+  #stamp-row{background:var(--band);align-items:center;gap:10px;padding:10px 16px;color:var(--fg)}
+  #stamp-row .stamp-ico{width:22px;height:22px;flex:none;color:var(--sky-ink);stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;fill:none}
+  #stamp-row .a-body{font-size:15px;font-weight:680;line-height:1.4;gap:1px}
+  #stamp-row time{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  #stamp-row-btn{flex:none;border:0;border-radius:999px;background:var(--butter);color:#503a11;font:inherit;font-size:14px;font-weight:700;line-height:20px;min-height:40px;padding:9px 16px}
+  #stamp-row-btn:active{filter:brightness(.95)}
+  #stamp-row[data-mode="done"],#stamp-row[data-mode="waiting"]{padding-block:9px}
+  #stamp-row:not([data-mode="ready"]) .a-body{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+  #stamp-row:not([data-mode="ready"]) time{font-weight:650;font-size:14px}
+  #stamp-row[data-mode="done"] .stamp-ico{color:var(--fg);width:18px;height:18px}
+
   /* 밤잠 중에는 대시보드 바로 아래에 두 동작만 놓는다. */
   .announce-row.sleep-row{ flex-direction:column; align-items:stretch; gap:12px;
     padding:0 16px 14px; background:var(--surface); }
@@ -1601,19 +1604,19 @@
   /* growth calendar: a month at a glance, where only the days that carry a
      record speak up — dark number, dot under it — and the rest stay pale */
   .gcal-card{ --pad:12px; padding:14px 12px 12px; }
-  #cal-dates .gcal-head{
+  :is(#cal-dates,#pay-cal-card) .gcal-head{
   display:grid;grid-template-columns:32px minmax(0,1fr) auto minmax(0,1fr) 32px;
   align-items:center;margin-bottom:8px;min-height:38px
 }
-#cal-dates .gcal-head>*{grid-row:1;white-space:nowrap}
-#cal-dates .gcal-head .log-arrow{width:32px;height:38px}
-#gcal-prev{grid-column:1}
-#gcal-title{grid-column:3;text-align:center}
-#gcal-now{grid-column:4;justify-self:end;margin-right:4px}
-#gcal-next{grid-column:5}
+:is(#cal-dates,#pay-cal-card) .gcal-head>*{grid-row:1;white-space:nowrap}
+:is(#cal-dates,#pay-cal-card) .gcal-head .log-arrow{width:32px;height:38px}
+:is(#gcal-prev,#pay-prev){grid-column:1}
+:is(#gcal-title,#pay-title){grid-column:3;text-align:center}
+:is(#gcal-now,#pay-now){grid-column:4;justify-self:end;margin-right:4px}
+:is(#gcal-next,#pay-next){grid-column:5}
 @media(max-width:370px){
-  #cal-dates #gcal-title{font-size:18px}
-  #cal-dates #gcal-now{font-size:12px;padding-inline:6px;margin-right:2px}
+  :is(#cal-dates,#pay-cal-card) :is(#gcal-title,#pay-title){font-size:18px}
+  :is(#cal-dates,#pay-cal-card) :is(#gcal-now,#pay-now){font-size:12px;padding-inline:6px;margin-right:2px}
 }
   /* THE CALENDAR IS READ, NOT SCANNED. Every size on this screen was set
      for density — 9px event pills, a 12px weekday strip, 14px date numbers —
@@ -1830,19 +1833,7 @@
     vertical-align:middle; margin:0 4px 1px 0; }
   /* 출근 여부만 담는 칸이라 성장 캘린더의 66px 높이가 필요 없다 */
   #pay-cal-card{ padding-top:10px; padding-bottom:8px; }
-  #pay-title{ flex:1; min-width:0; text-align:left; }
-  #pay-month-sum{ padding-bottom:6px; }
-  /* 성장 캘린더는 건드리지 않는다 — 급여 캘린더만 토큰에 맞춘다 */
-  #pay-dow span{ font-size:var(--fs-micro); font-weight:var(--fw-body); color:var(--muted-2); }
-  #pay-grid .gcal-day{ min-height:40px; padding:6px 0 5px; gap:3px;
-    font-size:var(--fs-label); font-weight:var(--fw-body); color:var(--muted); }
-  #pay-grid .gcal-day.has-data{ color:var(--fg); font-weight:var(--fw-strong); }
-  /* 오늘은 파란 숫자로. is-today 클래스는 예전부터 붙고 있었는데 급여 캘린더에는
-     CSS가 아예 없어서 지금껏 아무 표시도 없었다 — 도장을 찍으러 온 사람이
-     제 날짜를 눈으로 찾아야 했다. */
-  #pay-grid .gcal-day.is-today{ color:var(--primary-weak-fg, var(--primary)); font-weight:var(--fw-strong); }
-  #pay-grid .gcal-day.is-sel{ color:var(--primary-weak-fg, var(--primary));
-    background:var(--primary-weak-bg); }
+
   #pay-grid .gcal-day.is-dim{ opacity:.35; }
   /* flex + gap:9px 위에 .pay-line의 11px 패딩과 경계선이 겹치면서, 같은 카드
      안에서도 줄마다 간격이 달라 보였다. 블록으로 두고 줄은 저마다의 패딩으로,
@@ -2996,6 +2987,12 @@
     white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis;
   }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #write-status{z-index:2147483600;transition:opacity .1s,transform .1s;display:flex;align-items:center;gap:9px;line-height:1.45;box-shadow:0 4px 18px #0001}
+  #toast.show + #write-status{bottom:calc(155px + env(safe-area-inset-bottom))}
+  #write-status[data-mode="busy"]::before{content:"";height:13px;width:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:writeSpin .8s linear infinite}
+  #write-status[data-mode="done"]::before{content:"✓"}
+  @keyframes writeSpin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#write-status[data-mode="busy"]::before{animation:none}}
   /* 토스트 자체는 pointer-events:none이라 뒤를 가리지 않는다. 되돌리기 버튼만
      다시 켠다 — 아니면 눌리지 않는 버튼을 그려놓는 셈이 된다. */
   .toast:has(.toast-undo){ display:flex; align-items:center; width:max-content; white-space:normal; border-radius:20px; }
@@ -3869,22 +3866,18 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 #tab-stats .stat-lede{margin:8px 0 2px}
 #tab-stats .stat-badge{color:var(--sky-ink);background:var(--sky-pale);border-radius:7px;font-size:12px}
 #tab-stats .stat-card+.stat-card{border-top:1px solid var(--border)}
-#tab-stats #stat-bars{padding:15px 0 12px;gap:clamp(2px,1vw,6px)}
-#stat-bars .bar-col .bar-track{height:135px;justify-content:center}
-#stat-bars .bar-col .bar{max-width:28px;background:color-mix(in srgb, var(--brand-sun) 90%, white);opacity:1}
-#stat-bars .is-today .bar{background:#efb23e}
-#stat-bars .bar-col .bar-lbl,#stat-bars .bar-col .bar-val{font-size:11px;color:var(--muted)}
+
 #tab-stats :is(#feed-term-block,#sleep-term-block){gap:12px}
 #tab-stats .metric-head+#term-anchor-feed:empty,#tab-stats .metric-head+#term-anchor-sleep:empty{display:none}
-#tab-stats #feed-amount{padding-top:16px;color:var(--muted);font-size:13px}
-#feed-amount .care-title{display:block;color:var(--fg);margin-top:3px}
-#feed-amount .care-title small{font-size:14px;color:var(--muted);font-weight:500}
+
+
+
 #tab-stats .metric-head .care-switch{margin-left:auto}
 #tab-stats .metric-head~div .stat-card:first-child .stat-head{min-height:0;padding:0}
 #tab-stats #stats-feed-range{margin:0}
 #tab-stats .care-band .care-switch button{font-size:12px;padding:4px 6px}
-#tab-stats #sleep-stats-wrap .stat-head{margin:0 var(--bleed);background:var(--band);padding:5px var(--pad)}
-#tab-stats #sleep-stats-wrap .stat-h{font-size:14px}
+
+
 #tab-stats :is(#feed-term-block,#sleep-term-block) .pattern-head{background:var(--band);margin-inline:var(--bleed);padding:5px var(--pad);min-height:40px}
 #tab-stats :is(#feed-term-block,#sleep-term-block) .pattern-head-text{flex:1;min-width:115px}
 #tab-stats [id$="-term-caption"]{margin:0;padding:0}
@@ -3907,14 +3900,11 @@ section.panel.care-panel>.htabs:first-child button[aria-pressed=true],
 }
 #pay-today .pay-stamp-btn{margin-top:12px}
 #tab-pay .pay-cal{margin-top:0}
-#tab-pay .pay-calhead{gap:6px;justify-content:flex-start;padding-block:2px;margin-bottom:8px;flex-wrap:nowrap}
-#tab-pay .pay-calhead b{font-size:13px;white-space:nowrap}
-#tab-pay .pay-calhead .sum{font-size:12px;font-weight:500;padding:0;background:none;color:var(--muted);text-align:right}
-#tab-pay .pay-calhead .log-arrow{background:none;color:var(--muted);border:0;flex:none;width:29px;min-height:32px;padding:0}
-#tab-pay #pay-grid .gcal-day{box-shadow:none;padding:3px 0;gap:0;background:none;min-height:44px;font-size:15px;font-weight:600;color:var(--fg)}
-#pay-grid .gcal-day .gcal-num{display:block;line-height:28px;width:28px;height:28px;border-radius:50%}
-#pay-grid .is-today .gcal-num{background:var(--sky-pale);color:var(--sky-ink)}
-#pay-grid .is-sel .gcal-num{box-shadow:inset 0 0 0 1.5px var(--butter);color:var(--sky-ink)}
+#pay-month-sum{display:block;padding:9px 0 3px;font-size:13px;font-weight:650;color:var(--fg)}
+#pay-grid .gcal-day.is-sel{background:var(--sky-pale);color:var(--sky-ink);border-radius:12px}
+#pay-grid .gcal-day.is-today:not(.is-sel) .gcal-num{text-decoration:underline;text-underline-offset:3px}
+#pay-cal-card .gcal-head{margin-top:12px}
+
 #pay-grid .pay-marks{margin:0;height:7px;gap:3px}
 #pay-grid .pay-dot,#pay-legend i{width:7px;height:7px}
 #pay-grid .pay-dot:not(.pending):not(.ot):not(.leave){background:var(--attendance)}
@@ -4080,10 +4070,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
 #tab-stats #insight-tabs{justify-content:flex-start;gap:clamp(15px,5vw,22px)}
 #tab-stats #insight-tabs button{flex:0 0 auto}
-#metric-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 0 4px}
-#metric-nav::-webkit-scrollbar{display:none}
-#metric-nav button{flex:none;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:13px;font-weight:650;padding:9px clamp(10px,3vw,15px);white-space:nowrap}
-#metric-nav button[aria-pressed=true]{color:var(--sky-ink);background:var(--sky-pale)}
+
 #qa-reset{margin:8px 0 12px}
 #type-order-list .icon-btn{min-width:36px;min-height:40px;font-size:13px}
 #tab-stats #height-card{border-top:0}
@@ -4092,9 +4079,48 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 #tab-stats [data-metric] .term-card{max-height:55vh;overflow-y:auto}
 #tab-stats [data-gv-panel="graph"]{gap:0}
-#tab-stats [data-metric] .metric-head{padding-inline:var(--pad)}
-#tab-stats #sleep-stats-wrap .stat-head .stat-h{display:none}
-#tab-stats #sleep-stats-wrap .stat-head{justify-content:flex-start}
+#tab-stats:not(.is-growth){gap:0}
+#tab-stats #metric-nav{margin:18px 0 6px}
+#tab-stats [data-metric] .metric-head{padding-inline:0}
+#tab-stats :is(.metric-head .care-title,.stat-head .stat-h){font-size:18px;line-height:1.35;letter-spacing:-.025em;font-weight:720;color:var(--fg)}
+#tab-stats .stat-card{gap:0}
+#tab-stats :is(#feed-amount,.metric-summary){display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;margin:0 0 16px;background:var(--band);border-radius:16px;gap:4px;color:var(--muted);font-size:13px;line-height:1.45;font-weight:500}
+#tab-stats .metric-summary:empty{display:none}
+#tab-stats .metric-summary strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.28;font-weight:740;letter-spacing:-.035em;color:var(--fg)}
+#tab-stats .metric-summary small{font-size:15px;font-weight:550;margin-left:4px;letter-spacing:0}
+#tab-stats .metric-summary span{font-size:13px;color:var(--muted)}
+#tab-stats .chart-cap,#tab-stats .care-band{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:none;margin:0;padding:0;line-height:1.5;font-size:14px;color:var(--fg);font-weight:650}
+#tab-stats .chart-cap span,#tab-stats #feed-period{font-size:12px;font-weight:500;color:var(--muted)}
+#tab-stats .chart-cap span:empty{display:none}
+#tab-stats .care-band{margin-top:4px}
+#tab-stats .metric-bars{display:flex;align-items:flex-end;gap:4px;margin:12px 0 4px;padding:0;min-width:0}
+#tab-stats .metric-bars button{font:inherit;color:var(--muted);border:0;padding:0;background:none;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tab-stats .metric-bars button[aria-pressed=true]{color:var(--fg);font-weight:750}
+#tab-stats .metric-bars button[aria-pressed=true] i{outline:2px solid var(--fg);outline-offset:2px}
+.metric-bars button>span{height:16px}
+.metric-bars .meter{height:116px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(var(--border) 1px, transparent 1px) left bottom/100% 50%}
+.metric-bars i{display:flex;flex-direction:column;justify-content:flex-end;width:84%;max-width:26px;overflow:hidden;border-radius:7px 7px 3px 3px}
+.metric-bars i b{width:100%}
+#tab-stats .chart-detail{font-size:12px;line-height:1.55;min-height:24px;margin:6px 0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#tab-stats .chart-detail:empty{display:none}
+#tab-stats #stat-bars{padding:0;gap:4px}
+#tab-stats :is(#height-chart-wrap,#weight-chart-wrap){border:none;padding:0;margin:12px 0 16px}
+#tab-stats :is(#height-chart-wrap,#weight-chart-wrap) svg{width:100%;height:auto;display:block}
+#tab-stats .wc-line,#tab-stats .wc-dot{stroke:#61abd7}
+#tab-stats .wc-area,#tab-stats .wc-dot.last{fill:#61abd7}
+#tab-stats .wc-lbl{fill:var(--muted)}
+#tab-stats .stat-grid{margin:0}
+#tab-stats .stat-tile,#tab-stats .weight-row,#tab-stats .poop-day-row{padding:11px 0;min-height:44px;font-size:14px;border:0;box-shadow:none}
+#tab-stats .stat-tile .st-val span{font-size:15px!important}
+#tab-stats .stat-note,#tab-stats #feed-pace-lede{margin:6px 0 10px;line-height:1.55;font-size:12px;color:var(--muted)}
+#tab-stats #weekly-feed-card .stat-h{font-size:16px}
+#tab-stats .key-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 10px}
+#tab-stats #gw-fab{margin-left:0}
+#tab-stats .metric-head .chips-nav button{font-size:13px;padding:7px 10px}
+#tab-stats #feed-stats-wrap{gap:8px!important}
+#tab-stats .stat-badge:empty{display:none}
+
+
 </style>
 <style>
 #trip-link{display:flex;gap:9px;align-items:center;width:calc(100% + 32px);margin:0 -16px;padding:12px 18px;background:#FFE9E9;color:#C03E39;font:inherit;font-size:14px;font-weight:650;text-align:left;border:0}
@@ -4118,10 +4144,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #trip-info li{padding:2px 0}
 #trip-info li::marker{color:var(--sl-fg)}
 #trip-info ul:last-child{margin-bottom:0}
-#gcal-title{font-size:var(--display-size,21px);font-weight:720;letter-spacing:-.04em}
-#gcal-dow{font-size:12px;color:var(--muted);padding-bottom:5px}
-#gcal-grid .gcal-day{color:var(--fg);font-size:15px;font-weight:650;gap:2px;min-height:47px;padding:1px 0 3px;box-shadow:none}
-#gcal-grid .gcal-day>b{font:inherit;line-height:28px}
+:is(#gcal-title,#pay-title){font-size:var(--display-size,21px);font-weight:720;letter-spacing:-.04em}
+:is(#gcal-dow,#pay-dow){font-size:12px;color:var(--muted);padding-bottom:5px}
+:is(#gcal-grid,#pay-grid) .gcal-day{color:var(--fg);font-size:15px;font-weight:650;gap:2px;min-height:47px;padding:1px 0 3px;box-shadow:none}
+#pay-grid .gcal-num,#gcal-grid .gcal-day>b{font:inherit;line-height:28px}
 #gcal-grid .gcal-day.today:not(.selected)>b{text-decoration:underline;text-underline-offset:3px}
 #gcal-grid .gcal-day.selected{background:transparent;color:var(--sky-ink)}
 #gcal-grid .gcal-wk{position:relative;isolation:isolate;padding:2px 0 4px}
@@ -4133,14 +4159,14 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #gcal-day .hd{background:var(--band);padding:7px 10px;align-items:center;gap:6px;border-radius:8px}
 #gcal-day .hd b,#gcal-day .hd button{font-size:13px;line-height:1.4;font-weight:650}
 #gcal-day .hd em{font-size:12px}
-#gcal-now{font:inherit;font-size:13px;font-weight:600;color:var(--sky-ink);background:var(--sky-pale);border:0;border-radius:16px;padding:6px 11px}
-#gcal-now[hidden]{display:none}
+:is(#gcal-now,#pay-now){font:inherit;font-size:13px;font-weight:600;color:var(--sky-ink);background:var(--sky-pale);border:0;border-radius:16px;padding:6px 11px}
+:is(#gcal-now,#pay-now)[hidden]{display:none}
 #gcal-grid .gcal-day .day-chip+.day-chip{margin-top:0}
 
 
 
 #gcal-grid .day-chip{display:block;border-radius:6px;word-break:keep-all;width:calc(100% - 4px);white-space:normal;overflow-wrap:anywhere;padding-inline:1px}
-#gcal-grid .gcal-day{justify-content:flex-start;min-width:0}
+#pay-grid .gcal-day,#gcal-grid .gcal-day{justify-content:flex-start;min-width:0}
 #gcal-day .gline .bd b{font-size:15px;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 #gcal-day .gline .bd .who{float:none;display:block;font-size:13px;margin-bottom:3px;color:var(--muted)}
 #gcal-day .gline .ic i{width:12px!important;height:12px!important}
@@ -4331,10 +4357,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #pk-root .pk details section{margin:0;padding:0 2px}
 #pk-root summary{overflow-wrap:anywhere}
 
-#pk-groups{display:flex;align-items:center;gap:7px;position:relative;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-#pk-groups::-webkit-scrollbar{display:none}
-#pk-groups button,#pk-create{font:inherit;font-size:14px;font-weight:600;border:0;cursor:pointer;color:var(--muted);background:var(--band);border-radius:22px;min-height:40px;padding:9px 16px;flex:none;max-width:85%;overflow-wrap:anywhere}
-#pk-groups button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:700}
+#metric-nav,#pk-groups{display:flex;align-items:center;gap:7px;position:relative;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#metric-nav::-webkit-scrollbar,#pk-groups::-webkit-scrollbar{display:none}
+#metric-nav button,#pk-groups button,#pk-create{font:inherit;font-size:14px;font-weight:600;border:0;cursor:pointer;color:var(--muted);background:var(--band);border-radius:22px;box-sizing:border-box;line-height:20px;min-height:40px;padding:9px 16px;flex:none;max-width:85%;overflow-wrap:anywhere}
+#metric-nav button[aria-pressed=true],#pk-groups button[aria-pressed=true]{background:var(--sky-pale);color:var(--sky-ink);font-weight:700}
 #pk-groups button[data-create-group]{background:none;border:1px dashed var(--border);padding:8px 13px}
 #pk-root #pk-edit-group{background:none;color:var(--muted);font-weight:500;font-size:13px;padding:0 3px}
 #pk-root #pk-lists{display:grid;gap:12px;min-width:0}
@@ -4421,20 +4447,10 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <div class="dash4" id="dash4"></div>
     <div id="stool-notice" role="status" hidden></div>
     <div class="announce-stack">
-      <!-- 아침 출근 도장. 내니 폰에서만, 06:00~08:00에만, 기록 화면 맨 위에.
-           도장 하나 찍으러 급여 탭까지 들어갈 이유가 없다. 찍으면 사라지고,
-           8시가 지나도 사라진다 — 급여 탭의 도장 버튼은 그대로 남아 있으니
-           놓쳐도 길이 막히지 않는다. 창은 코드에 박아둔다(설정 항목 하나를
-           더 만들 만큼 바뀔 일이 아니다). -->
       <div class="announce-row stamp-row" id="stamp-row" hidden>
-        <span class="a-emoji">✅</span>
-        <div class="a-body">
-          <div class="a-top">
-            <span class="a-label" data-i18n="payToday">오늘 근무</span>
-          </div>
-          <div class="a-orig" id="stamp-row-text"></div>
-        </div>
-        <button type="button" class="sb-btn" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
+        <svg class="stamp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path id="stamp-mark" d="M12 6v6l4 2"/></svg>
+        <div class="a-body"><span id="stamp-row-text"></span><time id="stamp-row-time"></time></div>
+        <button type="button" id="stamp-row-btn" data-i18n="payStampShort">출근 도장</button>
       </div>
 
       <div class="announce-row sleep-row" id="sleep-row" role="group" hidden>
@@ -4589,7 +4605,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
       <div id="feed-stats-wrap" hidden style="display:flex;flex-direction:column;gap:18px;">
     <div class="card stat-card">
-      <div class="care-band">
+      <div id="feed-amount" class="metric-summary"></div><div class="care-band">
         <span id="feed-period"></span>
         <div class="seg seg-sm care-switch" id="stats-feed-range">
           <button type="button" data-range="7" aria-pressed="true" data-i18n="range7">7일</button>
@@ -4600,10 +4616,12 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <!-- "is he eating enough TODAY?" — today's running total against what
            he had normally drunk by this same hour over the past week. The
            daily average can only answer that question at bedtime. -->
-      <div id="feed-amount"></div>
-      <div class="bars" id="stat-bars"></div>
+      <div class="metric-bars" id="stat-bars"></div><div class="chart-detail" aria-live="polite"></div>
       <div class="stat-lede" id="feed-pace-lede"></div>
-      <div class="care-line"><span data-i18n="feedCountToday"></span><b id="feed-count"></b></div>
+      <div id="solid-trend" hidden><div class="chart-cap" id="solid-cap"></div><div class="metric-bars" id="solid-bars"></div><div class="chart-detail" aria-live="polite"></div></div>
+
+
+
       <div class="stat-grid" id="stat-tiles"></div>
       <div class="stat-note" id="stat-tiles-note"></div>
     </div>
@@ -4627,7 +4645,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
         <div class="stat-h" data-i18n="poopTitle">배변</div>
         <span class="stat-badge" id="poop-recent-badge"></span>
       </div>
-      <div class="stat-lede" id="poop-lede"></div>
+      <div class="metric-summary" id="poop-lede"></div>
       <div id="poop-chart-wrap"></div>
       <div id="poop-day-list" class="poop-day-list"></div>
     </div>
@@ -4657,10 +4675,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     </div>
       <div id="sleep-stats-wrap" hidden style="display:flex;flex-direction:column;gap:18px;">
     <div class="card stat-card">
-      <div class="stat-head">
-        <div class="stat-h" data-i18n="statsSleepTitle">수면</div>
-        <span class="stat-badge" data-i18n="last7days">최근 7일</span>
-      </div>
+      <div class="metric-summary" id="sleep-summary"></div>
+      <div class="chart-cap" id="sleep-cap"></div><div class="metric-bars" id="sleep-bars"></div><div class="chart-detail" aria-live="polite"></div>
+
+
+
       <div class="stat-grid" id="stat-sleep-tiles"></div>
       <div class="stat-note" id="stat-wake-note"></div>
       <div class="stat-note" id="stat-sleep-note"></div>
@@ -4715,9 +4734,9 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <div class="card stat-card" id="weight-card">
       <div class="stat-head">
         <div class="stat-h" data-i18n="weightTitle">몸무게</div>
-        <span class="stat-badge" id="weight-badge"></span><button type="button" id="gw-fab" data-i18n="addWeightLabel" aria-controls="weight-form">+ 몸무게 기록</button>
+        <button type="button" id="gw-fab" data-i18n="addWeightLabel" aria-controls="weight-form">+ 몸무게 기록</button>
       </div>
-      <div class="stat-lede" id="weight-lede"></div>
+      <div class="metric-summary" id="weight-lede"></div><div class="chart-cap" id="weight-cap"></div>
       <div id="weight-chart-wrap"></div>
       <!-- 그래프를 보러 들어온 화면 한복판에 입력 폼이 있을 이유가 없다 —
            오른쪽 아래 + 를 누를 때만 펴진다(개편안 K). -->
@@ -4732,10 +4751,11 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="card stat-card" id="height-card">
         <div class="stat-head">
           <div class="stat-h" data-i18n="heightTitle">키</div>
-          <span class="stat-badge" id="height-badge"></span>
+
         </div>
-        <div class="stat-lede" id="height-lede"></div>
+      <div class="metric-summary" id="height-lede"></div><div class="chart-cap" id="height-cap"></div>
         <div id="height-chart-wrap"></div>
+        <div id="height-list"></div>
       </div>
 
     </div>
@@ -4845,20 +4865,21 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="card pay-today" id="pay-today"></div>
       <!-- 엄마 폰에만, 승인 기다리는 것이 있을 때만 -->
       <div id="pay-approvals"></div>
-      <!-- 내니 폰에만: 내가 보낸 것이 어떻게 됐는지. 연차는 미리 신청하는
-           것이라, 승인됐는지 모르면 그날 출근해야 할지를 알 수 없다. -->
+
+
       <div id="pay-mine"></div>
-      <!-- 달력에서 카드를 걷어냈다(개편안 C). 흰 종이 위에 머리줄 · 칸 ·
-           범례만 남는다 — 요약은 머리줄 오른쪽 알약으로. -->
+
+
       <div class="pay-cal" id="pay-cal-card">
-        <div class="pay-calhead care-band">
-          <b id="pay-title"></b>
-          <span class="sum" id="pay-month-sum"></span>
+        <div class="gcal-head">
           <button type="button" class="log-arrow" id="pay-prev">‹</button>
+          <div class="gcal-title" id="pay-title"></div><button type="button" id="pay-now" data-i18n="todayBtn" hidden>오늘</button>
           <button type="button" class="log-arrow" id="pay-next">›</button>
         </div>
+
         <div class="gcal-dow" id="pay-dow"></div>
         <div class="gcal-grid" id="pay-grid"></div>
+        <span id="pay-month-sum"></span>
         <div class="pay-legend" id="pay-legend"></div>
       </div>
       <!-- 고른 날 하나. 날짜를 누르기 전에는 열리지 않는다 — 기본값이 '오늘'이라
@@ -4871,7 +4892,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
     <div class="ins-panel" data-pv-panel="settle" hidden>
       <!-- 얼마인지가 먼저. 내니는 이걸 보러 들어오고, 엄마는 이걸 보고 보낸다.
-           제목·연차·지난 급여는 전부 이 안에서 그려진다 — 카드와 회색 띠로
+           제목·지난 급여는 전부 이 안에서 그려진다 — 카드와 회색 띠로
            나누던 것을 흰 종이 한 장에 올렸다(개편안). -->
       <button type="button" hidden id="pay-memo-status" style="width:100%;padding:10px;background:transparent;color:var(--muted);font-size:var(--fs-small);border:0;opacity:1"></button>
       <div id="pay-period"></div>
@@ -5557,6 +5578,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
   </div>
 
   <div class="toast" id="toast"></div>
+  <div id="write-status" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </div>
 
 <!-- Shared data lives on the server now (Render + Neon Postgres) and is
@@ -7079,6 +7101,7 @@ function outboxDrain(){
     outboxDrop(w.mid);
     outboxTries = 0;
     if (w.resolve) w.resolve(json.result);
+    finishWriteStatus(w.mid,true);
     outboxDraining = false; mutationsInFlight--;
     if (outbox.length) outboxDrain();
     else { renderAll(); maybeReloadForBuild(); }
@@ -7088,12 +7111,14 @@ function outboxDrain(){
       outboxDrop(w.mid);
       outboxTries = 0;
       if (w.reject) w.reject(err);
+      finishWriteStatus(w.mid,false);
       if (outbox.length) outboxDrain();
       return;
     }
     /* the connection, not the server. Keep it and come back to it — this is
        the case that used to lose the note. */
     outboxTries++;
+    retryWriteStatus();
     if (outboxTries >= 6 && w.reject){
       /* six failures is no longer "a moment of bad signal": tell whoever is
          waiting so the screen can put itself right, but KEEP the write —
@@ -7106,6 +7131,7 @@ function outboxDrain(){
        된다'로 나타난다 — 신호 문제라면 OUTBOX_GIVEUP_TRIES 번을 시도하는
        동안(약 4분) 한 번은 붙는다. 그 뒤로는 포기하고 다음 것을 보낸다. */
     if (outboxTries >= OUTBOX_GIVEUP_TRIES){
+      finishWriteStatus(w.mid,false);
       outboxDrop(w.mid);
       outboxTries = 0;
       if (outbox.length) outboxDrain();
@@ -7127,7 +7153,7 @@ function outboxDrain(){
    그래도 새어나갈 길이 있을지 모르니 쓰기 자체를 여기서 세운다. 이름을
    정하는 쓰기(addCustomAuthor)만 통과시킨다 — 그게 막히면 나갈 길이 없다. */
 var AUTHORLESS_OK = { addCustomAuthor: 1, setMasterPin: 1 };
-function apiMutate(type, payload){
+function apiMutate(type, payload, quiet){
   if (!state.author && !AUTHORLESS_OK[type]){
     openProfilePicker();
     return Promise.reject(new Error(t('whoAmIFirst')));
@@ -7139,30 +7165,49 @@ function apiMutate(type, payload){
   w.payload.mid = w.mid;
   outboxAdd(w);
   var p = new Promise(function(resolve, reject){ w.resolve = resolve; w.reject = reject; });
-  if (/Wean/.test(type) && !WEAN_QUIET_WRITES[type]) weanAckToast(p);
+  if(!quiet && isVisibleWrite(type,payload||{}))startWriteStatus(w.mid,/^(delete|remove|clear)/i.test(type)||(type==='setWeanShop'&&payload&&payload.extra===false&&payload.amount===null)||/^(remove|delete)$/.test((payload||{}).op));
   outboxDrain();
   return p;
 }
-/* 이유식에서 뭘 바꾸면 저장됐는지 알 수가 없었다("이유식 관련해서 뭐 바꾸면
-   저장됐는지 알수가 없어", 2026-11-18). 이유식 쓰기는 **서버가 받았을 때**
-   '저장했어요'를 띄운다 — 누른 순간이 아니라. 0.7초 안에 답이 없으면(잠든
-   서버) 그 사이엔 '저장 중…'이 떠 있다. 연달아 누르면(큐브 −/+) 마지막 답에
-   한 번만. 실패는 부른 쪽이 제 말로 알린다 — 여기선 '저장 중…'만 거둔다.
-   부팅 때 혼자 도는 이관(seed/split)은 사람이 한 일이 아니라 조용히. */
-var WEAN_QUIET_WRITES = { seedWean: 1, splitWeanRaw: 1 };
-var weanSaving = 0, weanSaveTimer = null;
-function weanAckToast(p){
-  weanSaving++;
-  clearTimeout(weanSaveTimer);
-  weanSaveTimer = setTimeout(function(){ if (weanSaving > 0) toastHold(t('savingToast')); }, 700);
-  function done(ok){
-    weanSaving = Math.max(0, weanSaving - 1);
-    if (weanSaving) return;
-    clearTimeout(weanSaveTimer);
-    if (ok) toast(t('savedToast')); else toastRelease(t('savingToast'));
-  }
-  p.then(function(){ done(true); }, function(){ done(false); });
+/* Only interactive writes participate. Follow queue acknowledgements even if a request retries. */
+var visibleWrites=new Map(),writeHide,writeFinish,writeStarted=0,writeFailed=false;
+function isVisibleWrite(type,p){
+  if(/^(seedWean|splitWeanRaw|toggleReaction|togglePauseActive|adjustActiveStart|startActive|cancelActive|addWake)$/.test(type)||p.paydayKey)return false;
+  if(type==='updateEntry' && (p.noteTranslated!=null&&p.note==null || Object.keys(p).length===2&&p.end!=null))return false;
+  if(/^update(Memo|MemoReply|Schedule)$/.test(type)&&p.translation!=null&&p.text==null)return false;
+  return true;
 }
+function showWriteStatus(mode,msg,ms){
+  var node=document.getElementById('write-status');if(!node)return;
+  clearTimeout(writeHide);
+  node.dataset.mode=mode;node.textContent=msg;node.classList.add('show');
+  if(ms)writeHide=setTimeout(function(){node.classList.remove('show');},ms);
+}
+function startWriteStatus(id,del){
+  clearTimeout(writeFinish);
+  if(!visibleWrites.size){writeStarted=Date.now();writeFailed=false;}
+  visibleWrites.set(id,del);
+  showWriteStatus('busy',del?wnText('삭제 중…','Đang xóa…'):t('savingToast'));
+}
+function finishWriteStatus(id,ok){
+  if(!visibleWrites.delete(id))return;
+  if(!ok)writeFailed=true;
+  if(visibleWrites.size){
+    var tail=Array.from(visibleWrites.values()).pop();
+    showWriteStatus('busy',tail?wnText('삭제 중…','Đang xóa…'):t('savingToast'));
+    return;
+  }
+  if(writeFailed){
+    showWriteStatus('error',wnText('처리하지 못했어요','Không thể hoàn tất'),2300);return;
+  }
+  writeFinish=setTimeout(function(){
+    if(!visibleWrites.size)showWriteStatus('done',wnText('완료','Hoàn tất'),1400);
+  },Math.max(90,360-(Date.now()-writeStarted)));
+}
+function retryWriteStatus(){
+  if(visibleWrites.size)showWriteStatus('busy',wnText('연결 대기 중 · 자동 재시도','Chờ kết nối · Tự động thử lại'),3800);
+}
+
 /* anything a replayed write changed is now on screen from the server's copy */
 function outboxReplay(){ if (outbox.length) outboxDrain(); }
 /* TRANSLATION — tried on the PHONE first, server second.
@@ -8112,8 +8157,9 @@ function qaList(p){
   return types.sort(function(a,b){return (rank.has(a.id)?rank.get(a.id):Infinity)-(rank.has(b.id)?rank.get(b.id):Infinity);});
 }
 function saveQa(p){
-  try{if(p)localStorage.setItem(qaKey(),JSON.stringify(p));else localStorage.removeItem(qaKey());}
-  catch(e){toast(t('qaFail'));}
+    var key={};startWriteStatus(key,false);
+  try{if(p)localStorage.setItem(qaKey(),JSON.stringify(p));else localStorage.removeItem(qaKey());finishWriteStatus(key,true);}
+  catch(e){finishWriteStatus(key,false);toast(t('qaFail'));}
   renderQuickActions();renderTypeOrderList();
 }
 function moveTypeOrder(id,dir){
@@ -8623,7 +8669,7 @@ function finishActive(){
   if (a.type==='sleep' && a.wakes) appState.entries[0].wakes=a.wakes.slice();
   appState.active = null;
   renderAll();
-  toast(t('recordedToast'));
+  
   if (navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
   flashRow(tempId);
 
@@ -8705,7 +8751,7 @@ function dailyAggregate(entries){
     var k = dayKey(e.start);
     var day = dayFor(k, e.start);
     day.entries.push(e);
-    if (e.type==='feed' && e.amount) { day.feedMl += e.amount; day.feedCount++; }
+    if (e.type==='feed' && e.amount) { day.feedMl += Number(e.amount); day.feedCount++; }
     if (e.type==='sleep'){
       var kind = classifySleep(e);
       daySegments(e.start, e.end).forEach(function(seg){
@@ -8914,7 +8960,7 @@ function pkTranslateMissing(){
     var fresh=pkTranslationRows().find(function(j){return j.type===job.type&&j.group===job.group&&j.row.id===id;});
     if(!fresh||fresh.row.ko!==ko||fresh.row.vi!==vi)return;
     return apiMutate(job.type,{op:job.group?'edit':'rename',group:job.group,id:id,
-      oldKo:ko,oldVi:vi,ko:ko||value,vi:vi||value});
+      oldKo:ko,oldVi:vi,ko:ko||value,vi:vi||value},true);
   }).then(function(){pkRetryAfter.delete(id);},function(){
     pkRetryAfter.set(id,Date.now()+60000);
   }).finally(function(){pkTranslating=false;pkRetryTimer=setTimeout(pkTranslateMissing,300);});
@@ -9796,38 +9842,37 @@ function saveWakeAdd(){
       toast(err.message);
     });
 }
-/* ---- 아침 출근 도장 띠 ----
-   내니는 아침에 앱을 열어 기록부터 시작한다. 도장 하나를 찍으러 급여 탭으로
-   건너가는 걸음이 매일 한 번씩 있었고, 그 걸음을 잊으면 그날 일당이 비었다.
-   창은 06:00~08:00으로 박아둔다 — 출근이 07:00이니 한 시간 전후. 창 밖이거나
-   이미 찍었으면 띠는 없다. 급여 탭의 버튼은 그대로라, 이 띠는 지름길일 뿐
-   유일한 길이 아니다. */
-var STAMP_BAND_FROM = 6, STAMP_BAND_TO = 8;
-function stampBandOpen(now){
-  var h = (now || new Date()).getHours();
-  return h >= STAMP_BAND_FROM && h < STAMP_BAND_TO;
-}
+/* The nanny can stamp from 06:00 until 08:00 local time. Keep a receipt until midnight. */
 function renderStampRow(){
-  var box = document.getElementById('stamp-row');
-  if (!box) return;
-  var today = toDateValue();
-  /* 엄마·아빠 폰에는 뜨지 않는다. 도장을 찍는 사람은 내니 Vi 한 사람이다. */
-  var show = isStampUser() && (stampBandOpen() || !canSeePayTab()) &&
-             payStarted(today) && !shiftOn(today);
-  box.hidden = !show;
-  syncAnnounceStack();
-  if (!show) return;
-  var txt = document.getElementById('stamp-row-text');
-  if (txt) txt.textContent = t('payStampNotYet');
-  var btn = document.getElementById('stamp-row-btn');
-  if (btn && !btn.dataset.wired){
-    btn.dataset.wired = '1';
-    btn.addEventListener('click', function(){
-      doStamp(toDateValue());
-      renderStampRow();
-    });
+  var box=document.getElementById('stamp-row');if(!box)return;
+  var now=new Date(),today=toDateValue();
+  if(!isStampUser()||!payStarted(today)||leaveOn(today)){
+    box.hidden=true;syncAnnounceStack();return;
   }
+  var shift=shiftOn(today);
+  var queued=outbox.some(function(w){return w.type==='stampIn'&&w.payload&&w.payload.date===today;});
+  var busy=queued||!!(shift&&String(shift.id).indexOf('tmp_sh_')===0);
+  var mode=busy||shift&&shift.status==='pending'?'waiting':shift?'done':'ready';
+  box.hidden=mode==='ready'&&(now.getHours()<6||now.getHours()>=8);
+  syncAnnounceStack();
+  if(box.hidden)return;
+  var btn=document.getElementById('stamp-row-btn'),time=document.getElementById('stamp-row-time');
+  var label=mode==='ready'?wnText('아직 출근 도장 전이에요','Chưa điểm danh'):mode==='done'?wnText('출근 완료','Đã điểm danh'):busy?t('savingToast'):t('payPending');
+  var value=mode==='ready'?payDateLabel(today):shift&&shift.at?fmtTime(shift.at):'';
+  var key=[mode,label,value,today].join('|');
+  if(box.dataset.key===key)return;
+  box.dataset.key=key;box.dataset.mode=mode;
+  document.getElementById('stamp-row-text').textContent=label;
+  document.getElementById('stamp-mark').setAttribute('d',mode==='done'?'M7.5 12l3 3 6-6':'M12 6v6l4 2');
+  time.textContent=value;time.hidden=!value;time.dateTime=shift&&shift.at||today;
+  btn.hidden=mode!=='ready';btn.disabled=false;
+  btn.onclick=function(){
+    if(new Date().getHours()<6||new Date().getHours()>=8){renderStampRow();return;}
+    if(!isStampUser()||btn.disabled||btn.hidden||toDateValue()!==today||shiftOn(today)||leaveOn(today))return;
+    btn.disabled=true;doStamp(today);renderStampRow();
+  };
 }
+
 /* ================================================================
    RENDER: QUICK ACTIONS (local) — tap = instant record, hold = stopwatch
    ================================================================ */
@@ -9952,13 +9997,14 @@ function quickCreate(typeId){
   }
   appState.entries = [row].concat(appState.entries || []);
   renderAll();
-  toast(typeId === 'wean' ? weanQuickToast(now) : t('recordedToast'));
+
   if (navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
   flashRow(tempId);
 
   apiMutate('addEntry', Object.assign({ type: typeId, start: now, end: now, author: state.author,
                          tempId: tempId }, weanExtra || {}))
     .then(function(result){
+      if(typeId==='wean' && weanNewOn(toDateValue(now)).length)toast(weanQuickToast(now));
       /* THE DEAD SAVE BUTTON.
          The row on screen was made here, with an id this phone invented, and
          the server then answers with the real one. Tapping that row in the
@@ -10620,7 +10666,7 @@ function deleteEntryDirect(id){
   var prev = (appState.entries || []).slice();
   appState.entries = prev.filter(function(e){ return e.id !== id; });
   renderAll();
-  toast(t('deletedToast'));
+  
   apiMutate('deleteEntry', { id: id })
     .then(function(){ renderAll(); })
     .catch(function(err){
@@ -10637,6 +10683,30 @@ function statsDateRange(from, to){
   var fmt = new Intl.DateTimeFormat(locale(), {month:state.lang === 'ko' ? 'long' : 'numeric',day:'numeric'});
   if (state.lang === 'ko' && from.getMonth() === to.getMonth()) return fmt.format(from) + ' – ' + to.getDate() + '일';
   return fmt.format(from) + ' – ' + fmt.format(to);
+}
+function metricHero(label,value,unit,caption){
+  return '<span>'+esc(label)+'</span><strong>'+esc(String(value))+(unit?'<small>'+esc(unit)+'</small>':'')+'</strong>'+(caption?'<span>'+esc(caption)+'</span>':'');
+}
+function metricBars(box,points,color){
+  var max=Math.max.apply(null,[1].concat(points.map(function(p){return p.v||0;})));
+  var detail=box.nextElementSibling, n=points.length;
+  var oldIndex=box.dataset.index, oldKey=box.dataset.key;
+  box.innerHTML=points.map(function(p,i){
+    var last=i===n-1, show=n<=8||last||((n-i-1)%(n>14?5:3)===0);
+    var bar=p.v>0?'<i style="height:'+Math.max(2,p.v/max*100)+'%;background:'+(p.color||color)+'">'+(p.bottom?'<b style="height:'+p.bottom/p.v*100+'%;background:#9476d7"></b>':'')+'</i>':'';
+    return '<button type="button" aria-label="'+esc(p.detail)+'" aria-pressed="false"><span>'+(show&&n<=14?esc(p.v==null?'–':String(p.text)):'')+'</span><span class="meter">'+bar+'</span><span>'+(show?esc(p.label):'')+'</span></button>';
+  }).join('');
+  var buttons=$$('button',box);
+  function pick(i){
+    buttons.forEach(function(b,j){b.setAttribute('aria-pressed',String(i===j));});
+    box.dataset.index=String(i);box.dataset.key=points[0].detail.split(' · ')[0];detail.textContent=points[i].detail;
+  }
+  buttons.forEach(function(b,i){b.onclick=function(){pick(i);};});
+  if(n)pick(oldKey===points[0].detail.split(' · ')[0] && Number(oldIndex)<n && box.dataset.n===String(n)?Number(oldIndex):n-1);
+  box.dataset.n=String(n);
+}
+function metricAvgNote(n){
+  return n?wnText('오늘 제외 · 기록이 있는 '+n+'일 평균','Trung bình '+n+' ngày có ghi chép, không tính hôm nay'):t('notEnoughData');
 }
 function renderStats(){
   var entries = readEntries();
@@ -10658,29 +10728,19 @@ function renderStats(){
     feedCounts.push(a ? a.feedCount : 0);
   });
   document.getElementById('feed-period').textContent = statsDateRange(days[0], now);
-  document.getElementById('feed-amount').innerHTML = esc(t('feedToday')) +
-    '<strong class="care-title">' + esc(String(feedTotals[feedDays-1])) + ' <small>' + esc(t('ml')) + '</small></strong>';
-  document.getElementById('feed-count').textContent = t('countTimes').replace('{n}', feedCounts[feedDays-1]);
-  var totalMl = feedTotals.reduce(function(a,b){return a+b;},0);
-  var totalCount = feedCounts.reduce(function(a,b){return a+b;},0);
-  /* Anything divided by DAYS has to leave today out. Today is a few hours
-     old at breakfast, so counting it as a whole day dragged the daily
-     average down all morning and only recovered by bedtime — the average
-     moved because of the clock, not because of anything Zio did.
-     (per-FEED average is unaffected: a feed is a feed whenever it happened.) */
-  var doneTotals = feedTotals.slice(0, -1);
-  var doneCounts = feedCounts.slice(0, -1);
-  var doneDays = Math.max(1, doneTotals.length);
-  var doneMl = doneTotals.reduce(function(a,b){return a+b;},0);
-  var doneCount = doneCounts.reduce(function(a,b){return a+b;},0);
-  var avgPerFeed = totalCount ? Math.round(totalMl/totalCount) : 0;
-  var avgFeedsPerDay = (doneCount/doneDays).toFixed(1);
-  /* the day's total is the number that actually gets compared against a
-     feeding target, so it leads */
-  var avgMlPerDay = Math.round(doneMl/doneDays);
+  var todayMl=feedTotals[feedDays-1],bottles=feedCounts[feedDays-1];
+  document.getElementById('feed-amount').innerHTML=metricHero(t('feedToday'),bottles?todayMl:'–',bottles?'ml':'',bottles?t('countTimes').replace('{n}',bottles):t('noRecordYet'));
+
+
+  var doneCounts=feedCounts.slice(0,-1).filter(Boolean), doneDays=doneCounts.length;
+  var doneMl=feedTotals.slice(0,-1).reduce(function(a,b){return a+Number(b);},0);
+  var doneCount=doneCounts.reduce(function(a,b){return a+b;},0);
+  var avgMlPerDay=doneDays?Math.round(doneMl/doneDays):'–';
+  var avgFeedsPerDay=doneDays?fmtDec(doneCount/doneDays,1):'–';
+  var avgPerFeed=doneCount?Math.round(doneMl/doneCount):'–';
 
   var noteEl = document.getElementById('stat-tiles-note');
-  if (noteEl) noteEl.textContent = t('avgOverDaysTpl').replace('{n}', doneDays);
+  if(noteEl)noteEl.textContent=metricAvgNote(doneDays);
   document.getElementById('stat-tiles').innerHTML =
     statTile(t('avgMlPerDay'), avgMlPerDay+' <small>'+t('ml')+'</small>') +
     statTile(t('avgPerFeed'), avgPerFeed+' <small>'+t('ml')+'</small>') +
@@ -10701,9 +10761,18 @@ function renderStats(){
   /* same rule as the feed averages: a day still in progress is not a day
      you can average. Last night's sleep counts; tonight's hasn't happened. */
   var doneNap = napTotals.slice(0, -1), doneNight = nightTotals.slice(0, -1);
-  var sleepDone = Math.max(1, doneNap.length);
-  var avgNap = doneNap.reduce(function(a,b){return a+b;},0)/sleepDone;
-  var avgNight = doneNight.reduce(function(a,b){return a+b;},0)/sleepDone;
+  var sleepDone=doneNap.filter(function(v,i){return v+doneNight[i]>0;}).length;
+  var napName=wnText('낮잠','Ngủ ngày'),nightName=wnText('밤잠','Ngủ đêm');
+  var sleepPoints=sleepDays.map(function(d,i){
+    var v=napTotals[i]+nightTotals[i];
+    return {v:v||null,bottom:nightTotals[i],text:Math.floor(Math.round(v/60000)/60)+':'+String(Math.round(v/60000)%60).padStart(2,'0'),label:t('weekday_short')[d.getDay()],
+      detail:fmtMonthDay(d)+' · '+(v?napName+' '+fmtDur(napTotals[i])+' · '+nightName+' '+fmtDur(nightTotals[i]):t('noRecordYet'))};
+  });
+  document.getElementById('sleep-summary').innerHTML=metricHero(wnText('오늘 수면','Thời gian ngủ hôm nay'),sleepPoints[6].v?fmtDur(sleepPoints[6].v):'–','',wnText('자정 기준 · 종료된 수면만 집계','Từ 0 giờ · chỉ tính giấc ngủ đã kết thúc'));
+  document.getElementById('sleep-cap').innerHTML=esc(t('last7days'))+'<span><i class="key-dot" style="background:#d6c5fa"></i>'+napName+'<i class="key-dot" style="background:#9476d7"></i>'+nightName+'</span>';
+  metricBars(document.getElementById('sleep-bars'),sleepPoints,'#d6c5fa');
+  var avgNap = doneNap.reduce(function(a,b){return a+b;},0)/Math.max(1,sleepDone);
+  var avgNight = doneNight.reduce(function(a,b){return a+b;},0)/Math.max(1,sleepDone);
 
   /* THE ONE NUMBER EVERY PARENT OF A THREE-MONTH-OLD ASKS FOR: how long was
      the longest unbroken stretch. It is a maximum, not an average, so
@@ -10718,7 +10787,7 @@ function renderStats(){
   });
 
   var sleepNote = document.getElementById('stat-sleep-note');
-  if (sleepNote) sleepNote.textContent = t('avgOverDaysTpl').replace('{n}', sleepDone);
+  if(sleepNote)sleepNote.textContent=metricAvgNote(sleepDone);
   /* 밤중 깸 — 최근 7일. 기록이 있는 밤만 센다: 아무도 안 찍은 밤은 0번 깬
      밤이 아니라 모르는 밤이고, 그걸 0으로 세면 평균이 조용히 좋아진다. */
   var wakeStat = (function(){
@@ -10737,9 +10806,9 @@ function renderStats(){
   })();
 
   document.getElementById('stat-sleep-tiles').innerHTML =
-    statTile(t('avgNap'), '<span style="font-size:17px">'+fmtDur(avgNap)+'</span>') +
-    statTile(t('avgNight'), '<span style="font-size:17px">'+fmtDur(avgNight)+'</span>') +
-    statTile(t('longestSleep'), '<span style="font-size:17px">'+fmtDur(longestSleepMs)+'</span>') +
+    statTile(t('avgNap'), '<span style="font-size:17px">'+(sleepDone?fmtDur(avgNap):'–')+'</span>') +
+    statTile(t('avgNight'), '<span style="font-size:17px">'+(sleepDone?fmtDur(avgNight):'–')+'</span>') +
+    statTile(wnText('가장 긴 수면 기록','Giấc ngủ dài nhất'), '<span style="font-size:17px">'+(longestSleepMs?fmtDur(longestSleepMs):'–')+'</span>') +
     statTile(t('avgWakes'), '<span style="font-size:17px">' +
       (wakeStat ? esc(t('wakeTimesTpl').replace('{n}', String(wakeStat.avg))) : '-') + '</span>');
 
@@ -10766,7 +10835,7 @@ function renderStats(){
       var d = new Date(e.start);
       if (isNaN(d) || d.getHours()*60 + d.getMinutes() > cutMin) return;
       var k = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-      soFar[k] = (soFar[k] || 0) + e.amount;
+      soFar[k] = (soFar[k] || 0) + Number(e.amount);
     });
     var todayKey = now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
     var pastSum = 0, pastDays = 0;
@@ -10789,25 +10858,25 @@ function renderStats(){
     }
   }
 
-  /* -------- feed bar chart: thin labels + date-vs-weekday format for longer ranges -------- */
-  var maxMl = Math.max(1, feedTotals.reduce(function(a,b){return Math.max(a,b);},0));
-  var labelEvery = feedDays > 20 ? 5 : (feedDays > 9 ? 3 : 1);
-  /* Printing a number over all thirty bars is unreadable at phone width, so
-     the amounts appear only where a date does. */
-  var showValues = feedDays <= 14;
-  document.getElementById('stat-bars').innerHTML = days.map(function(d,i){
-    var pct = Math.round((feedTotals[i]/maxMl)*100);
-    var isToday = (i === days.length-1);
-    var showLabel = isToday || (i % labelEvery === 0);
-    var lbl = showLabel
-      ? (feedDays > 9 ? (d.getMonth()+1)+'/'+d.getDate() : t('weekday_short')[d.getDay()])
-      : '';
-    var val = (showValues && showLabel && feedTotals[i]) ? feedTotals[i] : '';
-    return '<div class="bar-col'+(isToday?' is-today':'')+'">' +
-      '<div class="bar-val">'+val+'</div>' +
-      '<div class="bar-track"><div class="bar" style="height:'+pct+'%" title="'+esc((d.getMonth()+1)+'/'+d.getDate()+' · '+feedTotals[i]+t('ml'))+'"></div></div>' +
-      '<div class="bar-lbl">'+esc(lbl)+'</div></div>';
-  }).join('');
+  var solids=[],milk=[];
+  days.forEach(function(d,i){
+    var row=agg[dayKey(d)], date=fmtMonthDay(d), label=feedDays===7?t('weekday_short')[d.getDay()]:date;
+    var grams=0, count=0, estimated=false;
+    (row?row.entries:[]).forEach(function(e){
+      if(e.type!=='wean')return;
+      var g=mealGrams(e);if(g==null)return;
+      grams+=g;count++;if(estimatedMeal(e))estimated=true;
+    });
+    milk.push({v:feedCounts[i]?feedTotals[i]:null,text:feedTotals[i],label:label,detail:date+' · '+(feedCounts[i]?feedTotals[i]+' ml · '+t('countTimes').replace('{n}',feedCounts[i]):t('noRecordYet'))});
+    solids.push({v:count?grams:null,text:Math.round(grams),label:label,detail:date+' · '+(count?grams+' g · '+count+wnText('끼',' bữa')+(estimated?wnText(' · 추정량 포함',' · có ước tính'):''):t('noRecordYet'))});
+  });
+  metricBars(document.getElementById('stat-bars'),milk,'#f7c64d');
+  var hasMeals=solids.some(function(p){return p.v!=null;});
+  document.getElementById('solid-trend').hidden=!hasMeals;
+  if(hasMeals){
+    document.getElementById('solid-cap').textContent=wnText('이유식 섭취량 (g)','Lượng ăn dặm (g)');
+    metricBars(document.getElementById('solid-bars'),solids,'#8ac7e9');
+  }
 
   renderWeeklyFeed(entries, agg, now);
   renderPoopChart(entries);
@@ -10913,14 +10982,14 @@ function renderPoopChart(entries){
   if (!wrap || !listBox) return;
 
   var poops = entries
-    .filter(function(e){ return e.type==='diaper' && (e.diaper==='dirty' || e.diaper==='both'); })
+    .filter(function(e){ return new Date(e.start).getTime()<=Date.now() && e.type==='diaper' && (e.diaper==='dirty' || e.diaper==='both'); })
     .sort(function(a,b){ return new Date(a.start) - new Date(b.start); });
   var RECENT_N = 8;
   var recent = poops.slice(-RECENT_N);
 
   if (badge) badge.textContent = recent.length ? t('poopRecentTpl').replace('{n}', recent.length) : '';
 
-  if (recent.length < 2){
+  if(!recent.length){
     if (lede) lede.textContent = '';
     wrap.innerHTML = '<div class="empty-note" style="padding:26px 0">'+esc(t('notEnoughData'))+'</div>';
     listBox.innerHTML = '';
@@ -10943,22 +11012,18 @@ function renderPoopChart(entries){
   var closed = gaps.filter(function(g){ return !g.open; });
   var avgMs = closed.reduce(function(a, g){ return a + g.ms; }, 0) / (closed.length || 1);
 
-  /* the headline says the two things worth saying in one sentence */
-  if (lede){
-    lede.innerHTML = t('poopLedeTpl')
-      .replace('{avg}', '<b>' + esc(fmtGapShort(avgMs)) + '</b>')
-      .replace('{last}', '<b>' + esc(fmtElapsedPlain(now - new Date(recent[recent.length-1].start).getTime())) + '</b>');
-  }
-
-  var maxMs = Math.max.apply(null, gaps.map(function(g){ return g.ms; })) || 1;
-  wrap.innerHTML = '<div class="poop-bars">' + gaps.map(function(g){
-    var pct = Math.max(4, Math.round((g.ms / maxMs) * 100));
-    return '<div class="poop-bar-col'+(g.open ? ' is-open' : '')+'">' +
-      '<div class="pb-val">'+esc(fmtGapShort(g.ms))+'</div>' +
-      '<div class="pb-track"><div class="pb-bar" style="height:'+pct+'%"></div></div>' +
-      '<div class="pb-lbl">'+esc(g.open ? t('nowShort') : fmtMonthDay(g.at))+'</div>' +
-    '</div>';
-  }).join('') + '</div>';
+  var ordered=closed.map(function(g){return g.ms;}).sort(function(a,b){return a-b;});
+  var mid=Math.floor(ordered.length/2);
+  var median=ordered.length?(ordered[mid]+ordered[Math.floor((ordered.length-1)/2)])/2:null;
+  var last=recent[recent.length-1].start;
+  lede.innerHTML=metricHero(wnText('마지막 대변 후','Từ lần đi ngoài gần nhất'),fmtDur(now-new Date(last).getTime()),'',dayHeading(last)+' · '+fmtTime(last));
+  if(!wrap.querySelector('.metric-bars')||wrap.dataset.lang!==state.lang||wrap.dataset.closed!==ordered.join(','))wrap.innerHTML='<div class="chart-cap">'+wnText('배변 간격','Khoảng cách giữa các lần')+'<span>'+wnText('연두색은 현재까지','Màu xanh nhạt là khoảng đang tính')+'</span></div><div class="metric-bars"></div><div class="chart-detail" aria-live="polite"></div>'+
+    (closed.length?'<div class="stat-grid">'+statTile(wnText('평균 간격','Trung bình'),esc(fmtDur(avgMs)))+statTile(wnText('중앙값','Trung vị'),esc(fmtDur(median)))+'</div>':'');
+  wrap.dataset.lang=state.lang;wrap.dataset.closed=ordered.join(',');
+  metricBars(wrap.querySelector('.metric-bars'),gaps.map(function(g){
+    var label=g.open?t('nowShort'):fmtMonthDay(g.at);
+    return {v:g.ms,text:fmtGapShort(g.ms),label:label,color:g.open?'#c5e4a5':'#8ac073',detail:(g.open?wnText('현재까지','Đến hiện tại'):label+' '+fmtTime(g.at))+' · '+fmtDur(g.ms)};
+  }),'#8ac073');
 
   /* one line per record: when it was, and how long since the one before it */
   var desc = recent.slice().reverse();
@@ -11401,7 +11466,7 @@ function fmtKgDiff(d){
    axis is TIME, not equal slots: a three-week gap looks like a three-week
    gap, which is the honest shape of a growth curve. */
 function growthCurveSvg(list, unit, gridStep){
-  var W = 340, H = 150, padL = 34, padR = 14, padT = 12, padB = 22;
+  var W = 340, H = 150, padL = 38, padR = 24, padT = 22, padB = 22;
   var first = list[0], last = list[list.length - 1];
   var t0 = new Date(first.date + 'T00:00:00').getTime();
   var t1 = new Date(last.date + 'T00:00:00').getTime();
@@ -11427,43 +11492,42 @@ function growthCurveSvg(list, unit, gridStep){
   });
   var lp = pts[pts.length - 1];
   var anchor = lp[0] > W - padR - 34 ? 'end' : 'middle';
-  svg += '<text class="wc-lbl val" x="' + lp[0].toFixed(1) + '" y="' + (lp[1] - 8).toFixed(1) + '" text-anchor="' + anchor + '">' + last.v + unit + '</text>';
+  svg += '<text class="wc-lbl val" x="' + lp[0].toFixed(1) + '" y="' + (lp[1] - 8).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(fmtDec(last.v)) + unit + '</text>';
   var mmdd = function(d){ return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); };
-  svg += '<text class="wc-lbl" x="' + padL + '" y="' + (H - 6) + '">' + mmdd(first.date) + '</text>' +
+  svg += '<text class="wc-lbl" x="' + padL + '" y="' + (H - 6) + '">' + (first.date===last.date?'':mmdd(first.date)) + '</text>' +
          '<text class="wc-lbl" x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end">' + mmdd(last.date) + '</text>';
   return svg + '</svg>';
 }
 function gMmdd(d){ return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); }
 
+function measurementSummary(key,rows,field,unit){
+  var cap=document.getElementById(key+'-cap'),lede=document.getElementById(key+'-lede');
+  cap.innerHTML='';lede.innerHTML='';
+  if(!rows.length)return;
+  var latest=rows[rows.length-1],prev=rows[rows.length-2];
+  var sub=prev?wnText('직전 대비 ','So với lần trước ')+fmtKgDiff(latest[field]-prev[field])+' '+unit:'';
+  if(rows.length>2)sub+=' · '+wnText('첫 측정 대비 ','So với lần đầu ')+fmtKgDiff(latest[field]-rows[0][field])+' '+unit;
+  lede.innerHTML=metricHero(wnText('최근 측정','Lần đo gần nhất')+' · '+latest.date,fmtDec(latest[field]),unit,sub);
+  cap.innerHTML=wnText('성장 곡선','Biểu đồ tăng trưởng')+'<span>'+esc(t('weightCountTpl').replace('{n}',rows.length))+'</span>';
+}
 function renderWeightCard(){
   var wrap = document.getElementById('weight-chart-wrap');
   var lede = document.getElementById('weight-lede');
-  var badge = document.getElementById('weight-badge');
+
   var listBox = document.getElementById('weight-list');
   var dateEl = document.getElementById('weight-date');
   if (!wrap) return;
   if (dateEl && !dateEl.value) dateEl.value = toDateValue();
 
   var ws = readWeights();
-  if (badge) badge.textContent = ws.length ? t('weightCountTpl').replace('{n}', ws.length) : '';
+  measurementSummary('weight',ws,'kg','kg');
+
   if (!ws.length){
     if (lede) lede.textContent = '';
     wrap.innerHTML = '<div class="empty-note" style="padding:18px 0">'+esc(t('weightEmpty'))+'</div>';
     listBox.innerHTML = '';
     return;
   }
-
-  var last = ws[ws.length - 1], first = ws[0];
-  var html = t('weightLedeTpl')
-    .replace('{kg}', fmtDec(last.kg))
-    .replace('{gain}', fmtDec(Math.round((last.kg - first.kg) * 100) / 100));
-  if (ws.length > 1){
-    var prev = ws[ws.length - 2];
-    var diff = Math.round((last.kg - prev.kg) * 100) / 100;
-    html += '<br>' + esc(t(diff >= 0 ? 'weightPrevTpl' : 'weightPrevDownTpl')
-      .replace('{d}', gMmdd(prev.date)).replace('{diff}', String(Math.abs(diff))));
-  }
-  lede.innerHTML = html;
 
   wrap.innerHTML = growthCurveSvg(ws.map(function(w){ return { date: w.date, v: w.kg }; }), 'kg', 0.5);
 
@@ -11501,7 +11565,7 @@ function renderWeightCard(){
       } }];
       if (canTouch(w2.author)) items.push({ label: t('delete'), icon: 'trash', danger: true, fn: function(){
         apiMutate('deleteWeight', { id: w2.id }).then(function(){
-          renderGrowth(); toast(t('deletedToast'));
+          renderGrowth(); 
         }).catch(function(err){ toast(err.message); });
       } });
       openKebabMenu(btn, items);
@@ -11548,19 +11612,26 @@ function schedShownText(s){
 function renderHeightCard(){
   var wrap = document.getElementById('height-chart-wrap');
   var lede = document.getElementById('height-lede');
-  var badge = document.getElementById('height-badge');
+
   if (!wrap) return;
   var hs = readHeights();
-  if (badge) badge.textContent = hs.length ? t('weightCountTpl').replace('{n}', hs.length) : '';
+  measurementSummary('height',hs,'cm','cm');
+  var list=document.getElementById('height-list');
+  list.innerHTML=(state.gHeightAll?hs.slice():hs.slice(-3)).reverse().map(function(h,i){
+    var prev=hs[hs.length-2-i];
+    return '<div class="weight-row"><span class="wr-date">'+esc(gMmdd(h.date))+'</span><span class="wr-kg">'+esc(fmtDec(h.cm))+' cm</span>'+(prev?'<span class="wr-diff">'+esc(fmtKgDiff(h.cm-prev.cm))+'</span>':'')+'</div>';
+  }).join('');
+  if(!state.gHeightAll && hs.length>3){
+    list.innerHTML+='<button class="gmore" type="button">'+esc(t('weightAllTpl').replace('{n}',hs.length))+' ›</button>';
+    list.querySelector('button').onclick=function(){state.gHeightAll=true;renderHeightCard();};
+  }
+
   if (!hs.length){
     lede.textContent = '';
     wrap.innerHTML = '<div class="empty-note" style="padding:18px 0">'+esc(t('heightEmpty'))+'</div>';
     return;
   }
-  var last = hs[hs.length - 1], first = hs[0];
-  lede.innerHTML = t('heightLedeTpl')
-    .replace('{cm}', fmtDec(last.cm))
-    .replace('{gain}', fmtDec(Math.round((last.cm - first.cm) * 10) / 10));
+
   wrap.innerHTML = growthCurveSvg(hs.map(function(h){ return { date: h.date, v: h.cm }; }), 'cm', 2);
 }
 /* ---- the calendar ------------------------------------------------------ */
@@ -11929,7 +12000,7 @@ async function evSubmit(remove){
     state.gDate=target;state.gMonth=target.slice(0,7);ok=true;
   }catch(err){toast(err.message||'Error');}
   finally{controls.forEach(function(el){el.disabled=false;});evBusy=false;}
-  if(ok){evClose();toast(t('savedToast'));}
+  if(ok){evClose();}
 }
 function wireEventEditor(){
   evNode('gcal-fab').onclick=function(){evOpen('s');};
@@ -12100,8 +12171,8 @@ function renderPayPeriodPage(){
     '<div class="t-money big' + (headAmt ? '' : ' is-zero') + '">' + esc(fmtVnd(headAmt)) + '</div>' +
     '<div class="t-caption" style="margin-top:3px">' +
       esc(t('payDaysTpl').replace('{n}', paid ? paid.days : tot.days)) +
-      ((paid ? (paid.leaveDays||0) : tot.leaveDays) ? ' · ' + esc(t('leaveDaysTpl')
-        .replace('{n}', paid ? paid.leaveDays : tot.leaveDays)) : '') +
+
+
       ((paid ? paid.otMin : tot.otMin) ? ' · ' + esc(t('payOtTpl')
         .replace('{t}', fmtWorkDur(paid ? paid.otMin : tot.otMin))) : '') +
     '</div>' +
@@ -12139,8 +12210,8 @@ function renderPayPeriodPage(){
     var sh = shiftOn(ds), lv = leaveOn(ds), ots = otOn(ds);
     var sub = [], amt = 0, cls = '', wait = false;
     if (lv){
-      sub.push(t('leaveLabel'));
-      if (lv.status === 'ok') amt += payroll().leavePay; else wait = true;
+      sub.push('—');
+      if (lv.status === 'ok') amt += payroll().leavePay;
     } else if (sh){
       /* 근무 시간을 손댄 건 따로 승인을 받는다 — 승인 전까지는 하루치가
          그대로 계산되므로, 금액이 아니라 줄에 대기 표시를 붙인다. */
@@ -12326,7 +12397,7 @@ function payPending(){
            leaves: readLeaves().filter(function(x){ return x.status === 'pending'; }) };
 }
 function payPendingCount(){ var p = payPending();
-  return p.shifts.length + p.ends.length + p.ot.length + p.leaves.length; }
+  return p.shifts.length + p.ends.length + p.ot.length; }
 /* 근무를 시작한 날 이전은 이 앱의 일이 아니다 */
 function payStarted(ds){ return ds >= payroll().startDate; }
 function paySelectedDate(){ return state.payDate || toDateValue(); }
@@ -12406,7 +12477,7 @@ var SETTLE_HIDE_FROM = '2026-11-01', SETTLE_HIDE_TO = '2026-11-09';
 /* 정산을 가리는 기간에는 **금액이 적힌 모든 자리**를 같이 가린다. 서브탭만
    숨기고 도장 화면의 '이번 기간 ₫'·오늘 일당·고른 날 일당을 남겨 두면 가린
    뜻이 없다 — 2026-11-02 그녀가 아빠 프로필로 들어가 스크린샷으로 잡아냈다.
-   숨기는 건 금액뿐이고, 날짜·근무 일수·연차 일수는 그대로 보여준다(내니가
+   숨기는 건 금액뿐이고, 날짜·근무 일수는 그대로 보여준다(내니가
    자기 출근을 확인하는 데 필요한 값이다). */
 function payVnd(n){ return canSeeSettle() ? fmtVnd(n) : ''; }
 function canSeeSettle(){
@@ -12472,16 +12543,16 @@ function renderPayGlance(){
   var shortDay = function(ds){ return payDateLabel(ds).replace(/\s*\(.*\)$/, ''); };
   var dleft = Math.round((new Date(pr.payday + 'T00:00:00') - new Date(toDateValue() + 'T00:00:00')) / 86400000);
   var days = paid ? paid.days : tot.days;
-  var lv = paid ? (paid.leaveDays || 0) : tot.leaveDays;
+
   var otMin = paid ? paid.otMin : tot.otMin;
   /* 이번 기간 한 줄 — 지난 급여 줄과 같은 부품(개편안 .prow) */
   box.innerHTML = '<div class="sec-h">' + esc(t('payThisPeriod')) + '</div>' +
     '<button type="button" class="prow" id="pay-glance-go" style="padding-top:0">' +
       '<span class="t"><b>' + esc(shortDay(pr.from)) + ' – ' + esc(shortDay(pr.to)) + '</b>' +
         '<span>' + esc(t('payDaysTpl').replace('{n}', days)) +
-          ' · ' + esc(t('leaveLeftTpl').replace('{n}', leaveStat(toDateValue()).left)) +
+
           (otMin ? ' · ' + esc(t('payOtTpl').replace('{t}', fmtWorkDur(otMin))) : '') +
-          (lv ? ' · ' + esc(t('leaveDaysTpl').replace('{n}', lv)) : '') + '</span></span>' +
+          '</span></span>' +
       '<span class="p-amt"><b>' + esc(fmtVndNum(paid ? paid.amount : tot.amount)) + '</b>' +
         '<span class="pay-pill ' + (paid ? 'paid' : (dleft < 0 ? 'late' : 'soon')) + '">' +
           esc(paid ? t('payPaidShortTpl').replace('{d}', shortDay(paid.paidAt.slice(0,10)))
@@ -12512,15 +12583,15 @@ function setTabBadge(tab, n){
   el.textContent = n === true ? '' : (n > 9 ? '9+' : String(n));
   el.setAttribute('aria-hidden', 'true');
 }
-/* 설정에는 급여·수유 계획·아기 정보·휴지통이 들어 있다 — 내니 폰에서 열 일이
-   아니다. 톱니를 감추는 것으로 충분한 이유: 돌아올 길이 따로 있기 때문이다.
-   헤더의 이름 동그라미(#btn-profile)는 누구에게나 남아 있고, 거기서 '엄마'를
-   고르면 PIN을 거쳐 다시 엄마가 된다. 톱니를 감춘다고 잠기지 않는다. */
+/* 관리 설정과 개인 설정은 프로필별로 구분한다. */
+
+
+
 /* 급여 탭(돼지저금통) 자체를 보여도 되는가. 가리는 기간에는 서브탭·금액만
    치우는 게 아니라 **탭을 통째로** 치운다 — 2026-11-02 "아예 저 돼지저금통
    메뉴가 안보이게 해달라고 다른 사람들은".
-   내니는 그 안에서 출근 도장을 찍었으므로, 탭이 사라지는 동안에는 첫 화면
-   도장 띠가 아침 시간대를 넘어 하루 종일 서 있는다(renderStampRow 참고). */
+
+   내니는 기록 탭의 출근 버튼도 사용할 수 있다. */
 function canSeePayTab(){ return canSeeSettle(); }
 function syncPayTabAccess(){
   var btn = document.querySelector('.tab-btn[data-tab="pay"]');
@@ -12565,9 +12636,9 @@ function renderPayToday(){
   if (!payStarted(today)){
     sub = t('payNotStartedTpl').replace('{d}', payDateLabel(payroll().startDate).replace(/\s*\(.*\)$/, ''));
   } else if (lvT){
-    mark = '<span class="ok">\u2713</span>';
-    sub = t('leaveLabel') + (lvT.status !== 'ok' ? ' · ' + t('payRequested') : '');
-    right = payVnd(payroll().leavePay);
+    sub = '—';
+
+
   } else if (sh){
     mark = '<span class="ok">\u2713</span>';
     sub = shiftTimeLabel(sh) + ' · ' +
@@ -12652,7 +12723,7 @@ function payShiftMonth(delta){
   var mk = payMonthKey();
   var d = new Date(Number(mk.slice(0,4)), Number(mk.slice(5,7)) - 1 + delta, 1);
   state.payMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  renderPayCalendar();
+  state.payDate=null;renderPayCalendar();renderPayDay();
 }
 function payDateLabel(ds){
   var d = new Date(ds + 'T00:00:00');
@@ -12676,7 +12747,7 @@ function renderPayApprovals(){
   var box = document.getElementById('pay-approvals');
   if (!box) return;
   var p = payPending();
-  if (!isMasterUser() || (!p.shifts.length && !p.ends.length && !p.ot.length && !p.leaves.length)){ box.innerHTML = ''; return; }
+  if (!isMasterUser() || (!p.shifts.length && !p.ends.length && !p.ot.length)){ box.innerHTML = ''; return; }
   var rows = p.shifts.map(function(x){
     return payApprovalRow(esc(payDateLabel(x.date)) + ' · ' + esc(t('payReqStamp')),
       fmtVnd(payroll().daily), 'shift', x.id);
@@ -12688,16 +12759,7 @@ function renderPayApprovals(){
   })).concat(p.ot.map(function(x){
     return payApprovalRow(esc(payDateLabel(x.date)) + ' · ' + esc(x.start) + '–' + esc(x.end),
       fmtVnd(otMins(x) * otPerMinute()), 'ot', x.id);
-  })).concat(p.leaves.map(function(x){
-    /* 승인을 누르기 전에 알아야 하는 숫자는 "남은 연차 중 몇 일째인가"다.
-       남은 게 없으면 초과라고 말해준다 — 실수로 12일째를 승인하지 않게. */
-    var st = leaveStat(x.date);
-    var sub = st.left > 0
-      ? t('leaveLeftOfTpl').replace('{left}', st.left).replace('{n}', 1)
-      : t('leaveOverWarn');
-    return payApprovalRow(esc(payDateLabel(x.date)) + ' · ' + esc(t('leaveLabel')) +
-        '<br><span class="pay-sub' + (st.left > 0 ? '' : '" style="color:var(--warn-fg)') + '">' + esc(sub) + '</span>',
-      payVnd(payroll().leavePay), 'leave', x.id);
+
   })).join('');
   box.innerHTML = '<div class="card" style="border-color:var(--primary)">' +
     '<div class="pay-row"><b class="t-card">' + esc(t('payApprovals')) + '</b>' +
@@ -12713,10 +12775,7 @@ function renderPayApprovals(){
     apiMutate('clearShiftTimes', { id: b.dataset.noEnd }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
   $$('[data-ok-ot]', box).forEach(function(b){ b.addEventListener('click', function(){
     apiMutate('approveOt', { id: b.dataset.okOt }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
-  $$('[data-ok-leave]', box).forEach(function(b){ b.addEventListener('click', function(){
-    apiMutate('approveLeave', { id: b.dataset.okLeave }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
-  $$('[data-no-leave]', box).forEach(function(b){ b.addEventListener('click', function(){
-    apiMutate('deleteLeave', { id: b.dataset.noLeave }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
+
   $$('[data-no-ot]', box).forEach(function(b){ b.addEventListener('click', function(){
     apiMutate('deleteOt', { id: b.dataset.noOt }).then(renderPay).catch(function(e){ toast(e.message); }); }); });
 }
@@ -12725,33 +12784,22 @@ function renderPayMine(){
   var box = document.getElementById('pay-mine');
   if (!box) return;
   if (isMasterUser()){ box.innerHTML = ''; return; }
-  var mine = readLeaves().filter(function(x){
-    return x.status === 'pending' && sameAuthor(x.by, state.author); });
+
+
   var ends = readShifts().filter(function(x){
     return x.timeStatus === 'pending' && sameAuthor(x.timeBy, state.author); });
-  if (!mine.length && !ends.length){ box.innerHTML = ''; return; }
-  var rows = mine.map(function(x){
-    return '<div class="pay-line"><div class="grow">' +
-      '<div class="t-value">' + esc(payDateLabel(x.date)) + '</div>' +
-      '<div class="pay-sub">' + esc(t('leaveLabel')) + '</div></div>' +
-      '<div class="pay-val"><span class="t-value">' + esc(payVnd(payroll().leavePay)) + '</span>' +
-      '<span class="pay-chip soft">' + esc(t('payRequested')) + '</span></div>' +
-      '<button type="button" class="pay-chip" data-mine-leave="' + esc(x.id) + '">' +
-        esc(t('leaveCancel')) + '</button></div>';
-  }).concat(ends.map(function(x){
+  if (!ends.length){ box.innerHTML = ''; return; }
+  var rows = ends.map(function(x){
+
     return '<div class="pay-line"><div class="grow">' +
       '<div class="t-value">' + esc(payDateLabel(x.date)) + '</div>' +
       '<div class="pay-sub">' + esc(shiftTimeLabel(x)) + '</div></div>' +
       '<span class="pay-chip soft">' + esc(t('payRequested')) + '</span></div>';
-  })).join('');
+  }).join('');
   box.innerHTML = '<div class="card">' +
     '<div class="pay-row"><b class="t-card">' + esc(t('mineWaitingTpl')
-      .replace('{n}', mine.length + ends.length)) + '</b></div>' + rows + '</div>';
-  $$('[data-mine-leave]', box).forEach(function(b){
-    b.addEventListener('click', function(){
-      doLeaveRemove(readLeaves().filter(function(x){ return x.id === b.dataset.mineLeave; })[0]);
-    });
-  });
+      .replace('{n}', ends.length)) + '</b></div>' + rows + '</div>';
+
 }
 function renderPayCalendar(){
   var grid = document.getElementById('pay-grid');
@@ -12769,22 +12817,22 @@ function renderPayCalendar(){
     var inMonth = readShifts().filter(function(x){ return x.date.slice(0,7) === mk; });
     var okN = inMonth.filter(function(x){ return x.status === 'ok'; }).length;
     var waitN = inMonth.length - okN;
-    var lvMonth = readLeaves().filter(function(x){ return x.date.slice(0,7) === mk; });
-    var lvOk = lvMonth.filter(function(x){ return x.status === 'ok'; }).length;
-    var waitAll = waitN + (lvMonth.length - lvOk);
+    var waitAll=waitN;
+
+
     sumEl.textContent = t('payDaysTpl').replace('{n}', okN) +
-      (lvOk ? ' · ' + t('leaveDaysTpl').replace('{n}', lvOk) : '') +
+
       (waitAll ? ' · ' + t('payPendingCountTpl').replace('{n}', waitAll) : '');
   }
   /* 범례와 안내를 한 줄로. 승인 대기 점은 기다리는 것이 있을 때만 — 대개 0인데
      늘 자리를 차지하고 있었다. 그리고 "그 날 기록이 열려요"로는 거기서 시간을
      고칠 수 있다는 말이 안 돼서, 내니가 찾지 못했다. */
   if (legEl){
-    var hasWait = readShifts().some(function(x){ return x.date.slice(0,7) === mk && x.status !== 'ok'; }) ||
-                  readLeaves().some(function(x){ return x.date.slice(0,7) === mk && x.status !== 'ok'; });
+    var hasWait=waitN>0;
+
     legEl.innerHTML = '<span>' + esc(t('payCalHint')) + '</span>' +
       '<span><i style="background:var(--attendance)"></i>' + esc(t('payLegendOn')) + '</span>' +
-      '<span><i style="background:#a595e6"></i>' + esc(t('leaveLabel')) + '</span>' +
+
       (hasWait ? '<span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted-2)"></i>' +
         esc(t('payLegendWait')) + '</span>' : '') +
       '<span><i style="background:var(--primary)"></i>' + esc(t('otTitle')) + '</span>';
@@ -12795,16 +12843,17 @@ function renderPayCalendar(){
      늘 열려 있는 것과 같은 말이 된다. */
   var todayStr = toDateValue(), sel = state.payDate;
   var cells = '';
+  document.getElementById('pay-now').hidden=state.payDate===toDateValue()&&mk===toDateValue().slice(0,7);
   for (var i = 0; i < firstDow; i++) cells += '<div class="gcal-day is-out"></div>';
   for (var d = 1; d <= days; d++){
     var ds = mk + '-' + String(d).padStart(2, '0');
-    var sh = shiftOn(ds), ots = otOn(ds), lv = leaveOn(ds);
+    var sh = shiftOn(ds), ots = otOn(ds);
     var okOt = ots.some(function(x){ return x.status === 'ok'; });
     var pendOt = ots.some(function(x){ return x.status === 'pending'; });
-    /* 출근은 민트 점, 연차는 보라 점. 승인 대기는 둘 다 속 빈 원 — 채워지면
-       확정이라는 규칙 하나로 읽힌다. */
-    var mark = lv ? '<i class="pay-dot leave' + (lv.status === 'pending' ? ' pending' : '') + '"></i>'
-             : sh ? '<i class="pay-dot' + (sh.status === 'pending' ? ' pending' : '') + '"></i>' : '';
+    var mark = sh ? '<i class="pay-dot' + (sh.status === 'pending' ? ' pending' : '') + '"></i>' : '';
+
+
+
     if (okOt || pendOt) mark += '<i class="pay-dot ot"' + (pendOt && !okOt ? ' style="opacity:.45"' : '') + '></i>';
     cells += '<button type="button" class="gcal-day' +
       (ds === todayStr ? ' is-today' : '') + (ds === sel ? ' is-sel' : '') +
@@ -12856,20 +12905,11 @@ function renderPayDay(){
     (locked ? '<span class="pay-chip ok">' + esc(t('payPaidAt').replace('{d}', '')) + '</span>' : '') +
     '<button type="button" class="pay-chip" id="pay-day-close" style="margin-left:auto">' + esc(t('payClose')) + '</button>' +
     '</div>';
-  /* 연차인 날은 근무 이야기를 하지 않는다 — 하루가 두 번 계산될 수 없으니
-     이 카드에 있을 것은 연차 하나뿐이다. */
+
+
   if (lv){
-    html += '<div class="pay-line"><span>' + esc(t('leaveLabel')) +
-      (lv.status !== 'ok' ? ' <span class="pay-chip soft">' + esc(t('payRequested')) + '</span>' : '') + '</span>' +
-      '<span class="t-money' + (lv.status !== 'ok' ? ' is-quiet' : '') + '">' +
-        esc(payVnd(payroll().leavePay)) + '</span></div>';
-    if (!locked && (isMasterUser() || (lv.status === 'pending' && sameAuthor(lv.by, state.author)))){
-      html += '<div class="pay-actions"><button type="button" class="pay-textbtn quiet" id="pay-day-leave-del">' +
-        esc(lv.status === 'pending' ? t('leaveCancel') : t('payRemove')) + '</button></div>';
-    }
-    box.innerHTML = html;
-    var lvDel = document.getElementById('pay-day-leave-del');
-    if (lvDel) lvDel.addEventListener('click', function(){ doLeaveRemove(lv); });
+    box.innerHTML=html;
+
     var cl0 = document.getElementById('pay-day-close');
     if (cl0) cl0.addEventListener('click', function(){ state.payDate = null; renderPay(); });
     return;
@@ -12881,7 +12921,7 @@ function renderPayDay(){
     html += '<div class="pay-line"><span>' + esc(t('payStampAt')) + '</span>' +
       '<span class="t-value is-quiet">' + (fmtTime(sh.at) ? esc(fmtTime(sh.at)) : '—') + '</span></div>';
   } else if (future){
-    /* 앞날은 연차를 넣으러 누르는 자리다 — 출근 기록이 없는 게 당연하다 */
+
     html += '<div class="pay-line"><span>' + esc(t('payFutureDay')) + '</span>' +
       '<span class="t-value is-quiet">' + esc(t('payInDaysTpl')
         .replace('{n}', Math.round((new Date(ds+'T00:00:00') - new Date(toDateValue()+'T00:00:00'))/86400000))) +
@@ -12924,7 +12964,7 @@ function renderPayDay(){
     html += '<div class="pay-line"><b>' + esc(t('payDayWage')) + '</b>' +
       '<span class="t-money">' + esc(payVnd(shiftWage(sh) + Math.round(dayMin * otPerMinute()))) + '</span></div>';
   }
-  if (!locked && payStarted(ds)){
+  if ((!future || sh) && !locked && payStarted(ds)){
     html += '<div class="pay-actions">';
     if (!sh && !future){
       html += '<button type="button" class="pay-textbtn" id="pay-day-stamp">' +
@@ -12936,8 +12976,8 @@ function renderPayDay(){
       html += '<button type="button" class="pay-textbtn" id="pay-day-end">' +
         esc(sh.start || sh.end ? t('payEditTimes') : t('paySetEnd')) + '</button>';
     }
-    if (!sh) html += '<button type="button" class="pay-textbtn" id="pay-day-leave">' +
-      esc(isMasterUser() ? t('leaveMark') : t('leaveAsk')) + '</button>';
+
+
     if (!future) html += '<button type="button" class="pay-textbtn quiet" id="pay-day-ot">' + esc(t('payAddOt')) + '</button>';
     html += '</div>';
   }
@@ -12956,8 +12996,8 @@ function renderPayDay(){
   if (un) un.addEventListener('click', function(){ doUnstamp(sh); });
   var ot = document.getElementById('pay-day-ot');
   if (ot) ot.addEventListener('click', function(){ openOtSheet(ds); });
-  var lvBtn = document.getElementById('pay-day-leave');
-  if (lvBtn) lvBtn.addEventListener('click', function(){ doLeave(ds); });
+
+
 }
 function renderPayPeriodCard(){
   var box = document.getElementById('pay-period');
@@ -12975,9 +13015,9 @@ function renderPayPeriodCard(){
   var days = already ? already.days : tot.days;
   var amt = already ? already.amount : tot.amount;
   var oMoney = Math.round(oMin * otPerMinute());
-  var lvDays = already ? (already.leaveDays || 0) : tot.leaveDays;
-  var lvMoney = lvDays * payroll().leavePay;
-  var workMoney = Math.max(0, amt - oMoney - lvMoney);
+  var workMoney = Math.max(0, amt - oMoney);
+
+
   var shortDay = function(ds){ return payDateLabel(ds).replace(/\s*\(.*\)$/, ''); };
   var html = '<div class="pay-money"><div class="pay-label">' +
     esc(already ? t('payTotalLabel') : t('paySoFar')) + '</div>' +
@@ -12995,17 +13035,17 @@ function renderPayPeriodCard(){
     '<div class="lab"><span>' + esc(shortDay(pr.from)) + ' – ' + esc(shortDay(pr.to)) + '</span>' +
       '<span>' + esc(t('payProgTpl').replace('{a}', days).replace('{b}', dayN)) + '</span></div></div>';
   html += '<div class="calc" role="group" aria-label="' + esc(t('payCalcTitle')) + '">' +
-      '<div class="r"><span class="k">' + esc(t('payCalcWork')) +
+      '<div class="r"><span class="k">' + esc(wnText('기본 급여','Lương cơ bản')) +
         '<em>' + esc(days ? (workMoney === days * payroll().daily
           ? t('payCalcWorkTpl').replace('{n}', days).replace('{w}', fmtVndNum(payroll().daily))
-          : t('payDaysTpl').replace('{n}', days)) : t('payNoneYet')) + '</em></span>' +
-        '<span class="v' + (days ? '' : ' zero') + '">' + esc(fmtVnd(workMoney)) + '</span></div>' +
+          : t('payDaysTpl').replace('{n}', days)) : (workMoney?'':t('payNoneYet'))) + '</em></span>' +
+        '<span class="v' + (workMoney ? '' : ' zero') + '">' + esc(fmtVnd(workMoney)) + '</span></div>' +
       '<div class="r"><span class="k">' + esc(t('payOtLabel')) +
         '<em>' + esc(oMin ? fmtWorkDur(oMin) + (oMin % 60 === 0 && !already ? ' × ' + fmtVnd(otPerMinute() * 60) : '') : t('payNoneYet')) + '</em></span>' +
         '<span class="v' + (oMin ? '' : ' zero') + '">' + esc(fmtVnd(oMoney)) + '</span></div>' +
-      '<div class="r"><span class="k">' + esc(t('leaveLabel')) +
-        '<em>' + esc(lvDays ? t('leaveDaysTpl').replace('{n}', lvDays) : t('payNoneThisPeriod')) + '</em></span>' +
-        '<span class="v' + (lvDays ? '' : ' zero') + '">' + esc(fmtVnd(lvMoney)) + '</span></div>' +
+
+
+
     '</div>';
   /* 큰 금액은 지금까지 찍힌 것뿐이다 — 기간이 끝나면 얼마가 될지를 계산
      블록 바로 밑에 한 줄로. 막대는 '며칠 찼나'만 말하고 '그래서 얼마'는
@@ -13036,7 +13076,7 @@ function renderPaySettleFoot(pr, already, tot, boxId){
   var b1 = foot.querySelector('[data-pay-mark]');
   if (b1) b1.addEventListener('click', function(){
     apiMutate('markPaid', { from: pr.from, to: pr.to, payday: pr.payday })
-      .then(function(){ redraw(); toast(t('savedToast')); })
+      .then(function(){ redraw();  })
       .catch(function(e){ toast(e.message); });
   });
   var b2 = foot.querySelector('[data-pay-undo]');
@@ -13139,7 +13179,7 @@ function doStamp(ds){
   apiMutate(mutation, { date: ds, today: today, at: at, author: state.author, tempId: tempId })
     .then(function(result){
       if (result && result.shift) remapShiftId(tempId, result.shift.id);
-      renderPay(); renderStampRow(); toast(mine ? t('savedToast') : t('otSent'));
+      renderPay(); renderStampRow(); if(!mine)toast(t('otSent'));
     })
     .catch(function(e){ localShiftDrop(tempId); toast(e.message); });
 }
@@ -13164,7 +13204,7 @@ function doLeave(ds){
   apiMutate('addLeave', { date: ds, at: at, author: state.author, tempId: tempId })
     .then(function(result){
       if (result && result.leave) remapLeaveId(tempId, result.leave.id);
-      renderPay(); toast(master ? t('savedToast') : t('otSent'));
+      renderPay(); if(!master)toast(t('otSent'));
     })
     .catch(function(e){ localLeaveDrop(tempId); toast(e.message); });
 }
@@ -13181,7 +13221,7 @@ function doLeaveRemove(lv){
   if (!lv) return;
   var kept = lv.id, row = (appState.leaves || []).filter(function(x){ return x.id === kept; })[0];
   localLeaveDrop(kept);
-  apiMutate('deleteLeave', { id: kept }).then(function(){ renderPay(); toast(t('deletedToast')); })
+  apiMutate('deleteLeave', { id: kept }).then(function(){ renderPay();  })
     .catch(function(e){ if (row) localLeaveAdd(row); toast(e.message); });
 }
 function doUnstamp(sh){
@@ -13189,7 +13229,7 @@ function doUnstamp(sh){
   /* 지우는 쪽도 같은 규칙. 되돌릴 것은 지운 그 줄 하나뿐이라 그대로 들고 있는다. */
   var kept = sh.id, row = (appState.shifts || []).filter(function(x){ return x.id === kept; })[0];
   localShiftDrop(kept);
-  apiMutate('deleteShift', { id: kept }).then(function(){ renderPay(); renderStampRow(); toast(t('deletedToast')); })
+  apiMutate('deleteShift', { id: kept }).then(function(){ renderPay(); renderStampRow();  })
     .catch(function(e){ if (row) localShiftAdd(row); toast(e.message); });
 }
 /* ---- 퇴근 시각 시트 ----
@@ -13242,12 +13282,12 @@ function saveEndSheet(){
   if (!v.start && !v.end){
     /* 둘 다 계약상 시각으로 돌려놨다 = 정상 근무로 되돌리기 */
     apiMutate('clearShiftTimes', { id: endSheetShift.id })
-      .then(function(){ renderPay(); toast(t('savedToast')); })
+      .then(function(){ renderPay();  })
       .catch(function(e){ toast(e.message); });
     return;
   }
   apiMutate('setShiftTimes', { id: endSheetShift.id, start: v.start, end: v.end })
-    .then(function(){ renderPay(); toast(isMasterUser() ? t('savedToast') : t('otSent')); })
+    .then(function(){ renderPay(); if(!isMasterUser())toast(t('otSent')); })
     .catch(function(e){ toast(e.message); });
 }
 /* ---- 오버타임 시트 ---- */
@@ -13430,14 +13470,14 @@ function renderSettings(){
     $$('[data-vi-type]', customBox).forEach(function(input){
       input.addEventListener('change', function(){
         apiMutate('updateCustomType', { id: input.dataset.viType, nameVi: input.value.trim() })
-          .then(function(){ renderAll(); toast(t('savedToast')); })
+          .then(function(){ renderAll();  })
           .catch(function(err){ toast(err.message); });
       });
     });
     $$('[data-unit-type]', customBox).forEach(function(input){
       input.addEventListener('change', function(){
         apiMutate('updateCustomType', { id: input.dataset.unitType, unit: input.value.trim() })
-          .then(function(){ renderAll(); toast(t('savedToast')); })
+          .then(function(){ renderAll();  })
           .catch(function(err){ toast(err.message); });
       });
     });
@@ -13445,7 +13485,7 @@ function renderSettings(){
       btn.addEventListener('click', function(){
         apiMutate('deleteCustomType', { id: btn.dataset.delType }).then(function(){
           renderQuickActions(); renderSettings();
-          toast(t('deletedToast'));
+          
         }).catch(function(err){ toast(err.message); });
       });
     });
@@ -13485,7 +13525,7 @@ function renderAuthorManageList(){
   $$('[data-vi-author]', box).forEach(function(input){
     input.addEventListener('change', function(){
       apiMutate('updateCustomAuthor', { id: input.dataset.viAuthor, nameVi: input.value.trim() })
-        .then(function(){ renderAll(); toast(t('savedToast')); })
+        .then(function(){ renderAll();  })
         .catch(function(err){ toast(err.message); });
     });
   });
@@ -13493,7 +13533,7 @@ function renderAuthorManageList(){
     btn.addEventListener('click', function(){
       apiMutate('deleteCustomAuthor', { id: btn.dataset.delAuthor }).then(function(){
         renderSettings();
-        toast(t('deletedToast'));
+        
       }).catch(function(err){ toast(err.message); });
     });
   });
@@ -13656,7 +13696,7 @@ function fillTrash(box,items){
       var id = btn.dataset.restore;
       btn.disabled = true;
       apiMutate('restoreEntry', { id: id })
-        .then(function(){ renderAll(); renderSettings(); renderTrash(); toast(t('restoredToast')); })
+        .then(function(){ renderAll(); renderSettings(); renderTrash();  })
         .catch(function(err){ btn.disabled = false; toast(err.message); });
     });
   });
@@ -13685,7 +13725,7 @@ function setAuthor(name){
     if (state.tab === 'settings') renderSettings();
     renderProfilePill();
     syncSettingsAccess();
-    toast(t('savedToast'));
+    toast(wnText('완료','Hoàn tất'));
   });
 }
 
@@ -14607,6 +14647,14 @@ function saveEntryDetail(){
   }
   /* 사진 — 이미 올라간 것만 적는다. 올라가는 중이면 아래에서 기다린다. */
   payload.photos = entryPhotoRefs();
+  entryPhotos.forEach(function(photo){
+    if(photo.saved||photo.state==='done')return;
+    var token={};startWriteStatus(token,false);
+    Promise.resolve(photo.up).then(function(){
+      finishWriteStatus(token,photo.state==='done');
+      if(photo.state!=='done')toast(t(photoErrIsFinal(photo.err)?'photoFailed':'photoQueued'));
+    },function(err){finishWriteStatus(token,false);toast(t(photoErrIsFinal(err)?'photoFailed':'photoQueued'));});
+  });
   var noteVal = document.getElementById('f-note').value.trim();
   payload.note = noteVal;
   /* WHO WROTE THE RECORD IS NOT WHO IS HOLDING THE PHONE. Correcting the
@@ -14639,7 +14687,7 @@ function saveEntryDetail(){
   for (var f in payload) if (f !== 'id') raw[f] = payload[f];
   closeEntryDetail();
   renderAll();
-  toast(t('savedToast'));
+  
 
   apiMutate('updateEntry', payload)
     .then(function(){ renderAll(); })
@@ -14676,7 +14724,7 @@ function deleteEntryDetail(){
   appState.entries = prev.filter(function(e){ return e.id !== id; });
   closeEntryDetail();
   renderAll();
-  toast(t('deletedToast'));
+  
   apiMutate('deleteEntry', { id: id })
     .then(function(){ renderAll(); })
     .catch(function(err){ appState.entries = prev; renderAll(); toast(err.message); });
@@ -15124,7 +15172,7 @@ function renderMemoList(){
             if (!tr) throw new Error('empty');
             return apiMutate('updateMemo', { id: m.id, translation: tr });
           }).then(function(){
-            renderMemoList(); updateMemoPreview(); toast(t('savedToast'));
+            renderMemoList(); updateMemoPreview(); 
           /* whatever went wrong — no engine, no network, an empty answer —
              what she needs to read is that the translation did not happen,
              not the browser's own words for it */
@@ -15134,7 +15182,7 @@ function renderMemoList(){
       if (canTouch(m.author)) items.push({ label: t('delete'), icon: 'trash', danger: true, fn: function(){
         apiMutate('deleteMemo', { id: m.id }).then(function(){
           renderMemoList(); updateMemoPreview();
-          toast(t('deletedToast'));
+          
         }).catch(function(err){ toast(err.message); });
       } });
       openKebabMenu(btn, items);
@@ -15165,13 +15213,13 @@ function renderMemoList(){
             if (!tr) throw new Error('empty');
             return apiMutate('updateMemoReply', { memoId: parts[0], id: parts[1], translation: tr });
           }).then(function(){
-            renderMemoList(); updateMemoPreview(); toast(t('savedToast'));
+            renderMemoList(); updateMemoPreview(); 
           }).catch(function(){ toast(t('translateFailed')); });
         } });
       }
       if (canTouch(r2.author)) items.push({ label: t('delete'), icon: 'trash', danger: true, fn: function(){
         apiMutate('deleteMemoReply', { memoId: parts[0], id: parts[1] }).then(function(){
-          renderMemoList(); updateMemoPreview(); toast(t('deletedToast'));
+          renderMemoList(); updateMemoPreview(); 
         }).catch(function(err){ toast(err.message); });
       } });
       openKebabMenu(btn, items);
@@ -16055,7 +16103,7 @@ function submitMemo(){
     renderComposePhotos();
     closeSheet('memo-compose-sheet');
     renderMemoList(); updateMemoPreview();
-    toast(t('savedToast'));
+    
     apiMutate('updateMemo', { id: editId, text: text, lang: lang, translation: cached })
       .then(function(){
         renderMemoList(); updateMemoPreview();
@@ -16089,7 +16137,7 @@ function submitMemo(){
   closeSheet('memo-compose-sheet');
   renderMemoList();
   updateMemoPreview();
-  toast(t('savedToast'));
+  
 
   apiMutate('addMemo', { text: text, lang: lang, translation: cached, author: state.author })
     .then(function(res){
@@ -16109,12 +16157,13 @@ function submitMemo(){
    fails is dropped from the memo rather than left as a broken square, and
    the memo itself — the words somebody wrote — is never lost to it. */
 function attachMemoPhotos(memoId, pending, baseRefs){
+  var statusKey={};startWriteStatus(statusKey,false);
   var landed = (baseRefs || []).slice();
   var failed = 0, full = false, queued = 0;
   /* four pictures used to go up one after another, each waiting out the one
      before it. They are independent writes; send them together. And say
      nothing if they are already up, which is now the usual case. */
-  if (pending.some(function(p){ return p.state !== 'done'; })) toast(t('photoUploading'));
+
   return Promise.all(pending.map(function(p){
     return ensureUploaded(p, renderComposePhotos).then(function(){ return p; },
       function(err){
@@ -16134,8 +16183,8 @@ function attachMemoPhotos(memoId, pending, baseRefs){
     if (failed) toast(full ? t('photoStorageFull') : t('photoFailed'));
     else if (queued) toast(t('photoQueued'));
     if (!landed.length) return;
-    return apiMutate('updateMemo', { id: memoId, photos: landed });
-  }).catch(function(){ toast(t('photoFailed')); });
+    return apiMutate('updateMemo', { id: memoId, photos: landed },true);
+  }).then(function(){finishWriteStatus(statusKey,!failed&&!queued);},function(){finishWriteStatus(statusKey,false);toast(t('photoFailed'));});
 }
 
 /* translate a memo after it is already posted, and store the result so every
@@ -16251,7 +16300,7 @@ function saveTypeSheet(){
       closeSheet('type-sheet');
       renderQuickActions();
       renderSettings();
-      toast(t('savedToast'));
+      
       /* 저장을 기다리지 않는다 — 이름은 적은 그 순간부터 쓸 수 있어야 한다 */
       return translateTypeName(res && res.customType);
     }).catch(function(err){ toast(err.message); });
@@ -16321,7 +16370,7 @@ function finishProfilePicker(picked, custom){
     renderAll();
     renderSettings();
     renderProfilePill();
-    toast(t('savedToast'));
+    if(!custom)toast(wnText('완료','Hoàn tất'));
   });
 }
 
@@ -17837,7 +17886,7 @@ function saveWeanCubeDef(){
   var baseBtn = $('#wcd-isbase button[aria-pressed="true"]');
   var raw = $$('#wcd-raw button[aria-pressed="true"]').map(function(b){ return b.dataset.wcdRaw; });
   closeSheet('wn-cubedef-sheet');
-  toast(t('savedToast'));
+  
   apiMutate('setWeanIng', {
     id: id, ko: ko,
     vi: (document.getElementById('wcd-vi').value || '').trim(),
@@ -18407,7 +18456,7 @@ function saveWeanAte(){
   var gv = (document.getElementById('wn-ate-g').value || '').trim();
   var amount = gv === '' ? null : Math.max(0, Math.round(Number(gv) || 0));
   closeSheet('wn-ate-sheet');
-  toast(t('savedToast'));
+  
   var p;
   if (a.id){
     p = apiMutate('updateEntry', { id: a.id, ate: ate, amount: amount });
@@ -18437,7 +18486,7 @@ function deleteWeanAte(){
   var a = state.weanAte;
   if (!a || !a.id) return;
   closeSheet('wn-ate-sheet');
-  toast(t('deletedToast'));
+  
   apiMutate('deleteEntry', { id: a.id })
     .then(function(){ appState.__weanStamp = (appState.__weanStamp || 0) + 1; renderAll(); })
     .catch(function(err){ toast(err.message); });
@@ -19269,7 +19318,7 @@ function saveWeanDay(){
   };
   if (sp.wasFrom){ payload.wasFrom = sp.wasFrom; payload.wasTo = sp.wasTo; payload.wasName = sp.wasName; }
   closeFullpage('fp-weanday');
-  toast(t('savedToast'));
+  
   state.weanSpan = null;
   apiMutate('setWeanSpan', payload).then(function(r){
     appState.__weanStamp = (appState.__weanStamp || 0) + 1;
@@ -19291,7 +19340,7 @@ function deleteWeanSpan(onlyToday){
     if (!ok) return;
     closeFullpage('fp-weanday');
     state.weanSpan = null;
-    toast(t('deletedToast'));
+    
     apiMutate('deleteWeanSpan', { from: from, to: to, name: sp.wasName })
       .then(function(){ appState.__weanStamp = (appState.__weanStamp || 0) + 1; renderAll(); })
       .catch(function(err){ toast(err.message); });
@@ -19408,7 +19457,7 @@ function saveWeanIng(){
     cat: catBtn ? catBtn.dataset.val : 'etc'
   };
   closeFullpage('fp-weaning');
-  toast(t('savedToast'));
+  
   apiMutate('setWeanRaw', payload).then(function(){
     appState.__weanStamp = (appState.__weanStamp || 0) + 1;
     renderAll();
@@ -19462,7 +19511,7 @@ function saveWeanAmount(){
   var b = $('#wn-amt-scope button[aria-pressed="true"]');
   var always = b && b.dataset.scope === 'always';
   closeSheet('wn-amt-sheet');
-  toast(t('savedToast'));
+  
   var p = always
     ? apiMutate('setWeanRaw', { id: ing, always: v })
         /* 늘 이만큼으로 돌리면 이번 주만 고친 값은 치운다 — 둘이 남으면
@@ -19505,7 +19554,7 @@ function saveWeanExtra(){
   var qty = Math.max(0, Math.round(Number(document.getElementById('wn-extra-qty').value) || 0));
   var ub = $('#wn-extra-unit button[aria-pressed="true"]');
   closeSheet('wn-extra-sheet');
-  toast(t('savedToast'));
+  
   apiMutate('setWeanShop', { week: week, ing: ing, extra: true, amount: qty,
                              unit: ub ? ub.dataset.val : 'g' })
     .then(function(){ appState.__weanStamp = (appState.__weanStamp || 0) + 1; renderAll(); })
@@ -19675,7 +19724,7 @@ function saveCubeSheet(){
     var md = document.getElementById('wn-cube-date').value || toDateValue();
     closeFullpage('fp-wncube');
     state.weanMix = null;
-    toast(t('savedToast'));
+    
     apiMutate('setWeanMixBatch', { key: mix.key, id: mix.id, n: mn, perG: mg,
       madeOn: md, label: ml, parts: mix.parts })
       .then(function(){ appState.__weanStamp = (appState.__weanStamp || 0) + 1; renderAll(); })
@@ -19688,7 +19737,7 @@ function saveCubeSheet(){
   var perG = Math.max(1, Math.round(Number(document.getElementById('wn-cube-g').value) || 10));
   var madeOn = document.getElementById('wn-cube-date').value || toDateValue();
   closeFullpage('fp-wncube');
-  toast(t('savedToast'));
+  
   apiMutate('addWeanCubes', { ing: ing, n: n, perG: perG, madeOn: madeOn })
     .then(function(){
       /* 한 칸 용량은 재료의 기본값이기도 하다 — 여기서 바꿨으면 거기도 바뀐다 */
@@ -20048,7 +20097,7 @@ function wireWean(){
       .then(function(ok){
         if (!ok) return;
         var id = state.weanIngId;
-        closeFullpage('fp-weaning'); toast(t('deletedToast'));
+        closeFullpage('fp-weaning'); 
         apiMutate('deleteWeanRaw', { id: id }).then(function(){
           appState.__weanStamp = (appState.__weanStamp || 0) + 1; renderAll();
         }).catch(function(err){ toast(err.message); });
@@ -20439,6 +20488,7 @@ function wireEvents(){
   });
   document.getElementById('pay-prev').addEventListener('click', function(){ payShiftMonth(-1); });
   document.getElementById('pay-next').addEventListener('click', function(){ payShiftMonth(1); });
+  document.getElementById('pay-now').onclick=function(){state.payDate=toDateValue();state.payMonth=state.payDate.slice(0,7);renderPay();};
   document.getElementById('ot-sheet-close').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-cancel').addEventListener('click', function(){ closeSheet('ot-sheet'); });
   document.getElementById('ot-sheet-save').addEventListener('click', saveOtSheet);
@@ -20468,7 +20518,7 @@ function wireEvents(){
     }
     kgEl.value = '';
     renderWeightCard();
-    toast(t('savedToast'));
+    
     apiMutate('addWeight', { date: date, kg: kg, author: state.author })
       .then(function(){ renderGrowth(); })
       .catch(function(err){
@@ -20649,7 +20699,7 @@ function translateAuthorName(author){
   if (!author || !author.id || !author.name || author.nameVi) return Promise.resolve();
   return apiTranslate(author.name, 'vi').then(function(vi){
     if (!vi || vi === author.name) return;
-    return apiMutate('updateCustomAuthor', { id: author.id, nameVi: vi });
+    return apiMutate('updateCustomAuthor', { id: author.id, nameVi: vi },true);
   }).then(function(){ renderAll(); renderSettings(); })
     .catch(function(){});
 }
@@ -20659,7 +20709,7 @@ function translateTypeName(ct){
   if (!ct || !ct.id || !ct.name || ct.nameVi) return Promise.resolve();
   return apiTranslate(ct.name, 'vi').then(function(vi){
     if (!vi || vi === ct.name) return;
-    return apiMutate('updateCustomType', { id: ct.id, nameVi: vi });
+    return apiMutate('updateCustomType', { id: ct.id, nameVi: vi },true);
   }).then(function(){ renderAll(); renderSettings(); })
     .catch(function(){});
 }
@@ -20674,7 +20724,7 @@ function backfillTypeNames(){
     var c = missing[i];
     apiTranslate(c.name, 'vi').then(function(vi){
       if (!vi || vi === c.name) return;
-      return apiMutate('updateCustomType', { id: c.id, nameVi: vi }).then(function(){
+      return apiMutate('updateCustomType', { id: c.id, nameVi: vi },true).then(function(){
         renderAll(); renderSettings();
       });
     }).catch(function(){}).then(function(){ next(i + 1); });
@@ -20692,7 +20742,7 @@ function backfillAuthorNames(){
     var a = missing[i];
     apiTranslate(a.name, 'vi').then(function(vi){
       if (!vi || vi === a.name) return;
-      return apiMutate('updateCustomAuthor', { id: a.id, nameVi: vi }).then(function(){
+      return apiMutate('updateCustomAuthor', { id: a.id, nameVi: vi },true).then(function(){
         renderAll(); renderSettings();
       });
     }).catch(function(){}).then(function(){ next(i + 1); });
