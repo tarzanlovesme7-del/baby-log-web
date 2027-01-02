@@ -1690,15 +1690,6 @@
   .gcal-ev.cont{ border-top-left-radius:2px; border-bottom-left-radius:2px; }
   .gcal-ev.goes{ border-top-right-radius:2px; border-bottom-right-radius:2px; }
 
-
-
-
-
-
-
-
-
-
   /* 색 이름(.evc-*)은 주간 보기·그날 줄과 같은 것을 쓴다 */
   .evc-sky{ background:var(--ev-sky-bg); color:var(--ev-sky-fg); }
   .evc-mint{ background:var(--ev-mint-bg); color:var(--ev-mint-fg); }
@@ -4087,10 +4078,18 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #f-menu-box .e-meal-summary:first-child{margin-top:0}
 #fp-entry .fp-foot{border:0;padding-top:9px}
 #fp-entry .fp-foot #fp-entry-save{background:var(--butter);color:#412D08;font-size:16px;border:0;border-radius:15px;box-shadow:none}
-#tab-stats #insight-tabs{justify-content:space-between;gap:clamp(8px,3vw,18px)}
+#tab-stats #insight-tabs{justify-content:flex-start;gap:clamp(15px,5vw,22px)}
+#tab-stats #insight-tabs button{flex:0 0 auto}
+#metric-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 0 4px}
+#metric-nav::-webkit-scrollbar{display:none}
+#metric-nav button{flex:none;border:0;border-radius:999px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:13px;font-weight:650;padding:9px clamp(10px,3vw,15px);white-space:nowrap}
+#metric-nav button[aria-pressed=true]{color:var(--sky-ink);background:var(--sky-pale)}
+#qa-reset{margin:8px 0 12px}
+#type-order-list .icon-btn{min-width:36px;min-height:40px;font-size:13px}
+#tab-stats #height-card{border-top:0}
 #tab-stats #insight-tabs button{white-space:nowrap;font-size:clamp(13px,3.8vw,16px)}
 #tab-stats #gw-fab{margin-left:auto;border:0;background:var(--sky-pale);color:var(--sky-ink);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:650}
-#tab-stats [data-metric]+[data-metric],#tab-stats [data-gv-panel="graph"]{border-top:6px solid var(--band)}
+
 #tab-stats [data-metric] .term-card{max-height:55vh;overflow-y:auto}
 #tab-stats [data-gv-panel="graph"]{gap:0}
 #tab-stats [data-metric] .metric-head{padding-inline:var(--pad)}
@@ -4195,10 +4194,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 
 #fp-gday-body .ev-block{padding:12px 0;font-weight:600}
 
-
-
-
-
 #fp-gday-body .ev-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;min-width:0}
 #fp-gday-body .ev-pair .ev-field{position:relative;display:block;width:min(61%,185px);flex:none;overflow:hidden;padding:0}
 #fp-gday-body .ev-field input:not([type=checkbox]){
@@ -4211,10 +4206,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-gday-body .ev-field input.empty:not(:focus-visible){opacity:0}
 #fp-gday-body .ev-field input.empty:not(:focus-visible)+span{display:flex}
 #fp-gday-body .ev-field input::-webkit-calendar-picker-indicator{cursor:pointer}
-
-
-
-
 
 #ev-end-row label{flex:1}
 #fp-gday-body #ev-end-row{gap:4px}
@@ -4230,33 +4221,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
 #fp-gday .sc-dot{width:31px;height:31px}
 #fp-gday .sc-dot[aria-pressed=true]:after{content:"✓";font-weight:700;color:var(--fg)}
 #ev-measures input{width:115px;text-align:right}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </style>
 <style>
@@ -4321,22 +4285,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
   #fp-gday-body .ev-pair .ev-field input+span{display:flex}
   #fp-gday-body .ev-pair .ev-field input:disabled+span{opacity:.7}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #fp-gday-body #ev-palette{padding:10px 0}
 #ev-palette>span{margin:2px 0 14px}
@@ -4580,9 +4528,9 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
   <section class="panel stats-panel care-panel" id="tab-stats" data-tab-panel hidden>
     <div class="htabs" id="insight-tabs">
       <button type="button" data-ins="all" aria-pressed="true" data-i18n="insAll">일과</button>
-      <button type="button" data-ins="overview" aria-pressed="false" data-i18n="insOverview">한눈에</button>
       <button type="button" data-ins="gcal" aria-pressed="false" data-i18n="gCal">캘린더</button>
         <button type="button" data-ins="gcheck" aria-pressed="false" data-i18n="gCheck">체크리스트</button>
+      <button type="button" data-ins="overview" aria-pressed="false" data-i18n="insOverview">성장</button>
     </div>
 
     <div class="ins-panel" data-ins-panel="all">
@@ -4611,6 +4559,13 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="empty-note" id="pattern-empty" hidden data-i18n="patternEmpty">이 기간엔 기록이 없어요</div>
     </div>
 
+    <div id="metric-nav" hidden>
+      <button type="button" data-choose-metric="feed" aria-pressed="true" data-i18n="statsFeedTitle">수유</button>
+      <button type="button" data-choose-metric="poop" aria-pressed="false" data-i18n="poopTitle">배변</button>
+      <button type="button" data-choose-metric="sleep" aria-pressed="false" data-i18n="statsSleepTitle">수면</button>
+      <button type="button" data-choose-metric="weight" aria-pressed="false" data-i18n="weightTitle">몸무게</button>
+      <button type="button" data-choose-metric="height" aria-pressed="false" data-i18n="heightTitle">키</button>
+    </div>
     <div class="ins-panel" data-ins-panel="overview" data-metric="feed" hidden>
       <div class="metric-head"><div class="care-title" id="feed-heading"></div><div class="chips-nav care-switch" id="feed-sub">
         <button type="button" data-fs="term" aria-pressed="true" data-i18n="feedSubTerm">수유텀</button>
@@ -4720,10 +4675,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
         <section class="pk" id="pk-lists"></section>
         <button type="button" id="pk-create"></button>
 
-
-
-
-
         <dialog id="pk-dialog" aria-labelledby="pk-title"><form>
           <h3 id="pk-title"></h3>
           <input name="labelText" aria-labelledby="pk-title" maxlength="160" autocomplete="off" required>
@@ -4732,22 +4683,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
         </form></dialog>
       </div>
       <div class="ins-panel" data-gv-panel="cal" hidden>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <div id="cal-dates">
             <div id="trip-info" hidden><details id="trip-home"></details><details id="trip-hospital"></details></div>
@@ -4762,10 +4697,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
   
       </div>
 
-
-
-
-
       <div class="gday-panel" id="gcal-day" hidden></div>
 
 
@@ -4776,21 +4707,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       </div>
       </div>
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <div class="ins-panel" data-gv-panel="graph" hidden>
     <!-- Weight is measured every week or two, not logged in passing — so
@@ -4831,12 +4747,7 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
        curves. -->
   <!-- ============ TAB: SETTINGS ============ -->
   <section class="panel" id="tab-settings" data-tab-panel hidden>
-    <!-- 설정은 한 화면에 전부 쌓여 있었다 — 급여 설정에 닿으려면 5,200px를
-         긁어 내려야 했고, 그 길에 입력칸 폭이 네 가지, "추가" 링크가 세 가지,
-         같은 빈 문구가 세 번 반복됐다. 이제 목차 한 화면 + 하위 화면들이다.
-         목차의 각 줄이 지금 값을 요약해서, 열지 않아도 읽을 수 있다.
-         구현은 기존 마크업을 그대로 감싸기만 한다 — id가 하나도 바뀌지 않아야
-         거기 걸린 이벤트 배선이 전부 살아 있는다. -->
+
     <div id="set-index"></div>
     <div id="set-sub" hidden>
       <button type="button" class="set-back" id="set-back">
@@ -4884,27 +4795,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       <div class="hint-line" data-i18n="masterPinHint">PIN을 걸어두면 다른 사람이 설정에서 '엄마'로 바꿀 수 없어요.</div>
     </div>
 
-    <div class="set-page" data-set-page="feed" hidden>
-      <div class="card" id="feed-settings"></div>
-      <div class="hint-line" id="feed-settings-hint"></div>
-    </div>
-
-    <div class="set-page" data-set-page="pay" hidden>
-      <div class="card" id="pay-settings"></div>
-    </div>
-
-    <div class="set-page" data-set-page="trash" hidden>
-      <div class="section-title" data-i18n="trashTitle">휴지통</div>
-      <div class="card">
-        <button type="button" class="row-item" id="trash-row" style="border:0;background:transparent;text-align:left;">
-          <div><div class="r-label" data-i18n="trashOpen">지운 기록 보기</div>
-            <div class="r-sub" id="trash-count"></div></div>
-          <span class="r-chev">›</span>
-        </button>
-      </div>
-      <div class="hint-line" data-i18n="trashHint">지운 기록은 30일 동안 여기 남아 있어요.</div>
-    </div>
-
     <div class="set-page" data-set-page="types" hidden>
       <div class="section-title" data-i18n="customTypes">커스텀 항목 관리</div>
       <div class="card">
@@ -4915,36 +4805,8 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
       </div>
     </div>
 
-    <div class="set-page" data-set-page="quick" hidden>
-      <div class="section-title" data-i18n="quickWordsTitle">메모 퀵버튼 관리</div>
-      <div style="font-size:var(--fs-caption);color:var(--muted);font-weight:var(--fw-strong);margin:2px 2px 6px" data-i18n="t_med">투약</div>
-      <div class="card">
-        <div class="row-item">
-          <input type="text" id="qw-med-input" data-i18n-ph="qwAddPh" style="border:0;background:transparent;font-size:14.5px;flex:1;color:var(--fg);" />
-          <button type="button" class="text-btn" id="qw-med-add" data-i18n="add">추가</button>
-        </div>
-        <div id="qw-med-list"></div>
-      </div>
-      <div style="font-size:var(--fs-caption);color:var(--muted);font-weight:var(--fw-strong);margin:14px 2px 6px" data-i18n="t_play">놀이</div>
-      <div class="card">
-        <div class="row-item">
-          <input type="text" id="qw-play-input" data-i18n-ph="qwAddPh" style="border:0;background:transparent;font-size:14.5px;flex:1;color:var(--fg);" />
-          <button type="button" class="text-btn" id="qw-play-add" data-i18n="add">추가</button>
-        </div>
-        <div id="qw-play-list"></div>
-      </div>
-      <div style="font-size:var(--fs-caption);color:var(--muted);font-weight:var(--fw-strong);margin:14px 2px 6px" data-i18n="t_tummy">터미타임</div>
-      <div class="card">
-        <div class="row-item">
-          <input type="text" id="qw-tummy-input" data-i18n-ph="qwAddPh" style="border:0;background:transparent;font-size:14.5px;flex:1;color:var(--fg);" />
-          <button type="button" class="text-btn" id="qw-tummy-add" data-i18n="add">추가</button>
-        </div>
-        <div id="qw-tummy-list"></div>
-      </div>
-    </div>
-
     <div class="set-page" data-set-page="order" hidden>
-      <div class="section-title" data-i18n="typeOrder">항목 순서</div>
+      <div class="hint-line" data-i18n="qaHint"></div><button class="text-btn" type="button" id="qa-reset" data-i18n="qaReset"></button>
       <div class="card" id="type-order-list"></div>
     </div>
 
@@ -5195,100 +5057,6 @@ button.wn-stock-row .wn-stock-number{background:var(--sky-pale);color:var(--sky-
     <button id="ev-delete" type="button" data-ev="remove" hidden></button>
   </div>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   <!-- ============ FULL PAGE: THE BIN ============ -->
   <!-- a list that only grows, so it lives one tap in rather than sitting
@@ -5815,7 +5583,7 @@ ko: {
   photoFailed:"사진을 올리지 못했어요", photoStorageFull:"사진 저장 공간이 가득 찼어요",
   photoQueued:"사진은 연결되면 올라가요",
   photoClose:"닫기", photoOf:"{i}/{n}", memoUnreadTpl:"새 메모 {n}개",
-  memoNoMemos:"아직 등록된 메모가 없어요.", tabMemo:"메모", typeOrder:"항목 순서",
+  memoNoMemos:"아직 등록된 메모가 없어요.", tabMemo:"메모", typeOrder:"기록 버튼 표시 및 순서", qaReset:"기본값으로 되돌리기",qaHint:"이 기기에서 내 프로필에만 적용돼요. 버튼을 숨겨도 지난 기록은 그대로 남아요.",qaVisible:"표시",qaAll:"전체 보기",qaUp:"위로",qaDown:"아래로",qaFail:"설정을 저장하지 못했어요.",
   quickAdd:"빠른 기록", timeline:"기록", loadMore:"이전 기록 더 보기", emptyDay:"이 날은 기록이 없어요", todayBtn:"오늘", babyInfo:"아기 정보", babyNameKo:"이름 (한국어)", babyNameVi:"이름 (베트남어)", babyBirth:"태어난 날",
   whoAmI:"나는 누구", customTypes:"커스텀 항목 관리", typeViPh:"베트남어 이름",
   rxAdd:"반응 남기기",
@@ -6037,7 +5805,7 @@ ko: {
   hourMinTpl:"{h}시간 {m}분", minOnlyTpl:"{m}분", hourOnlyTpl:"{h}시간",
   paydayMemoTpl:"{payday} 급여일 · {from}–{to} 근무 {days}일, 오버타임 {ot} → {amount}",
   paydayMemoNoOt:"{payday} 급여일 · {from}–{to} 근무 {days}일 → {amount}",
-  insOverview:"한눈에", addWeightLabel:"+ 몸무게 기록", insAll:"일과", tabGrowth:"성장", tabWean:"이유식", gCheck:"체크리스트", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
+  insOverview:"성장", addWeightLabel:"+ 몸무게 기록", insAll:"일과", tabGrowth:"성장", tabWean:"이유식", gCheck:"체크리스트", gCal:"캘린더", gGraph:"그래프", gAlbum:"모아보기",
   albumAll:"전체", albumMile:"발달", albumDiary:"일기",
   albumEmpty:"발달 기록과 육아일기가 여기 모여요",
   heightTitle:"키", milestoneTitle:"발달 기록", milestonePh:"뒤집기, 첫 웃음…",
@@ -6147,7 +5915,7 @@ vi: {
   photoFailed:"Không tải được ảnh lên", photoStorageFull:"Hết dung lượng lưu ảnh",
   photoQueued:"Ảnh sẽ được tải lên khi có mạng",
   photoClose:"Đóng", photoOf:"{i}/{n}", memoUnreadTpl:"{n} ghi chú mới",
-  memoNoMemos:"Chưa có ghi chú nào được đăng.", tabMemo:"Ghi chú", typeOrder:"Thứ tự mục",
+  memoNoMemos:"Chưa có ghi chú nào được đăng.", tabMemo:"Ghi chú", typeOrder:"Hiển thị và sắp xếp nút ghi chép", qaReset:"Khôi phục mặc định",qaHint:"Chỉ áp dụng cho hồ sơ của bạn trên thiết bị này. Ẩn nút vẫn giữ nguyên các bản ghi cũ.",qaVisible:"Hiện",qaAll:"Xem tất cả",qaUp:"Lên",qaDown:"Xuống",qaFail:"Không lưu được cài đặt.",
   quickAdd:"Ghi nhanh", timeline:"Nhật ký", loadMore:"Xem ngày trước đó", emptyDay:"Ngày này chưa có ghi chép", todayBtn:"Hôm nay", babyInfo:"Thông tin bé", babyNameKo:"Tên (Tiếng Hàn)", babyNameVi:"Tên (Tiếng Việt)", babyBirth:"Ngày sinh",
   whoAmI:"Bạn là ai", customTypes:"Quản lý mục tùy chỉnh", typeViPh:"Tên tiếng Việt",
   rxAdd:"Bày tỏ cảm xúc",
@@ -6370,7 +6138,7 @@ vi: {
   hourMinTpl:"{h} giờ {m} phút", minOnlyTpl:"{m} phút", hourOnlyTpl:"{h} giờ",
   paydayMemoTpl:"Ngày lương {payday} · {from}–{to}: {days} ngày công, tăng ca {ot} → {amount}",
   paydayMemoNoOt:"Ngày lương {payday} · {from}–{to}: {days} ngày công → {amount}",
-  insOverview:"Tổng quan", addWeightLabel:"+ Ghi cân nặng", insAll:"Sinh hoạt", tabGrowth:"Phát triển", tabWean:"Ăn dặm", gCheck:"Danh sách", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
+  insOverview:"Phát triển", addWeightLabel:"+ Ghi cân nặng", insAll:"Sinh hoạt", tabGrowth:"Phát triển", tabWean:"Ăn dặm", gCheck:"Danh sách", gCal:"Lịch", gGraph:"Biểu đồ", gAlbum:"Tổng hợp",
   albumAll:"Tất cả", albumMile:"Cột mốc", albumDiary:"Nhật ký",
   albumEmpty:"Cột mốc và nhật ký của bé sẽ hiện ở đây",
   heightTitle:"Chiều cao", milestoneTitle:"Cột mốc phát triển", milestonePh:"Lật người, nụ cười đầu…",
@@ -6796,6 +6564,7 @@ var state = {
   adjustOpen: false,
   statsFeedDays: 7,
   patternDays: 7,     // how far back the pattern chart looks (7/14/28)
+  metric:'feed',
   insTab: 'all',      // 통계 tab section: 'all' | 'overview' | 'gcal' | 'gcheck'
   gTab: 'cal',        // 성장 tab view: 'cal' | 'album' | 'graph'
   paySub: 'stamp',    // 급여 탭: 'stamp'(도장+캘린더) | 'settle'
@@ -8310,11 +8079,8 @@ function typeMeta(typeStr){
 }
 
 /* ================================================================
-   TYPE ORDER — a shared, user-reorderable ordering over every care
-   type (built-in + custom). Stored as an ordered list of type ids in
-   #type-order; anything not yet listed there (a brand-new custom type,
-   or the first run before anyone has reordered) keeps its natural
-   definition order and sorts after everything that IS listed.
+   Shared default order. Personal preferences apply only to record shortcuts.
+
    ================================================================ */
 function readTypeOrderIds(){ return (appState.typeOrder || []).slice(); }
 function allTypesInOrder(){
@@ -8334,16 +8100,27 @@ function allTypesInOrder(){
     return px-py;
   });
 }
-function moveTypeOrder(id, dir){
-  var list = allTypesInOrder().map(function(x){ return x.id; });
-  var i = list.indexOf(id);
-  var j = i + dir;
-  if (i<0 || j<0 || j>=list.length) return;
-  var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-  apiMutate('setTypeOrder', { order: list }).then(function(){
-    renderQuickActions();
-    renderSettings();
-  }).catch(function(err){ toast(err.message); });
+function qaKey(){return 'zio.quick.v1:'+canonAuthorName(state.author);}
+function qaPrefs(){
+  var p;
+  try{p=JSON.parse(localStorage.getItem(qaKey()));}catch(e){}
+  if(!p||!Array.isArray(p.order)||!Array.isArray(p.hidden))return {order:[],hidden:['tummy','massage']};
+  return p;
+}
+function qaList(p){
+  var types=allTypesInOrder(),rank=new Map(p.order.map(function(id,i){return [id,i];}));
+  return types.sort(function(a,b){return (rank.has(a.id)?rank.get(a.id):Infinity)-(rank.has(b.id)?rank.get(b.id):Infinity);});
+}
+function saveQa(p){
+  try{if(p)localStorage.setItem(qaKey(),JSON.stringify(p));else localStorage.removeItem(qaKey());}
+  catch(e){toast(t('qaFail'));}
+  renderQuickActions();renderTypeOrderList();
+}
+function moveTypeOrder(id,dir){
+  var p=qaPrefs(), list=qaList(p).map(function(x){return x.id;});
+  var i=list.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=list.length)return;
+  list[i]=list[j];list[j]=id;p.order=list;saveQa(p);
 }
 
 /* ================================================================
@@ -9182,25 +8959,6 @@ function renderPacking(){
     list.parts.map(function(g){
       var heading=list.id==='out'?'<h4>'+esc(pkLabel(g))+'<small>'+pkCount(g.items)+'</small></h4>':'';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       var pencil='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>';
       var groupAttr=' data-pkg="'+esc(g.id)+'"';
       var complete=g.items.length&&g.items.every(pkDone);
@@ -9298,36 +9056,11 @@ function wirePacking(){
   });
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function tripDetails(){
   var box=document.getElementById('trip-info'),vi=state.lang==='vi';
   var s=gMonthKey()==='2027-01'&&readSchedules().find(function(x){return x.tripInfo&&x.tripKey==='kr2701';});
   box.hidden=!s;
   if(!s)return;
-
-
-
-
-
-
-
-
 
   var c=s.tripInfo,home=document.getElementById('trip-home'),hospital=document.getElementById('trip-hospital');
   function fill(el,html){if(el._rendered!==html){el.innerHTML=html;el._rendered=html;}}
@@ -10102,8 +9835,10 @@ function renderQuickActions(){
   var grid = document.getElementById('qa-grid');
   var prevScroll = grid.scrollLeft; // preserve swipe position across re-renders
   var html = '';
-  allTypesInOrder().forEach(function(b){
-    if (b.id === 'tummy' || b.id === 'massage') return;
+  var prefs=qaPrefs();
+  qaList(prefs).forEach(function(b){
+    if (prefs.hidden.includes(b.id)) return;
+
     html += quickBtnHtml(b.id, b.label, b.color, b.emoji, b);
   });
   html += '<button type="button" class="qa-btn qa-add" id="qa-add-type">' +
@@ -11546,8 +11281,10 @@ function syncInsight(){
     b.setAttribute('aria-pressed', String(b.dataset.ins === ins));
   });
   $$('[data-ins-panel]').forEach(function(pnl){
-    pnl.hidden = pnl.dataset.insPanel !== ins;
+    pnl.hidden = pnl.dataset.insPanel !== ins || (!!pnl.dataset.metric && pnl.dataset.metric !== state.metric);
   });
+  document.getElementById('metric-nav').hidden=ins!=='overview';
+  $$('#metric-nav button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.chooseMetric===state.metric));});
   if (ins === 'overview'){
     ['feed','sleep'].forEach(function(kind){
       var mode = state[kind+'Sub'] || 'stats';
@@ -11558,7 +11295,7 @@ function syncInsight(){
       document.getElementById(kind+'-heading').textContent = t(kind==='feed'?'statsFeedTitle':'statsSleepTitle');
       document.getElementById(kind+'-stats-wrap').hidden = mode !== 'stats';
       document.getElementById(kind+'-term-block').hidden = mode !== 'term';
-      if (mode === 'term') renderTermView(kind);
+      if (state.metric===kind && mode === 'term') renderTermView(kind);
     });
   }
   if (ins === 'all') renderPattern();
@@ -11778,19 +11515,6 @@ function readHeights(){
   });
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 function byScheduleTime(a,b){var x=a.time||'',y=b.time||'';return x<y?-1:x>y?1:0;}
 function readSchedules(){
   return (appState.schedules || []).map(function(s){
@@ -11863,13 +11587,6 @@ function renderGrowthCalendar(){
   var grid = document.getElementById('gcal-grid');
   var titleEl = document.getElementById('gcal-title');
 
-
-
-
-
-
-
-
   var dowEl = document.getElementById('gcal-dow');
   if (!grid) return;
 
@@ -11884,9 +11601,6 @@ function renderGrowthCalendar(){
   function markDay(d, k){ (marked[d] = marked[d] || {})[k] = true; }
   readWeights().forEach(function(w){ markDay(w.date, 'w'); });
   readHeights().forEach(function(h){ markDay(h.date, 'h'); });
-
-
-
 
   var firstDow = new Date(y, mo - 1, 1).getDay();
   var daysInMonth = new Date(y, mo, 0).getDate();
@@ -11980,16 +11694,6 @@ function renderGrowthCalendar(){
       slots += '<div class="gcal-bars">' + mine.map(function(sg){
         var span=sg.len, body=esc(schedShownText(sg.ev));
 
-
-
-
-
-
-
-
-
-
-
         return '<button type="button" class="gcal-ev evc-' + esc(sg.ev.color) +
           (sg.cont ? ' cont' : '') + (sg.goes ? ' goes' : '') + '"' +
           ' style="grid-column:' + (sg.col + 1) + ' / span ' + span + '"' +
@@ -12018,19 +11722,6 @@ function renderGrowthCalendar(){
     });
   });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
   renderGrowthDayPanel();
 }
 /* 고른 날 하나 — 일기·발달·측정·일정을 읽는 줄로. 달력이 끝나고 900px이
@@ -12042,12 +11733,6 @@ function renderGrowthDayPanel(){
   var ds = state.gDate;
   box.hidden = false;
   var rows = [];
-
-
-
-
-
-
 
   readWeights().filter(function(x){ return x.date === ds; }).forEach(function(x){
     rows.push(gLineHtml('w', t('weightTitle')+' '+fmtDec(x.kg)+'kg',x.author,null,'',null,null,'',x.id));
@@ -12085,45 +11770,6 @@ function gLineHtml(kind, title, author, at, body, photos, color, time, id){
     '</span>'+evEditButton(kind||'s',id,title)+'</div>';
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function albumDDay(ds){
   var el = document.getElementById('set-baby-birth');
   var birth = el && el.value;
@@ -12132,77 +11778,6 @@ function albumDDay(ds){
   if (days < 0) return '';
   return t('dDay') + (days + 1);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 var evDraft=null, evBusy=false;
 function evNode(id){return document.getElementById(id);}
@@ -12374,419 +11949,6 @@ function wireEventEditor(){
   evNode('se-all').onchange=evRefresh;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 var SCHED_COLOR_IDS = ['sky', 'mint', 'peach', 'lilac', 'lemon', 'rose'];
 var gSchedColor = 'sky';
 function renderSchedColorDots(){
@@ -12800,169 +11962,6 @@ function renderSchedColorDots(){
     b.addEventListener('click', function(){ gSchedColor = b.dataset.sc; renderSchedColorDots(); });
   });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* A schedule whose translation never arrived (the writing phone's provider
    failed, or the app was closed before the background write went out) used
@@ -13533,10 +12532,11 @@ function syncPayTabAccess(){
 function syncSettingsAccess(){
   var btn = document.getElementById('btn-settings');
   if (!btn) return;
-  var master = isMasterUser();
-  btn.hidden = !master;
-  /* 엄마였다가 설정 화면 안에서 다른 사람으로 바꾸면 그 화면에 남는다 */
-  if (!master && state.tab === 'settings') switchTab('record');
+  btn.hidden=false;
+  if (!isMasterUser() && state.tab==='settings' && state.setPage!=='order') switchTab('record');
+
+
+
 }
 function syncPayBadge(){
   syncPayTabAccess();
@@ -14289,63 +13289,14 @@ function saveOtSheet(){
     .catch(function(e){ toast(e.message); });
 }
 /* ---- 설정 안의 급여 ---- */
-function renderPaySettings(){
-  var box = document.getElementById('pay-settings');
-  if (!box) return;
-  var r = payroll(), master = isMasterUser();
-  function row(label, value, key, unit){
-    return '<div class="pay-line"><span>' + esc(label) + '</span>' +
-      setField(master, 'data-pay-set="' + key + '"', value, unit) + '</div>';
-  }
-  box.innerHTML =
-    row(t('payDaily'), r.daily, 'daily', '₫') +
-    row(t('payHourly'), r.hourly, 'hourly', '₫') +
-    row(t('payMeal'), r.meal, 'meal', '₫') +
-    row(t('payOtMul'), r.otMul, 'otMul', '×') +
-    '<div class="pay-line"><span>' + esc(t('payStartTime')) + '</span>' +
-      setField(master, 'data-pay-set="startTime"', r.startTime, '', 'type="time"') + '</div>' +
-    '<div class="pay-line"><span>' + esc(t('payStart')) + '</span>' +
-      setField(master, 'data-pay-set="startDate"', r.startDate, '', 'type="date"') + '</div>' +
-    '<div class="pay-line"><span>' + esc(t('leaveDaysLabel')) + '</span>' +
-      setField(master, 'data-pay-set="leaveDays"', r.leaveDays, t('dayUnitShort')) + '</div>' +
-    '<div class="pay-line"><span>' + esc(t('leavePayLabel')) + '</span>' +
-      setField(master, 'data-pay-set="leavePay"', r.leavePay, '₫') + '</div>' +
-    /* 요일은 숫자 칸이 아니라 일곱 개 중 고르는 것이다 — 칩이 맞다.
-       하나는 남아야 한다(전부 쉬면 '정상 근무 시 금액'이 0이 된다). */
-    '<div class="pay-line" style="display:block"><span>' + esc(t('payOffDays')) + '</span>' +
-      '<div class="dow-row">' + t('weekday_short').map(function(w, i){
-        return '<button type="button" class="dow-chip" data-pay-off="' + i + '"' +
-          (master ? '' : ' disabled') +
-          ' aria-pressed="' + (r.offDays.indexOf(i) >= 0) + '">' + esc(w) + '</button>';
-      }).join('') + '</div></div>' +
-    '<div class="hint-line" style="padding-top:8px">' +
-      esc(t('payPerMin').replace('{n}', String(Math.round(otPerMinute())).replace(/\B(?=(\d{3})+(?!\d))/g, state.lang === 'vi' ? '.' : ','))) +
-      (master ? '' : ' · ' + esc(t('payMasterOnly'))) + '</div>';
-  if (!master) return;
-  $$('[data-pay-off]', box).forEach(function(b){
-    b.addEventListener('click', function(){
-      var d = Number(b.dataset.payOff), cur = payroll().offDays;
-      var next = cur.indexOf(d) >= 0 ? cur.filter(function(x){ return x !== d; }) : cur.concat([d]);
-      if (!next.length || next.length >= 7) return;   /* 전부 쉬거나 전부 일할 수는 없다 */
-      apiMutate('setPayroll', { offDays: next }).then(function(){ renderPaySettings(); renderPay(); })
-        .catch(function(e){ toast(e.message); renderPaySettings(); });
-    });
-  });
-  $$('[data-pay-set]', box).forEach(function(inp){
-    inp.addEventListener('change', function(){
-      var payload = {};
-      var k = inp.dataset.paySet;
-      payload[k] = (k === 'startDate' || k === 'startTime') ? inp.value : Number(inp.value);
-      apiMutate('setPayroll', payload).then(function(){ renderPaySettings(); renderPay(); })
-        .catch(function(e){ toast(e.message); renderPaySettings(); });
-    });
-  });
-}
+
 function renderGrowth(){
   var gv = state.gTab || 'cal';
   backfillScheduleTranslations();
   /* 통계 탭에서 성장 서브탭이 아닐 때는 성장 패널을 펴지 않는다 */
-  var on = growthInsOn();
+  var on = growthInsOn() && (gv!=='graph'||state.metric==='weight'||state.metric==='height');
+  document.getElementById('weight-card').hidden=state.metric!=='weight';
+  document.getElementById('height-card').hidden=state.metric!=='height';
   $$('[data-gv-panel]').forEach(function(pnl){ pnl.hidden = !on || pnl.dataset.gvPanel !== gv; });
   if (!on){
     /* 그날 화면은 제 깊이라 열려 있으면 따라 갱신 */
@@ -14371,182 +13322,16 @@ function renderGrowth(){
 /* ================================================================
    RENDER: SETTINGS (local)
    ================================================================ */
-/* 수유 계획 설정. 규칙은 이미 한 번 바뀌었고 또 바뀐다 — 코드에 박아두면
-   그때마다 배포를 해야 하므로 여기서 고칠 수 있게 둔다. 엄마만 수정. */
-/* 설정의 값 칸은 한 모양이다: 폭 하나, 단위는 칸 안쪽. 엄마가 아니면
-   테두리 없이 값만 — 읽는 줄과 고치는 줄이 같은 자리에 선다. */
-function setField(master, attrs, value, unit, extra){
-  if (!master){
-    return '<span class="set-field ro"><span class="v">' + esc(String(value)) +
-      '</span>' + (unit ? '<span class="u">' + esc(unit) + '</span>' : '') + '</span>';
-  }
-  return '<span class="set-field"><input ' + attrs + ' ' + (extra || 'inputmode="decimal"') +
-    ' value="' + esc(String(value)) + '" />' +
-    (unit ? '<span class="u">' + esc(unit) + '</span>' : '') + '</span>';
-}
-function renderFeedSettings(){
-  var box = document.getElementById('feed-settings');
-  if (!box) return;
-  var p = readFeedPlan(), master = isMasterUser();
-  function numRow(label, value, key, unit, attr){
-    return '<div class="pay-line"><span>' + esc(label) + '</span>' +
-      setField(master, 'data-feed-set="' + key + '"', value, unit, attr) + '</div>';
-  }
-  function timeRow(label, value, key){
-    return '<div class="pay-line"><span>' + esc(label) + '</span>' +
-      setField(master, 'data-feed-set="' + key + '"', value, '', 'type="time"') + '</div>';
-  }
-  /* 시작과 끝은 한 쌍이다 — 두 줄로 나누면 "안 먹이는 시간 시작"처럼
-     라벨이 길어지고, 둘이 한 구간이라는 게 안 보인다. */
-  function nightRow(m, pl){
-    return '<div class="pay-line"><span>' + esc(t('feedPlanNight')) + '</span>' +
-      '<span class="feed-night">' +
-        setField(m, 'data-feed-set="nightFrom"', pl.nightFrom, '', 'type="time"') +
-        '<span class="pay-sub">–</span>' +
-        setField(m, 'data-feed-set="nightTo"', pl.nightTo, '', 'type="time"') +
-      '</span></div>';
-  }
-  /* 사람은 "네 시간에 한 번"이라고 말하지 240분이라고 하지 않는다. 메모에도
-     그렇게 썼다. 저장은 분으로 하되 보여주는 건 시간 — 30분 단위까지. */
-  function hourRow(label, minutes, key){
-    return '<div class="pay-line"><span>' + esc(label) + '</span>' +
-      setField(master, 'data-feed-hours="' + key + '"', (Math.round(minutes / 3) / 20),
-               t('hourUnitShort'), 'inputmode="decimal" step="0.5"') + '</div>';
-  }
-  /* 모드 칩은 라벨 오른쪽에 붙이면 베트남어에서 320px를 넘겨 화면이 옆으로
-     밀린다 — 라벨 아래 줄에 깔고 좁아지면 감싸게 둔다 */
-  var html = '<div class="pay-line" style="display:block"><span>' + esc(t('feedPlanMode')) + '</span>' +
-    '<div class="seg" style="margin-top:8px">' +
-      FEED_MODES.map(function(m){
-        return '<button type="button" data-feed-mode="' + m + '"' +
-          (master ? '' : ' disabled') +
-          ' aria-pressed="' + (p.mode === m) + '">' +
-          esc(t(m === 'fixed' ? 'feedPlanModeFixed'
-              : m === 'interval' ? 'feedPlanModeInterval' : 'feedPlanModeAmount')) + '</button>';
-      }).join('') + '</div></div>';
 
-  if (p.mode === 'fixed'){
-    /* 시각 칸도 라벨 오른쪽에 밀어넣으면 "수유 시각"이 두 줄로 접히면서
-       입력칸이 쪼그라든다 — 라벨 아래 줄을 통째로 쓴다 */
-    html += '<div class="pay-line" style="display:block"><span>' + esc(t('feedPlanTimes')) + '</span>' +
-      '<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">' +
-      p.times.map(function(hm, i){
-        return master
-          ? '<span style="display:inline-flex;align-items:center">' +
-              '<span class="set-field" style="margin-left:0;width:auto">' +
-                '<input data-feed-time="' + i + '" type="time" value="' + esc(hm) + '" style="text-align:center" /></span>' +
-              (p.times.length > 1
-                ? '<button type="button" class="feed-time-x" data-feed-time-del="' + i + '" aria-label="' + esc(t('delete')) + '">×</button>'
-                : '') +
-            '</span>'
-          : '<span class="num">' + esc(hm) + '</span>';
-      }).join('') +
-      (master && p.times.length < 12
-        ? '<button type="button" class="text-btn" id="feed-time-add">+ ' + esc(t('feedPlanAddTime')) + '</button>'
-        : '') +
-      '</span></div>';
-  } else if (p.mode === 'amount'){
-    /* 비율은 두 칸으로 받는다. '50 ml에 1시간' 한 칸으로 받으면 지금 쓰는
-       값(200 ml · 4시간)을 옮겨 적기 전에 머릿속에서 나눗셈을 해야 한다. */
-    html += timeRow(t('feedPlanStartTime'), p.startTime, 'startTime');
-    html += numRow(t('feedPlanRateMl'), p.rateMl, 'rateMl', t('mlUnit'));
-    html += hourRow(t('feedPlanRateTime'), p.rateMin, 'rateMin');
-    /* 나눈 값은 눈으로 확인만 하는 자리 — 절반쯤 먹었을 때가 제일 궁금하다 */
-    var halfMl = Math.max(1, Math.round(p.rateMl / 2));
-    html += '<div class="pay-line"><span class="pay-sub" style="margin-left:0">' +
-      esc(t('feedRateHintTpl')
-        .replace('{a}', String(p.rateMl)).replace('{t}', fmtWorkDur(p.rateMin))
-        .replace('{b}', String(halfMl))
-        .replace('{s}', fmtWorkDur(Math.round(halfMl * p.rateMin / p.rateMl)))
-        .replace(/\{u\}/g, t('mlUnit'))) + '</span></div>';
-    html += nightRow(master, p);
-  } else {
-    html += timeRow(t('feedPlanStartTime'), p.startTime, 'startTime');
-    html += hourRow(t('feedPlanInterval'), p.intervalMin, 'intervalMin');
-    html += numRow(t('feedPlanCount'), p.count, 'count', t('timesUnit'));
-  }
-  /* 1회 수유량과 최소 하루량은 차례가 미리 정해질 때만 뜻이 있다 —
-     용량에 따라에서는 먹인 만큼이 곧 다음 차례라 둘 다 쓰이지 않는다. */
-  if (p.mode !== 'amount'){
-    html += numRow(t('feedPlanPerFeed'), p.perFeed, 'perFeed', t('mlUnit'));
-    /* 최소량은 위의 두 값에서 나온다 — 고칠 수 있게 두면 어긋나기만 한다 */
-    html += '<div class="pay-line"><span>' + esc(t('feedPlanMinTarget')) + '</span>' +
-      '<div class="pay-val"><span class="num">' + p.minTarget + esc(t('mlUnit')) + '</span>' +
-      '<span class="pay-sub">' + esc(t('feedTargetCalcTpl')
-        .replace('{n}', String(p.perFeed)).replace('{u}', t('mlUnit'))
-        .replace('{c}', String(p.slotCount))) + '</span></div></div>';
-  }
-  html += numRow(t('feedPlanTarget'), p.goal, 'goal', t('mlUnit'));
-  html += hourRow(t('feedPlanMaxGap'), p.maxGapMin, 'maxGapMin');
-  /* '밤에 숨기기'와 '안 먹이는 시간'이 나란히 있으면 어느 쪽이 밤을 정하는지
-     헷갈린다 — 용량에 따라에서는 뒤엣것이 그 일까지 한다. */
-  if (p.mode !== 'amount') html += timeRow(t('feedPlanQuiet'), p.quietFrom, 'quietFrom');
-  box.innerHTML = html;
-
-  var hint = document.getElementById('feed-settings-hint');
-  if (hint){
-    hint.textContent = t(p.mode === 'fixed' ? 'feedPlanHintFixed'
-        : p.mode === 'amount' ? 'feedPlanHintAmount' : 'feedPlanHintInterval') +
-      (master ? '' : ' · ' + t('feedPlanMasterOnly'));
-  }
-  if (!master) return;
-
-  function push(payload){
-    apiMutate('setFeedPlan', payload)
-      .then(function(){ renderFeedSettings(); renderDash4(); })
-      .catch(function(e){ toast(e.message); renderFeedSettings(); });
-  }
-  $$('[data-feed-hours]', box).forEach(function(inp){
-    inp.addEventListener('change', function(){
-      var h = numVal(inp);
-      if (!isFinite(h) || h <= 0){ renderFeedSettings(); return; }
-      var payload = {};
-      payload[inp.dataset.feedHours] = Math.round(h * 60);
-      push(payload);
-    });
-  });
-  $$('[data-feed-mode]', box).forEach(function(b){
-    b.addEventListener('click', function(){ push({ mode: b.dataset.feedMode }); });
-  });
-  $$('[data-feed-set]', box).forEach(function(inp){
-    inp.addEventListener('change', function(){
-      var k = inp.dataset.feedSet, payload = {};
-      payload[k] = /^(startTime|quietFrom|nightFrom|nightTo)$/.test(k) ? inp.value : numVal(inp);
-      push(payload);
-    });
-  });
-  $$('[data-feed-time]', box).forEach(function(inp){
-    inp.addEventListener('change', function(){
-      var times = p.times.slice();
-      times[Number(inp.dataset.feedTime)] = inp.value;
-      push({ times: times });
-    });
-  });
-  $$('[data-feed-time-del]', box).forEach(function(b){
-    b.addEventListener('click', function(){
-      var times = p.times.filter(function(_, i){ return i !== Number(b.dataset.feedTimeDel); });
-      push({ times: times });
-    });
-  });
-  var add = document.getElementById('feed-time-add');
-  if (add) add.addEventListener('click', function(){
-    /* 마지막 시각 + 간격을 기본값으로 — 대개 그게 원하는 값이다 */
-    var last = hmToMin(p.times[p.times.length-1]);
-    push({ times: p.times.concat([minToHm(Math.min(23*60+30, last + p.intervalMin))]) });
-  });
-}
-/* ---- 설정 라우터 ----
-   목차 한 화면 + 하위 화면 여덟. 하위 화면의 마크업은 예전 그대로이고
-   감싸기만 했으므로 id에 걸린 배선이 전부 살아 있다. */
 var SET_PAGES = [
   { key:'baby',   group:'baby',   title:'babyInfo' },
   { key:'who',    group:'baby',   title:'whoAmI' },
-  { key:'feed',   group:'care',   title:'feedPlanTitle' },
-  { key:'pay',    group:'care',   title:'payTitle' },
+
+
   { key:'types',  group:'record', title:'customTypes' },
   { key:'order',  group:'record', title:'typeOrder' },
-  { key:'quick',  group:'record', title:'quickWordsTitle' },
-  { key:'trash',  group:'record', title:'trashTitle' },
+
+
   { key:'screen', group:'record', title:'appearance' }
 ];
 function openSetPage(key){
@@ -14556,10 +13341,10 @@ function openSetPage(key){
   if (panel) panel.scrollTop = 0;
   window.scrollTo(0, 0);
 }
-/* 목차 줄마다 지금 값을 한 줄로 요약한다 — 열지 않아도 "일급 800,000 ₫"을
-   읽을 수 있어야 목차가 목차값을 한다. */
+
+
 function setPageSummary(key){
-  var r = payroll(), p = readFeedPlan();
+
   if (key === 'baby'){
     var n = babyNames(), prof = appState.profile || {};
     return [n.ko, n.vi, prof.birth || ''].filter(Boolean).join(' · ');
@@ -14568,34 +13353,13 @@ function setPageSummary(key){
     return canonAuthorName(state.author) + ' · ' + t('masterPin') + ' ' +
       (hasMasterPin() ? t('pinSetShort') : t('pinNoneShort'));
   }
-  if (key === 'feed'){
-    /* 용량에 따라는 1회량·최소량이 없다 — 대신 비율과 안 먹이는 시간을 요약한다 */
-    if (p.mode === 'amount'){
-      return t('feedPlanModeAmount') +
-        ' · ' + p.rateMl + t('mlUnit') + ' ' + fmtWorkDur(p.rateMin) +
-        ' · ' + p.nightFrom + '–' + p.nightTo;
-    }
-    return (p.mode === 'fixed'
-        ? t('feedTimesCountTpl').replace('{n}', p.times.length)
-        : t('feedEveryTpl').replace('{h}', fmtWorkDur(p.intervalMin))) +
-      ' · ' + p.perFeed + t('mlUnit') +
-      ' · ' + t('feedPlanMinTarget') + ' ' + p.minTarget + t('mlUnit');
-  }
-  if (key === 'pay') return t('payDaily') + ' ' + fmtVnd(r.daily) +
-    ' · ' + t('leaveDaysLabel') + ' ' + t('leaveDaysTpl').replace('{n}', r.leaveDays);
+
   if (key === 'types'){
     var n = readCustomTypes().length;
     return n ? t('customCountTpl').replace('{n}', n) : t('noCustomTypes');
   }
-  if (key === 'order') return t('typeCountTpl').replace('{n}', allTypesInOrder().length);
-  if (key === 'quick'){
-    var tot = (appState.quickWords || []).length;
-    return tot ? t('quickCountTpl').replace('{n}', tot) : t('noQuickWords');
-  }
-  if (key === 'trash'){
-    var n2 = (appState.trash || []).length;
-    return n2 ? t('trashCountTpl').replace('{n}', n2) : t('trashNone');
-  }
+  if(key==='order'){var prefs=qaPrefs(),all=qaList(prefs);return t('qaVisible')+' '+all.filter(function(x){return !prefs.hidden.includes(x.id);}).length+' / '+all.length;}
+
   if (key === 'screen') return t('theme') + ' · ' + t(state.theme === 'light' ? 'themeLight' : state.theme === 'dark' ? 'themeDark' : 'themeAuto');
   return '';
 }
@@ -14606,7 +13370,7 @@ var BUILD = '20261226g';
 function renderSetIndex(){
   var box = document.getElementById('set-index');
   if (!box) return;
-  var groups = [['baby','setGroupBaby'], ['care','setGroupCare'], ['record','setGroupRecord']];
+  var groups = [['baby','setGroupBaby'], ['record','setGroupRecord']];
   box.innerHTML = groups.map(function(g){
     var rows = SET_PAGES.filter(function(x){ return x.group === g[0]; }).map(function(x){
       return '<button type="button" class="row-item set-row" data-set-go="' + x.key + '">' +
@@ -14616,22 +13380,19 @@ function renderSetIndex(){
     }).join('');
     return '<div class="section-title">' + esc(t(g[1])) + '</div><div class="card">' + rows + '</div>';
   }).join('') +
-  /* 이유식은 설정이 아니라 자기 화면이지만, 오늘 식단이 없는 날에는 기록 탭의
-     띠가 뜨지 않는다 — 11월 6일 전에는 매일이 그렇다. 여기가 그 동안의 입구다. */
-  '<div class="section-title">' + esc(t('wnTitle')) + '</div><div class="card">' +
-    '<button type="button" class="row-item set-row" id="set-wean">' +
-    '<div class="grow"><div class="r-label">' + esc(t('wnOpenTitle')) + '</div>' +
-    '<div class="r-sub">' + esc(weanSetSummary()) + '</div></div>' +
-    '<span class="r-chev">\u203a</span></button></div>' +
-  '<div style="text-align:center;padding:20px 0 4px;font-size:var(--fs-micro);color:var(--muted-2)">build ' + BUILD + '</div>';
+  '<div class="section-title" style="display:flex;justify-content:space-between;align-items:center">'+esc(t('trashTitle'))+
+  '<button type="button" class="text-btn" id="trash-row">'+esc(t('qaAll'))+' ›</button></div><div class="card" id="trash-preview"></div>';
+
   $$('[data-set-go]', box).forEach(function(b){
     b.addEventListener('click', function(){ openSetPage(b.dataset.setGo); });
   });
-  var wnRow = document.getElementById('set-wean');
-  if (wnRow) wnRow.addEventListener('click', function(){ openWean('today'); });
+  document.getElementById('trash-row').onclick=function(){renderTrash();openFullpage('fp-trash');};
+
 }
 function renderSettings(){
   /* 목차냐 하위 화면이냐 */
+  var personalOnly=!isMasterUser();
+  if(personalOnly)state.setPage='order';
   var key = state.setPage;
   var meta = SET_PAGES.filter(function(x){ return x.key === key; })[0] || null;
   if (!meta) key = state.setPage = null;
@@ -14642,9 +13403,10 @@ function renderSettings(){
   $$('.set-page').forEach(function(el){ el.hidden = el.dataset.setPage !== key; });
   var ttl = document.getElementById('set-sub-title');
   if (ttl) ttl.textContent = meta ? t(meta.title) : '';
+  if(personalOnly){idx.innerHTML='';renderTypeOrderList();return;}
   if (!key) renderSetIndex();
-  renderFeedSettings();
-  renderPaySettings();
+
+
   renderAuthorChips('author-chip-row', state.author, function(name){ setAuthor(name); });
   var customBox = document.getElementById('custom-type-manage-list');
   var types = readCustomTypes();
@@ -14695,9 +13457,9 @@ function renderSettings(){
     pinState.textContent = !isMasterUser() ? t('pinMasterOnlyShort')
       : (hasMasterPin() ? t('pinOn') : t('pinOff'));
   }
-  renderQuickWordManage('med', 'qw-med-list');
-  renderQuickWordManage('play', 'qw-play-list');
-  renderQuickWordManage('tummy', 'qw-tummy-list');
+
+
+
   renderTypeOrderList();
 }
 /* only CUSTOM-added names get a delete row here — the three built-in presets
@@ -14736,40 +13498,21 @@ function renderAuthorManageList(){
     });
   });
 }
-function renderQuickWordManage(typeId, listId){
-  var box = document.getElementById(listId);
-  if (!box) return;
-  var words = readQuickWords(typeId);
-  if (!words.length){
-    box.innerHTML = '<div class="row-item"><span class="r-sub" style="color:var(--muted)">'+esc(t('noQuickWords'))+'</span></div>';
-    return;
-  }
-  box.innerHTML = '<div class="chip-row">' + words.map(function(w){
-    return '<span class="chip-removable">'+esc(w.text)+
-      '<button type="button" class="chip-x" data-del-qw="'+esc(w.id)+'" aria-label="'+esc(t('delete'))+'">✕</button></span>';
-  }).join('') + '</div>';
-  $$('[data-del-qw]', box).forEach(function(btn){
-    btn.addEventListener('click', function(){
-      apiMutate('deleteQuickWord', { id: btn.dataset.delQw }).then(function(){
-        renderSettings();
-        toast(t('deletedToast'));
-      }).catch(function(err){ toast(err.message); });
-    });
-  });
-}
+
 function renderTypeOrderList(){
   var box = document.getElementById('type-order-list');
   if (!box) return;
-  var list = allTypesInOrder();
+  var prefs=qaPrefs(),list=qaList(prefs);
+  document.getElementById('qa-reset').onclick=function(){saveQa(null);};
   box.innerHTML = list.map(function(x, i){
     return '<div class="row-item">' +
       '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
         typeIconHtml(x, 'ty-chip', 'background:color-mix(in srgb, '+x.color+' 16%, var(--surface-2));color:'+x.color) +
         '<span class="r-label" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(x.label)+'</span>' +
       '</div>' +
-      '<div style="display:flex;gap:6px;flex:0 0 auto;">' +
-        '<button type="button" class="icon-btn" data-order-move="'+esc(x.id)+'" data-dir="-1" '+(i===0?'disabled style="opacity:.35"':'')+'>▲</button>' +
-        '<button type="button" class="icon-btn" data-order-move="'+esc(x.id)+'" data-dir="1" '+(i===list.length-1?'disabled style="opacity:.35"':'')+'>▼</button>' +
+      '<div style="display:flex;align-items:center;flex:0 0 auto;"><input style="width:24px;height:24px;margin:0 10px;accent-color:var(--sky-ink)" type="checkbox" data-qa-visible="'+esc(x.id)+'" aria-label="'+esc(t('qaVisible')+' '+x.label)+'" '+(prefs.hidden.includes(x.id)?'':'checked')+'>' +
+        '<button type="button" class="icon-btn" aria-label="'+esc(x.label+' '+t('qaUp'))+'" data-order-move="'+esc(x.id)+'" data-dir="-1" '+(i===0?'disabled style="opacity:.35"':'')+'>▲</button>' +
+        '<button type="button" class="icon-btn" aria-label="'+esc(x.label+' '+t('qaDown'))+'" data-order-move="'+esc(x.id)+'" data-dir="1" '+(i===list.length-1?'disabled style="opacity:.35"':'')+'>▼</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -14778,6 +13521,11 @@ function renderTypeOrderList(){
       moveTypeOrder(btn.dataset.orderMove, Number(btn.dataset.dir));
     });
   });
+  $$('[data-qa-visible]',box).forEach(function(el){el.onchange=function(){
+    var p=qaPrefs(),id=el.dataset.qaVisible;
+    p.hidden=p.hidden.filter(function(v){return v!==id;});
+    if(!el.checked)p.hidden.push(id);saveQa(p);
+  };});
 }
 /* ================================================================
    THE MASTER PIN
@@ -14879,14 +13627,12 @@ function openPinSettings(){
    ================================================================ */
 function readTrash(){ return (appState.trash || []).slice(); }
 function renderTrash(){
-  var box = document.getElementById('trash-card');
-  var items = readTrash().filter(function(x){ return canTouch(x.author); });
-  /* the settings row carries the count so the screen behind it is worth
-     opening — or plainly isn't */
-  var count = document.getElementById('trash-count');
-  if (count) count.textContent = items.length
-    ? t('trashCountTpl').replace('{n}', items.length)
-    : t('trashEmpty');
+  var items=readTrash().filter(function(x){return canTouch(x.author);}).sort(function(a,b){return new Date(b.deletedAt)-new Date(a.deletedAt);});
+  fillTrash(document.getElementById('trash-card'),items);
+  fillTrash(document.getElementById('trash-preview'),items.slice(0,3));
+}
+function fillTrash(box,items){
+
   if (!box) return;
   if (!items.length){
     box.innerHTML = '<div class="trash-empty">'+esc(t('trashEmpty'))+'</div>';
@@ -15553,15 +14299,12 @@ function buildEntryFields(meta, e){
 
   /* ── 한 마디 ── */
   var noteLabel = meta.noteKey ? t(meta.noteKey) : t('note');
-  var quickWords = (meta.isCustom || meta.hasMed) ? [] : readQuickWords(meta.id);
+
   html += entH(noteLabel);
   /* maxlength 없음 — 길이 제한은 두지 않는다(2026-11-02). 줄바꿈은
      textarea 가 그대로 담고, 목록·상세 둘 다 white-space:pre-wrap 이라
      적은 모양대로 보인다. */
-  html += '<textarea id="f-note" rows="3"'+(meta.isWean?' style="color:var(--muted)"':'')+'>'  + esc(e.note) + '</textarea>' +
-    (quickWords.length ? '<div class="quick-word-row" id="f-note-quick">' +
-      quickWords.map(function(w){ return '<button type="button" class="qw-chip" data-quick-word="' +
-        esc(w.text) + '">' + esc(w.text) + '</button>'; }).join('') + '</div>' : '');
+  html += '<textarea id="f-note" rows="3"'+(meta.isWean?' style="color:var(--muted)"':'')+'>'  + esc(e.note) + '</textarea>';
 
   /* 기록자 칩은 없앴다 — 맨 윗줄이 이미 '누가 적었나'를 말하고, 그걸 남의
      이름으로 바꿀 일은 거의 없는데 화면 끝에서 자리를 지키고 있었다.
@@ -15735,20 +14478,7 @@ function wireEntryFields(meta){
     noteAutoGrow(noteBox);
     noteBox.addEventListener('input', function(){ noteAutoGrow(noteBox); });
   }
-  var quickWordBox = document.getElementById('f-note-quick');
-  if (quickWordBox){
-    var noteEl = document.getElementById('f-note');
-    $$('.qw-chip', quickWordBox).forEach(function(chip){
-      chip.addEventListener('click', function(){
-        /* 둘 이상 붙으면 목록으로 읽힌다("아기체육관, 집안산책") — 쉼표로
-           잇고, 거듭 눌러도 겹치지 않게 끝의 쉼표·공백을 먼저 떼어낸다 */
-        var cur = noteEl.value.replace(/[\s,]+$/, '');
-        noteEl.value = cur ? (cur + ', ' + chip.dataset.quickWord) : chip.dataset.quickWord;
-        noteAutoGrow(noteEl);
-        noteEl.focus();
-      });
-    });
-  }
+
   renderEntryPhotos();
 }
 
@@ -17675,7 +16405,7 @@ function switchTab(name){
   /* 가려진 탭으로는 들어갈 수 없다 — 링크든 복구된 상태든 */
   if (name === 'pay' && !canSeeSettle()) name = 'record';
   /* 새싹(성장) 탭은 통계 탭의 서브탭이 됐다 — 옛 이름으로 오면 그 자리로 */
-  if (name === 'growth'){ name = 'stats'; state.insTab = state.gTab === 'graph' ? 'overview' : 'g' + (state.gTab || 'cal'); }
+  if (name === 'growth'){ if(state.gTab==='graph')state.metric='weight'; name = 'stats'; state.insTab = state.gTab === 'graph' ? 'overview' : 'g' + (state.gTab || 'cal'); }
   /* leaving the memo tab is what marks its memos read: she has had them in
      front of her, and nothing disappeared while she was looking */
   if (state.tab === 'memo' && name !== 'memo') markMemosRead();
@@ -21656,8 +20386,8 @@ function wireEvents(){
   if (eggBack) eggBack.addEventListener('click', function(){ closeFullpage('fp-egg'); });
   var pinRow = document.getElementById('pin-row');
   if (pinRow) pinRow.addEventListener('click', openPinSettings);
-  var trashRow = document.getElementById('trash-row');
-  if (trashRow) trashRow.addEventListener('click', function(){ renderTrash(); openFullpage('fp-trash'); });
+
+
   var ppBack = document.getElementById('fp-pp-back');
   if (ppBack) ppBack.addEventListener('click', function(){ closeFullpage('fp-payperiod'); });
   var trashBack = document.getElementById('fp-trash-back');
@@ -21681,44 +20411,7 @@ function wireEvents(){
     });
   });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   wireEventEditor();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   /* 그래프의 + : 측정 입력칸을 편다(카드 한가운데에 늘 펴져 있던 것) */
   document.getElementById('gw-fab').addEventListener('click', function(){
@@ -21735,19 +20428,9 @@ function wireEvents(){
   // growth tab: calendar/graph switch, month nav, day inputs
   /* 성장 서브탭은 통계 탭 줄(#insight-tabs)로 옮겨 갔다 — 아래 그 줄의 클릭이 받는다 */
 
-
-
-
-
-
-
-
-
-
-
   document.getElementById('btn-settings').addEventListener('click', function(){ switchTab('settings'); });
   var setBack = document.getElementById('set-back');
-  if (setBack) setBack.addEventListener('click', function(){ openSetPage(null); });
+  if (setBack) setBack.addEventListener('click', function(){ if(isMasterUser())openSetPage(null);else switchTab('record'); });
   $$('#pay-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       if (b.dataset.pv === 'settle' && !canSeeSettle()) return;
@@ -21761,70 +20444,11 @@ function wireEvents(){
   document.getElementById('ot-sheet-save').addEventListener('click', saveOtSheet);
   wirePacking();
 
-
-
-
-
-
   document.getElementById('gcal-now').addEventListener('click',function(){
     state.gDate=toDateValue();state.gMonth=state.gDate.slice(0,7);renderGrowthCalendar();
   });
   document.getElementById('gcal-prev').addEventListener('click', function(){ gShiftMonth(-1); });
   document.getElementById('gcal-next').addEventListener('click', function(){ gShiftMonth(1); });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   // weight: save (optimistic — the free-tier server may be waking up)
   document.getElementById('weight-save').addEventListener('click', function(){
@@ -21863,6 +20487,15 @@ function wireEvents(){
   });
 
   // 통계 tab: which subject — 일과 / 수유 / 배변 / 수면
+  $$('#metric-nav button').forEach(function(b){
+    b.onclick=function(){
+      state.metric=b.dataset.chooseMetric;
+      syncInsight();
+      var row=b.parentNode,edge=b.getBoundingClientRect(),bounds=row.getBoundingClientRect();
+      if(edge.right>bounds.right) row.scrollLeft+=edge.right-bounds.right+8;
+      if(edge.left<bounds.left) row.scrollLeft-=bounds.left-edge.left+8;
+    };
+  });
   $$('#insight-tabs button').forEach(function(b){
     b.addEventListener('click', function(){
       state.insTab = b.dataset.ins;
@@ -21962,22 +20595,6 @@ function wireEvents(){
       renderSettings();
       return translateAuthorName(res && res.author);
     }).catch(function(err){ toast(err.message); });
-  });
-
-  // quick-word management — one add button per care type
-  [['med','qw-med-add','qw-med-input'],
-   ['play','qw-play-add','qw-play-input'],
-   ['tummy','qw-tummy-add','qw-tummy-input']].forEach(function(row){
-    var typeId = row[0], btn = document.getElementById(row[1]), input = document.getElementById(row[2]);
-    if (!btn || !input) return;
-    btn.addEventListener('click', function(){
-      var v = input.value.trim();
-      if (!v) return;
-      apiMutate('addQuickWord', { typeId: typeId, text: v }).then(function(){
-        input.value = '';
-        renderSettings();
-      }).catch(function(err){ toast(err.message); });
-    });
   });
 
   document.getElementById('settings-add-type-btn').addEventListener('click', openTypeSheet);
